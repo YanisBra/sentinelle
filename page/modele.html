@@ -21,11 +21,11 @@
  --bleu-100:#d4e9ed;--bleu-200:#bbdbe1;--bleu-300:#82d2de;--bleu-400:#64c1d1;--bleu-600:#008099;--bleu-700:#00687a;
  --action:var(--bleu-600);--action-fort:var(--bleu-700);
  --fond:#fff;--feuille:#f1f5f8;--encre:#0d0d0d;--doux:#606266;--trait:#c8c9cc;--panne:#c1121f;--ok:var(--bleu-700);
- --dessin:#0d0d0d;--cadre-dessin:var(--bleu-100);--focus:var(--bleu-600);
+ --dessin:#0d0d0d;--titre:var(--bleu-600);--cadre-dessin:var(--bleu-100);--focus:var(--bleu-600);
  --ressort:linear(0,.1,.307,.527,.713,.851,.941,.994,1.02,1.028,1.027,1.022,1.015,1.01,1.005,1.002,1.001,1);
  --sortie:cubic-bezier(0,0,.2,1);color-scheme:light}
 :root[data-theme=sombre]{--fond:#151515;--feuille:#222326;--encre:#dedfe0;--doux:#9b9b9b;--trait:#4d4e51;--panne:#ff6467;--ok:var(--bleu-400);
- --dessin:#fff;--cadre-dessin:#04191e;--focus:#fff;color-scheme:dark}
+ --dessin:#fff;--titre:#1fa3bd;--cadre-dessin:#04191e;--focus:#fff;color-scheme:dark}
 /* Les blocs toujours noirs gardent les couleurs du thème sombre. */
 .nuit{--encre:#fff;--doux:var(--gris);--trait:#606266;--panne:#ff6467;--ok:var(--bleu-400);--dessin:#fff;--focus:#fff;color:var(--encre)}
 *{box-sizing:border-box;margin:0}
@@ -78,15 +78,15 @@ strong{font-weight:700}
 .alerte{color:var(--panne);font-weight:500}
 .alerte:empty{display:none}
 /* Accueil */
-.accueil{padding-top:72px;text-align:center}
-.titre-dessine{display:inline-grid;justify-items:center;line-height:1;margin-bottom:28px}
-.titre-dessine .script{font-size:42px;margin-bottom:-13px;transform:rotate(-3deg) translateX(-34px);z-index:1}
-.titre-dessine b{font-weight:400;font-size:92px;letter-spacing:-.035em;color:var(--bleu-600);line-height:1}
-h1,h2{font-weight:400;font-size:30px;line-height:1.2;text-wrap:balance}
-.resume{max-width:46rem;margin:12px auto 0;text-wrap:balance}
+.accueil{padding-top:56px;text-align:center}
+.moment{font-size:44px;line-height:1;margin-bottom:2px;transform:rotate(-3deg) translateX(-24px)}
+h1{font-weight:400;font-size:46px;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
+h1 strong{color:var(--titre)}
+h2{font-weight:400;font-size:30px;line-height:1.2;text-wrap:balance}
+.resume{max-width:46rem;margin:14px auto 0;text-wrap:balance}
 .accueil .alerte{margin-top:12px}
 /* La matinée : une seule ligne de temps, du premier traitement au prochain envoi */
-.matinee{position:relative;height:104px;max-width:1080px;margin:36px auto 28px;font-size:14px}
+.matinee{position:relative;height:104px;max-width:1080px;margin:24px auto 20px;font-size:14px}
 .matinee .axe{position:absolute;left:0;top:54px;width:100%;height:4px;fill:var(--trait)}
 .matinee .reste{position:absolute;top:54px;height:4px;border-radius:2px;background:var(--panne);transform-origin:left;transition:background-color .5s}
 .matinee.calme .reste{background:var(--bleu-600)}
@@ -100,15 +100,16 @@ h1,h2{font-weight:400;font-size:30px;line-height:1.2;text-wrap:balance}
 .matinee .haut{top:14px;font-weight:500}
 @keyframes onde{75%,to{opacity:0;transform:scale(2.2)}}
 /* Les trois cartes */
-.liste{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1152px;margin:0 auto}
+.liste{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .liste li{display:flex}
-.liste button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:20px;width:100%;padding:24px;text-align:left;border:1px solid transparent;border-radius:6px;background:var(--noir-clair)}
-:root[data-theme=sombre] .liste button{border-color:#606266}
-.liste button.urgente{border-color:transparent!important;background:linear-gradient(rgb(15 15 15/.08) 10%,rgb(15 15 15/.78) 96%),var(--bleu-600);--dessin:#fff;--doux:#fff}
+.liste .deux{grid-column:span 2}.liste .trois{grid-column:span 3}
+.liste .carte{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:20px;width:100%;padding:24px;text-align:left;border:1px solid transparent;border-radius:6px;background:var(--noir-clair)}
+:root[data-theme=sombre] .liste .carte{border-color:#606266}
+.liste .carte.urgente{border-color:transparent!important;background:linear-gradient(rgb(15 15 15/.08) 10%,rgb(15 15 15/.78) 96%),var(--bleu-600);--dessin:#fff;--doux:#fff}
 .liste .fond-dessin{position:absolute;z-index:-1;right:-34px;top:-8px;width:230px;height:230px;opacity:0;transition:transform .5s var(--sortie),opacity .5s}
 .liste .urgente .fond-dessin{opacity:.2}.liste .fond-dessin .accent{fill:#fff}
-.liste button:hover .fond-dessin{transform:scale(1.05)}
-.liste button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--bleu-600)}
+.liste .carte:hover .fond-dessin{transform:scale(1.05)}
+.liste .carte[aria-pressed=true]{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--bleu-600)}
 .liste .marque{display:flex;align-items:center;gap:8px;height:40px;font-size:18px;font-weight:300;letter-spacing:.01em}
 .liste .marque svg{width:48px;height:48px;margin:0 0 0 -6px;stroke:#fff;stroke-width:3.5}
 .liste .marque .accent{stroke:var(--bleu-600)}
@@ -124,27 +125,20 @@ button:hover>.fleche{gap:12px}
 .etat.panne{background:#ffd9d7}
 .etat.panne::before{content:"";width:8px;height:8px;border-radius:2px;background:#c1121f}
 .etat.cours{background:#dedfe0}
-.tous{text-align:center;padding-top:32px}.tous:empty{display:none}
-.tous a{text-decoration:none}
-/* Titres de partie : texte, filet, phrase */
-.partie{padding-top:96px}
-.titre-partie{display:flex;align-items:center;gap:40px;margin-bottom:32px}
-.titre-partie::after{content:"";order:1;width:1px;height:44px;background:linear-gradient(transparent,var(--bleu-600) 30%,var(--bleu-600) 70%,transparent)}
-.titre-partie p{order:2;font-size:14px;color:var(--doux)}
-.onglets{display:flex;gap:18px;margin-bottom:32px}
-.onglets button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 24px;border:0;border-radius:22px;background:none;box-shadow:inset 0 0 0 1px var(--trait);font-size:14px;transition:background-color .15s,color .15s}
-.onglets button:hover{background:var(--feuille)}
-.onglets button[aria-selected=true]{background:var(--noir);color:#fff}
-.onglets .panne::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--panne)}
-.onglets [aria-selected=true].panne::before{background:#ff6467}
-/* Beaucoup de traitements : les onglets passent sur plusieurs rangées, les points rétrécissent. */
-.onglets.nombreux{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 16px}.nombreux button{padding:8px 12px}
+.reste-nuit{gap:16px!important}
+@media(min-width:861px){.liste .trois .carte{flex-direction:row;align-items:center;flex-wrap:wrap;padding-block:16px}.trois .sujet{font-size:16px}}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces button{min-height:32px;padding:5px 12px;border:0;border-radius:16px;background:none;box-shadow:inset 0 0 0 1px var(--trait);color:#fff;font-size:13px;transition:background-color .15s}
+.puces button:hover{background:#272727}
+.puces button[aria-pressed=true]{background:var(--bleu-600);box-shadow:none}
+.puces .cours{color:var(--doux)}
+/* Beaucoup de traitements : les points de la frise rétrécissent. */
 .matinee.nombreux .point{top:51px;width:10px;height:10px;box-shadow:0 0 0 2px var(--fond)}
 .matinee.nombreux .panne{z-index:1;border-radius:3px}
 /* Le panneau */
 .detail{position:relative;overflow:hidden;background:var(--feuille);border-radius:6px;padding:40px 56px}
-#detail{min-height:400px}
-.suites{display:grid;gap:32px;padding-top:32px}
+#detail{outline:0;min-height:400px;margin-top:16px;scroll-margin-top:80px}
+.suites{display:grid;gap:16px;padding-top:16px}
 [hidden]{display:none!important}
 .detail h2,.detail h3{font-size:20px;font-weight:700;line-height:28px;margin-bottom:24px;text-wrap:balance}
 .detail .corps{position:relative;max-width:min(616px,calc(100% - 376px))}
@@ -169,30 +163,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
 .avance::after{content:"";display:block;width:50%;height:100%;background:var(--bleu-600);animation:avance 1.6s ease-in-out infinite}
 @keyframes avance{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
 /* Bloc noir */
-.comment{max-width:1376px;margin:96px auto 0;padding:0 48px}
-.bloc{background:var(--noir);border-radius:10px;padding:88px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,596px);gap:64px;align-items:center}
+.comment{max-width:1280px;margin:72px auto 80px;padding:0 32px}
+.bloc{background:var(--noir);border-radius:10px;padding:64px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,596px);gap:64px;align-items:center}
 .ligne{display:block;width:100px;height:4px;fill:var(--bleu-600);margin:36px 0}
 .etapes{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-auto-rows:1fr}
 .etapes li{background:var(--noir-clair);border-radius:6px;padding:24px}
 .etapes h3{font-size:20px;line-height:28px;font-weight:700;margin-bottom:20px}
 .etapes p{font-size:14px;line-height:20px;color:var(--gris)}
 .etapes li:last-child{background:var(--bleu-600)}.etapes li:last-child p{color:#fff}
-/* Au revoir et pied de page */
-.au-revoir{text-align:center;padding:112px 32px 128px}
-.au-revoir p:first-child{font-size:28px;line-height:1.2}
-.au-revoir .script{font-size:46px;display:inline-block;transform:rotate(-3deg);margin-right:8px}
-.au-revoir .note{margin-top:18px}
-.pied{background:var(--noir);color:#fff;padding:72px 0 88px}
-.pied .cadre{display:flex;justify-content:space-between;align-items:center;gap:48px}
-.pied .logo svg{height:40px;width:auto;display:block;margin-bottom:6px}
-.pied .logo:not(:empty)+.nom{font-size:14px;border:0;padding:0}
-.pied nav{display:grid;gap:14px;font-weight:700}
-.pied nav a{text-decoration:none}.pied nav a:hover{text-decoration:underline}
-.pied .aide{max-width:320px}.pied .aide .ligne{margin:14px 0}
-.pied .aide p{font-size:14px;color:var(--gris);margin-bottom:16px}
-.pied h2{font-size:20px;font-weight:700}
+/* Pied de page */
+.pied{background:var(--noir);color:#fff;padding:40px 0}
+.pied .cadre{display:flex;justify-content:space-between;align-items:center;gap:32px;font-size:14px}
+.pied p{color:var(--gris)}
 .bas-de-page{background:var(--noir-barre);color:#fff;font-size:14px;text-align:center;padding:28px 32px}
-:root:not(:has(#envoi:not([hidden]))) .vers-envoi{display:none}
+:root:not(:has(#envoi:not([hidden]))) .vers-envoi,:root:not(:has(#historique:not([hidden]))) .vers-historique,:root:not(:has(#fiabilite:not([hidden]))) .vers-fiabilite{display:none}
 .direct .en-ligne,:root:not(.direct) .sur-place{display:none}
 @media(max-width:1023px){
  .bloc{grid-template-columns:1fr;padding:64px 40px;gap:48px}
@@ -200,21 +184,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
  .menu{display:none}.ouvrir{display:block}
  .menu.ouvert{display:flex;flex-direction:column;align-items:flex-start;gap:0;position:absolute;left:0;right:0;top:64px;background:var(--noir);padding:8px 32px 28px;font-size:18px;animation:entre .3s ease-in-out}
  .menu.ouvert a{padding:12px 0;width:100%}.menu.ouvert .filet{display:none}.menu.ouvert .principal{margin-top:12px;font-size:16px}
- .pied .cadre{flex-direction:column;align-items:center;text-align:center;gap:40px}
- .pied .aide .ligne{margin:14px auto}.pied .logo svg{margin:0 auto 6px}
+ .pied .cadre{flex-direction:column;align-items:flex-start;gap:16px}
 }
-@media(max-width:860px){.liste{grid-template-columns:1fr}.liste button{gap:16px}}
+@media(max-width:860px){.liste{grid-template-columns:1fr}.liste .deux,.liste .trois{grid-column:auto}.liste .carte{gap:16px}h1{font-size:38px}}
 @media(max-width:640px){
- .cadre{padding:0 20px}h1,h2{font-size:24px}
+ .cadre{padding:0 20px}h1{font-size:30px}h2{font-size:24px}
  .bandeau .cadre{gap:12px}.bandeau{font-size:11px}
- .accueil{padding-top:48px}.titre-dessine .script{font-size:36px;margin-bottom:-10px}.titre-dessine b{font-size:64px}
+ .accueil{padding-top:36px}.moment{font-size:36px}
  .matinee{font-size:12px;margin-top:24px}
- .partie{padding-top:72px}.titre-partie{display:block;margin-bottom:24px}.titre-partie::after{display:block;width:100px;height:1px;margin:18px 0;background:linear-gradient(90deg,transparent,var(--bleu-600) 30%,var(--bleu-600) 70%,transparent)}
- .titre-partie{display:flex;flex-direction:column;align-items:flex-start;gap:0}
- .onglets,.onglets.nombreux{display:flex;gap:8px;margin-bottom:20px;margin-right:-20px;padding:2px 20px 2px 2px;overflow-x:auto;scrollbar-width:none}.onglets button{flex:none;padding:8px 18px}
- .detail{padding:28px 20px}#detail{min-height:0}.actions button{width:100%;min-height:44px}
- .comment{padding:0;margin-top:72px}.bloc{border-radius:0;padding:64px 20px}.etapes{grid-template-columns:1fr;grid-auto-rows:auto}.etapes h3{margin-bottom:8px}
- .au-revoir{padding:80px 20px 96px}
+ .detail{padding:28px 20px}#detail{min-height:0}.puces button{min-height:40px;border-radius:20px;padding:8px 14px}.actions button{width:100%;min-height:44px}
+ .comment{padding:0;margin:56px 0 0}.bloc{border-radius:0;padding:64px 20px}.etapes{grid-template-columns:1fr;grid-auto-rows:auto}.etapes h3{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.avance::after{width:100%}}
 </style>
@@ -237,7 +216,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
   <a class="identite" href="#haut"><span class="logo" id="logo"><!--LOGO--></span><span class="nom">Sentinelle</span></a>
   <button class="ouvrir" id="ouvrir" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
   <nav class="menu" id="menu" aria-label="Navigation principale">
-    <a href="#haut">Ce matin</a><a href="#traitements">Traitements</a><a class="vers-envoi" href="#envoi">Envoi</a><a href="#comment">Comment ça marche</a>
+    <a href="#haut">Ce matin</a><a class="vers-envoi" href="#envoi">Envoi</a><a class="vers-historique" href="#historique">Historique</a><a class="vers-fiabilite" href="#fiabilite">Fiabilité de l'IA</a><a href="#comment">Comment ça marche</a>
     <a class="sort sur-place" href="http://localhost:8088" target="_blank" rel="noopener">Airflow <svg class="icone" aria-hidden="true"><use href="#i-sortie"/></svg></a>
     <span class="filet"></span>
     <button class="principal" id="debut">Remettre au début</button>
@@ -246,18 +225,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
 
 <main id="haut">
   <section class="accueil cadre">
-    <p class="titre-dessine" aria-hidden="true"><span class="script">ici la</span><b>sentinelle</b></p>
+    <p class="moment script" aria-hidden="true">ce matin,</p>
     <header aria-live="polite"><h1 id="titre"></h1><p class="resume" id="resume"></p></header>
     <p class="alerte" id="alerte" role="status"></p>
     <div class="matinee" id="matinee" aria-hidden="true"></div>
   </section>
-  <div class="cadre"><ul class="liste nuit" id="liste" aria-label="À regarder en premier"></ul><p class="tous" id="tous"></p></div>
-
-  <section class="partie cadre" id="traitements">
-    <div class="titre-partie"><h2>Les traitements de <strong>la nuit</strong></h2><p>Ce qui s'est passé, ce que ça change et ce qu'il faut faire.</p></div>
-    <div class="onglets" id="onglets" role="tablist" aria-label="Choisir une marque"></div>
-    <section class="detail" id="detail" role="tabpanel" aria-live="polite"></section>
-  </section>
+  <div class="cadre">
+    <ul class="liste nuit" id="liste" aria-label="Traitements de la nuit"></ul>
+    <section class="detail" id="detail" tabindex="-1" aria-live="polite"></section>
+  </div>
 <div class="suites cadre">
   <!--ENVOI-->
   </div>
@@ -275,15 +251,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
     </ul>
   </div></section>
 
-  <section class="au-revoir"><p><span class="script">À bientôt,</span> Yanis Brahimi</p><p class="note" id="outils">Construit avec Python et SQL</p></section>
 </main>
 <footer>
   <div class="pied nuit"><div class="cadre">
-    <div><span class="logo" id="logo-pied"></span><span class="nom">Sentinelle</span></div>
-    <nav aria-label="Pied de page"><a href="#haut">Ce matin</a><a href="#traitements">Traitements</a><a href="#comment">Comment ça marche</a></nav>
-    <div class="aide"><h2>Rejouer la matinée</h2>
-      <svg class="ligne" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><use href="#d-ligne"/></svg>
-      <p>Tout reprend comme à 8&nbsp;h&nbsp;30.</p><button class="principal" id="debut-pied">Remettre au début</button></div>
+    <span class="identite"><span class="logo" id="logo-pied"></span><span class="nom">Sentinelle</span></span>
+    <p id="outils">Yanis Brahimi, avec Python et SQL</p>
   </div></div>
   <p class="bas-de-page en-ligne">Projet indépendant de Yanis Brahimi, réalisé pour une candidature. Les données et les marques sont inventées, les explications sont enregistrées à l'avance.</p>
 </footer>
@@ -296,7 +268,7 @@ let T = propre(/*DONNEES*/[]);
 const ICONE = (nom, classe = 'icone') => `<svg class="${classe}" aria-hidden="true"><use href="#${nom}"/></svg>`;
 const DESSIN = t => 'd-' + ($('d-' + t.id) ? t.id : 'lettre');
 const depart = { orane: 'panne', cimora: 'panne', lunaire: 'panne', boreal: 'normal' };
-let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', enVue = [];
+let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', suivis = [];
 const $ = id => document.getElementById(id);
 const texte = s => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
 const nombre = n => n.toLocaleString('fr-FR');
@@ -313,33 +285,28 @@ function lire(t) {
   return { ...t[e], etat: e === 'panne' ? 'panne' : 'reussi', corrige: e === 'corrige', diagnostic: t.diagnostic };
 }
 
-// Au-delà de six traitements, seules trois cartes restent : l'urgence, puis les pannes.
-// Une carte garde sa place tant qu'une autre panne n'a pas besoin d'elle.
+// Une carte par panne. Un traitement corrigé garde sa carte, pour voir le résultat à la même place.
 function cartes(vues) {
-  if (T.length <= 6) return T;
-  const rang = t => ({ panne: t.urgent ? 0 : 1, cours: 2, reussi: 3 })[vues[t.id].etat];
-  const attente = T.filter(t => !enVue.includes(t.id)).sort((a, b) => rang(a) - rang(b));
-  enVue = enVue.filter(id => T.some(t => t.id === id));
-  while (enVue.length < 3) enVue.push(attente.shift().id);
-  enVue = enVue.map(id => vues[id].etat === 'reussi' && id !== choisi && attente[0] && vues[attente[0].id].etat === 'panne' ? attente.shift().id : id);
-  return enVue.map(id => T.find(t => t.id === id));
+  if (T.every(t => vues[t.id].etat === 'cours')) suivis = []; // toute la nuit est rejouée
+  suivis = [...suivis, ...T.filter(t => vues[t.id].etat === 'panne' && !suivis.includes(t.id)).map(t => t.id)];
+  return T.filter(t => suivis.includes(t.id)).sort((a, b) => b.urgent - a.urgent || a.envoi.localeCompare(b.envoi));
 }
 
 function dessiner() {
-  const actif = document.activeElement, repere = actif?.dataset?.id ? `[data-id="${actif.dataset.id}"]` : actif?.dataset?.onglet ? `[data-onglet="${choisi}"]` : actif?.id ? '#' + actif.id : null;
+  const actif = document.activeElement, repere = actif?.dataset?.id ? `[data-id="${actif.dataset.id}"]` : actif?.id ? '#' + actif.id : null;
   const vues = Object.fromEntries(T.map(t => [t.id, lire(t)]));
   const compte = e => T.filter(t => vues[t.id].etat === e).length;
   const pannes = compte('panne'), cours = compte('cours'), reussis = compte('reussi');
-  const urgente = T.filter(t => t.urgent && vues[t.id].etat === 'panne').sort((a, b) => a.envoi.localeCompare(b.envoi))[0];
+  const urgentes = T.filter(t => t.urgent && vues[t.id].etat === 'panne').sort((a, b) => a.envoi.localeCompare(b.envoi)), urgente = urgentes[0];
   // Le prochain départ : celui de la campagne menacée, sinon le premier de la journée.
   const prochaine = urgente || [...T].sort((a, b) => a.envoi.localeCompare(b.envoi))[0];
   const horaire = prochaine.envoi.slice(11, 16), minutes = Math.round((decimale(horaire) - 8.5) * 60);
   const reste = `${Math.floor(minutes / 60)}\u00a0h${minutes % 60 ? '\u00a0' + String(minutes % 60).padStart(2, '0') : ''}`;
-  $('titre').innerHTML = urgente ? `La campagne <strong>«\u00a0${texte(urgente.campagne)}\u00a0»</strong> est menacée`
-    : cours > 1 ? `<strong>${cours} traitements</strong> sont relancés` : cours ? 'Un traitement est <strong>relancé</strong>'
-    : pannes ? 'Rien ne bloque les envois de <strong>ce matin</strong>' : 'Toutes les campagnes sont <strong>prêtes</strong>';
-  $('resume').textContent = `Lundi 28 décembre, 8\u00a0h\u00a030. ${reussis || 'Aucun'} traitement${reussis > 1 ? 's' : ''} réussi${reussis > 1 ? 's' : ''}, ${pannes || 'aucun'} en panne${cours ? `, ${cours} en cours` : ''}.`
-    + (urgente ? ` L'envoi pour ${urgente.marque} part à ${heure(horaire)}.` : '');
+  $('titre').innerHTML = urgente ? `la campagne <strong>«\u00a0${texte(urgente.campagne)}\u00a0»</strong> est menacée`
+    : cours > 1 ? `<strong>${cours} traitements</strong> sont relancés` : cours ? 'un traitement est <strong>relancé</strong>'
+    : pannes ? 'rien ne bloque <strong>les envois</strong>' : 'toutes les campagnes sont <strong>prêtes</strong>';
+  $('resume').textContent = `${reussis || 'Aucun'} traitement${reussis > 1 ? 's' : ''} réussi${reussis > 1 ? 's' : ''}, ${pannes || 'aucun'} en panne${cours ? `, ${cours} en cours` : ''}.`
+    + (urgente ? ` L'envoi pour ${urgentes.map(t => `${t.marque} part à ${heure(t.envoi.slice(11, 16))}`).join(', celui pour ')}.` : '');
 
   const heures = T.map(t => decimale(t.heure)), debut = Math.floor(Math.min(...heures)), fin = Math.max(11, decimale(horaire) + 1);
   const x = h => (h - debut) / (fin - debut) * 100;
@@ -351,24 +318,26 @@ function dessiner() {
     + `<span class="haut" style="left:${x((8.5 + decimale(horaire)) / 2)}%">${reste} avant l'envoi</span>`
     + `<span class="repere" style="left:${x(decimale(horaire))}%"></span><span class="bas" style="left:${x(decimale(horaire))}%">${heure(horaire)}</span>`;
 
-  $('liste').innerHTML = cartes(vues).map(t => { const e = vues[t.id].etat, p = e === 'panne', u = p && t.urgent;
-    return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}" class="${u ? 'urgente' : ''}">
+  const enCarte = cartes(vues), autres = T.filter(t => !enCarte.includes(t)), attente = autres.filter(t => vues[t.id].etat === 'cours').length;
+  $('liste').innerHTML = enCarte.map(t => { const e = vues[t.id].etat, p = e === 'panne', u = p && t.urgent;
+    return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}" class="carte${u ? ' urgente' : ''}">
       ${ICONE(DESSIN(t), 'dessin fond-dessin')}
       <span class="etat ${e}">${{ cours: 'En cours', panne: u ? 'En panne, urgent' : 'En panne, on a le temps', reussi: 'Réussi' }[e]}</span>
       <span class="marque">${ICONE(DESSIN(t), 'dessin')}${t.marque}</span>
       <span class="sujet">${t.nom}</span>
       <span class="infos"><span>${ICONE('i-' + t.canal)}«\u00a0${t.campagne}\u00a0»</span><span>${ICONE('i-date')}${t.canal === 'SMS' ? 'SMS' : 'Email'} ${quand(t)}</span></span>
       <span class="fleche">${p ? "Voir l'explication" : 'Voir le détail'} ${ICONE('i-fleche')}</span>
-    </button></li>`; }).join('');
-  $('tous').innerHTML = T.length > 6 ? `<a class="principal" href="#traitements">Voir les ${T.length} traitements</a>` : '';
-  $('onglets').className = 'onglets' + (T.length > 5 ? ' nombreux' : '');
-  $('onglets').innerHTML = T.map(t => `<button role="tab" id="onglet-${t.id}" data-onglet="${t.id}" aria-controls="detail" aria-selected="${t.id === choisi}" tabindex="${t.id === choisi ? 0 : -1}" class="${vues[t.id].etat}">${t.marque}</button>`).join('');
+    </button></li>`; }).join('')
+    + (autres.length ? `<li class="${['trois', 'deux', ''][enCarte.length % 3]}"><div class="carte reste-nuit">
+      <span class="etat ${attente ? 'cours' : ''}">${attente ? 'En cours' : 'Réussi'}</span>
+      <span class="sujet">${attente ? 'La nuit est rejouée' : `${autres.length} traitement${autres.length > 1 ? 's' : ''} sans problème`}</span>
+      <div class="puces">${autres.map(t => `<button data-id="${t.id}" aria-pressed="${t.id === choisi}" class="${vues[t.id].etat}">${t.marque}</button>`).join('')}</div>
+    </div></li>` : '');
 
   const t = T.find(t => t.id === choisi), v = vues[choisi], d = v.diagnostic;
   const titre = `<h3>${t.nom}, ${t.marque}</h3>`;
   const cadre = corps => {
     $('detail').innerHTML = `<div class="tableau" aria-hidden="true"><svg class="plaque" viewBox="0 0 437 542"><path d="M108 1H436L329 541H1z"/></svg>${ICONE(DESSIN(t), 'dessin objet')}</div><div class="corps">${corps}</div>`;
-    $('detail').setAttribute('aria-labelledby', 'onglet-' + t.id);
     const cle = choisi + v.etat; // le fondu ne joue que si le contenu change vraiment
     if (vu !== cle) { vu = cle; $('detail').querySelector('.corps').classList.add('entre'); $('detail').querySelector('.objet').classList.add('entre'); }
   };
@@ -396,7 +365,7 @@ function dessiner() {
   }
   const boite = $('detail').querySelector('details');
   if (boite) { boite.querySelector('pre').textContent = v.journal.join('\n'); boite.ontoggle = () => journalOuvert = boite.open; }
-  if (repere) (document.querySelector(repere) || $('valider') || $('casser'))?.focus({ preventScroll: true });
+  if (repere) (document.querySelector(repere) || $('valider') || $('casser') || $('detail')).focus({ preventScroll: true });
 }
 
 async function agir(action, t) {
@@ -422,12 +391,10 @@ async function actualiser() {
   } catch { $('alerte').textContent = 'Airflow ne répond pas. La page réessaie toute seule.'; }
 }
 
-// Une carte ou un onglet choisit la marque affichée dans le panneau.
-$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner(); $('traitements').scrollIntoView(); };
-$('onglets').onclick = e => { const b = e.target.closest('button'); if (b) { choisi = b.dataset.onglet; dessiner(); } };
-$('onglets').onkeydown = e => { const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!pas) return; e.preventDefault();
-  choisi = T[(T.findIndex(t => t.id === choisi) + pas + T.length) % T.length].id; dessiner(); };
-$('debut').onclick = $('debut-pied').onclick = () => { fermer(); scrollTo(0, 0); agir('debut'); };
+// Une carte ou une marque choisit ce qu'affiche le panneau.
+$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner();
+  if ($('detail').getBoundingClientRect().top > innerHeight * .6) $('detail').scrollIntoView(); };
+$('debut').onclick = () => { fermer(); scrollTo(0, 0); suivis = []; choisi = 'orane'; agir('debut'); };
 
 // Menu du téléphone et thème.
 const fermer = () => { $('menu').classList.remove('ouvert'); $('ouvrir').setAttribute('aria-expanded', false); };
@@ -440,7 +407,7 @@ $('theme').onclick = () => { racine.dataset.theme = sombre() ? 'clair' : 'sombre
 $('logo-pied').innerHTML = $('logo').innerHTML;
 racine.classList.toggle('direct', DIRECT);
 if (DIRECT) {
-  $('outils').textContent = `Construit avec Python, SQL, Airflow${$('envoi') ? ', PostgreSQL et Kafka' : ' et PostgreSQL'}`;
+  $('outils').textContent = `Yanis Brahimi, avec Python, SQL, Airflow${$('envoi') ? ', PostgreSQL et Kafka' : ' et PostgreSQL'}`;
   const boucle = async () => { await actualiser(); setTimeout(boucle, 1500); }; boucle();
 } else agir('debut');
 </script>
