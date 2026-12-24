@@ -1,0 +1,124 @@
+"""Remplit et lit l'historique dans PostgreSQL."""
+import os
+import random
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import psycopg2
+from psycopg2.extras import RealDictCursor, execute_values
+
+from catalogue import CAUSES, CORRECTIONS, TRAITEMENTS
+
+JOURS = 30
+CAUSE_DE = {"clients": "accepter_nouveau_nom_colonne", "points": "garder_un_seul_exemplaire", "relance": "lire_dates_jour_mois_annee"}
+# Certaines marques changent souvent leurs fichiers : c'est ce que l'historique doit faire ressortir.
+RISQUE = {"boreal": 0.24, "lunaire": 0.16}
+
+
+def connecter():
+    return psycopg2.connect(os.environ["ENTREPOT"])
+
+
+def inventer(aujourdhui):
+    """Un mois d'exécutions passées, inventées, toujours les mêmes pour un jour donné."""
+    lignes = []
+    for t in TRAITEMENTS:
+        heures, minutes = map(int, t["heure"].split(":"))
+        for recul in range(JOURS, 0, -1):
+            jour = aujourdhui - timedelta(days=recul)
+            hasard = random.Random(f"{t['id']} {jour}")
+            fin = datetime.combine(jour, datetime.min.time()) + timedelta(
+                hours=heures, minutes=minutes, seconds=hasard.randint(20, 90)
+            )
+            destinataires = int(t["volume"] * hasard.uniform(0.3, 0.7))
+            if hasard.random() < RISQUE.get(t["id"], 0.05):
+                lignes.append((t["id"], fin, False, None, None, True))
+                fin += timedelta(minutes=hasard.randint(15, 140))
+                lignes.append((t["id"], fin, True, destinataires, CAUSE_DE[t["sorte"]], True))
+            else:
+                lignes.append((t["id"], fin, True, destinataires, None, True))
+    return lignes
+
+
+def preparer():
+    """Crée les tables et renouvelle la partie inventée. Les vraies exécutions restent."""
+    connexion = connecter()
+    with connexion, connexion.cursor() as c:
+        c.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+        execute_values(c, "INSERT INTO marques VALUES %s ON CONFLICT DO NOTHING",
+                       [(t["id"], t["marque"]) for t in TRAITEMENTS])
+        execute_values(c, "INSERT INTO traitements VALUES %s ON CONFLICT DO NOTHING",
+                       [(t["id"], t["id"], t["nom"], t["heure"]) for t in TRAITEMENTS])
+        execute_values(c, "INSERT INTO causes VALUES %s ON CONFLICT DO NOTHING", list(CAUSES.items()))
+        c.execute("DELETE FROM executions WHERE invente")
+        execute_values(
+            c,
+            """INSERT INTO executions (traitement_id, fini_le, reussi, destinataires, cause_id, invente) VALUES %s""",
+            inventer(date.today()),
+        )
+    connexion.close()
+
+
+def noter(traitement_id, resultat, correction):
+    """Appelé par Airflow après chaque exécution."""
+    if correction is not None and correction not in CORRECTIONS:
+        raise ValueError(f"Correction inconnue : {correction}")
+    connexion = connecter()
+    with connexion, connexion.cursor() as c:
+        c.execute(
+            """INSERT INTO executions (traitement_id, fini_le, reussi, destinataires, cause_id)
+               VALUES (%s, LOCALTIMESTAMP, %s, %s, %s)""",
+            (traitement_id, resultat["ok"], resultat["destinataires"], correction if resultat["ok"] else None),
+        )
+    connexion.close()
+
+
+# Pour chaque panne, LEAD va chercher l'exécution suivante du même traitement : c'est elle qui a réparé.
+PANNES = """
+    WITH suites AS (
+        SELECT traitement_id, fini_le, reussi,
+               LEAD(reussi)   OVER par_traitement AS suite_reussie,
+               LEAD(fini_le)  OVER par_traitement AS suite_le,
+               LEAD(cause_id) OVER par_traitement AS cause_id
+        FROM executions
+        WHERE fini_le >= CURRENT_DATE - 30
+        WINDOW par_traitement AS (PARTITION BY traitement_id ORDER BY fini_le, id)
+    ),
+    pannes AS (
+        SELECT traitement_id, fini_le, cause_id,
+               CASE WHEN suite_reussie THEN EXTRACT(EPOCH FROM suite_le - fini_le) / 60 END AS minutes
+        FROM suites WHERE NOT reussi
+    )
+"""
+
+
+def lire():
+    connexion = connecter()
+    with connexion, connexion.cursor(cursor_factory=RealDictCursor) as c:
+        c.execute("""SELECT COUNT(*) AS executions, COUNT(DISTINCT traitement_id) AS traitements
+                     FROM executions WHERE fini_le >= CURRENT_DATE - 30""")
+        resume = dict(c.fetchone())
+        c.execute(PANNES + """
+            SELECT COUNT(*) AS pannes,
+                   ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY minutes))::INTEGER AS minutes
+            FROM pannes""")
+        resume.update(c.fetchone())
+        c.execute(PANNES + """
+            SELECT p.traitement_id AS id, m.nom AS marque, p.cause_id AS correction, ca.libelle AS cause,
+                   COUNT(*) AS fois, ROUND(SUM(p.minutes))::INTEGER AS minutes
+            FROM pannes p
+            JOIN traitements t ON t.id = p.traitement_id
+            JOIN marques m ON m.id = t.marque_id
+            JOIN causes ca ON ca.id = p.cause_id
+            GROUP BY 1, 2, 3, 4 ORDER BY fois DESC, minutes DESC""")
+        recidives = [dict(l) for l in c.fetchall()]
+        c.execute("""
+            SELECT m.nom AS marque, (CURRENT_DATE - e.fini_le::date) AS recul, BOOL_OR(NOT e.reussi) AS panne
+            FROM executions e JOIN traitements t ON t.id = e.traitement_id JOIN marques m ON m.id = t.marque_id
+            WHERE e.fini_le >= CURRENT_DATE - 30
+            GROUP BY m.nom, t.heure, recul ORDER BY t.heure, recul DESC""")
+        jours = {}
+        for l in c.fetchall():
+            jours.setdefault(l["marque"], {})[l["recul"]] = l["panne"]
+    connexion.close()
+    return {**resume, "recidives": recidives, "jours": jours}

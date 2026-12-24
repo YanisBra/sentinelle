@@ -1,0 +1,47 @@
+<section class="detail" id="historique" hidden></section>
+<style>
+#historique .mois{display:grid;grid-template-columns:152px 1fr;gap:4px 16px;align-items:center;margin:24px 0 8px;font-size:14px}
+#historique .jours{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+#historique .jours i{height:16px;border-radius:2px;background:var(--trait)}
+#historique .jours i.panne{background:var(--panne)}
+#historique .bornes{display:flex;justify-content:space-between;color:var(--doux)}
+#historique ul{list-style:none;padding:0;margin-top:24px;border-top:1px solid var(--trait)}
+#historique li{display:grid;grid-template-columns:152px 1fr auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--trait)}
+#historique li span:last-child{color:var(--doux)}
+@media(max-width:640px){
+ #historique .mois{grid-template-columns:1fr;gap:2px}#historique .jours{gap:2px;margin-bottom:8px}
+ #historique li{grid-template-columns:1fr}
+}
+</style>
+<script>
+// Un mois d'historique, lu dans PostgreSQL.
+addEventListener('DOMContentLoaded', () => {
+  const boite = document.getElementById('historique');
+  const duree = m => m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`;
+  let vu = '';
+
+  function dessinerHistorique(h) {
+    const pire = h.recidives[0];
+    const lignes = Object.entries(h.jours).map(([marque, jours]) => {
+      const pannes = Object.entries(jours).filter(([, p]) => p).length;
+      const cases = Array.from({ length: 30 }, (_, i) => `<i class="${jours[30 - i] ? 'panne' : ''}"></i>`).join('');
+      return `<span>${marque}</span><div class="jours" role="img" aria-label="${pannes} jour${pannes > 1 ? 's' : ''} avec une panne">${cases}</div>`;
+    }).join('');
+    boite.innerHTML = `<h2>${pire ? `${pire.marque} a eu ${pire.fois} fois la même panne en 30 jours` : 'Les 30 derniers jours'}</h2>
+      <p>${pire ? `${pire.cause}. Mieux vaut en parler à la marque que corriger chaque matin.` : ''}</p>
+      <div class="mois">${lignes}<span></span><div class="bornes"><span>il y a 30 jours</span><span>hier</span></div></div>
+      <p class="note">${h.pannes} pannes sur ${h.executions} exécutions. Une panne sur deux est réparée en moins de ${duree(h.minutes)}. Historique inventé, complété par les essais faits depuis.</p>
+      <ul>${h.recidives.slice(0, 5).map(r => `<li><span>${r.marque}</span><span>${r.cause}</span><span>${r.fois} fois, ${duree(r.minutes)} de retard en tout</span></li>`).join('')}</ul>`;
+  }
+
+  const boucle = async () => {
+    try {
+      const r = await fetch('/api/historique'); if (!r.ok) throw r.status;
+      const brut = await r.text(); boite.hidden = false;
+      if (brut !== vu) { vu = brut; dessinerHistorique(JSON.parse(brut)); }
+    } catch { boite.hidden = true; vu = ''; }
+    setTimeout(boucle, 5000);
+  };
+  boucle();
+});
+</script>
