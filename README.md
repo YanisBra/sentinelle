@@ -1,55 +1,58 @@
 # Sentinelle
 
-Chaque nuit, des programmes préparent les listes de destinataires des campagnes marketing. Quand l'un d'eux s'arrête, Sentinelle dit en français simple ce qui s'est passé, quelle campagne est menacée et quoi faire. Une personne valide, et le traitement repart.
+Every night, data pipelines build the recipient lists for marketing campaigns. When one of them stops, Sentinelle explains in plain French what happened, which campaign is at risk and what to do. A person approves the fix, and the pipeline runs again.
 
-Les marques, les clients et l'historique sont inventés. Aucun vrai message n'est envoyé.
+Brands, customers and history are made up. No real message is ever sent. The interface and the code comments are in French, for a French-speaking team.
 
-## Deux versions, le même code
+## Two versions, one codebase
 
-| | Version en ligne | Version complète, sur le Mac |
+| | Online version | Full version, running locally |
 | --- | --- | --- |
-| Données | dix marques, un million de clients | les mêmes |
-| Traitements | déjà joués, résultats enregistrés | lancés par Airflow |
-| Base | SQLite, en mémoire | PostgreSQL |
-| Explication | enregistrée | demandée au LLM à chaque panne |
-| « Valider la correction » | affiche le résultat enregistré | relance vraiment le traitement |
-| Suivi de l'envoi | absent | en direct, avec Kafka |
-| Historique des pannes | absent | 30 jours, lus dans PostgreSQL |
-| Fiabilité de l'IA | mesure enregistrée | la même |
+| Data | ten brands, one million customers | the same |
+| Pipelines | already run, results recorded | run by Airflow |
+| Database | SQLite, in memory | PostgreSQL |
+| Explanation | recorded | requested from the LLM for each failure |
+| "Valider la correction" (approve the fix) | shows the recorded result | really runs the pipeline again |
+| Send tracking | not included | live, through Kafka |
+| Failure history | not included | 30 days, read from PostgreSQL |
+| LLM reliability | recorded measurement | the same |
 
-## Ce qui se passe
+## How it works
 
-1. `fichiers_du_matin.py` fabrique les fichiers reçus, avec ou sans défaut.
-2. `airflow/dags/campagnes.py` crée un traitement Airflow (DAG) par marque, en deux étapes : recevoir le fichier, préparer les destinataires.
-3. `traitements/` contient trois traitements, partagés par les dix marques : la liste des clients, les points de fidélité, les clients à relancer. Chacun charge ses fichiers dans la base et compte les destinataires en SQL.
-4. `moteur.py` garde le journal, même si le traitement plante.
-5. `diagnostic.py` donne ce journal au LLM, qui explique et choisit une correction dans la liste de `catalogue.py`.
-6. `serveur.py` relie la page à Airflow, à Kafka et au LLM.
+1. `fichiers_du_matin.py` generates the files received overnight, with or without a defect.
+2. `airflow/dags/campagnes.py` creates one Airflow DAG per brand, in two steps: receive the file, prepare the recipients.
+3. `traitements/` holds three pipelines shared by the ten brands: customer list, loyalty points, customers to win back. Each one loads its files into the database and builds the `destinataires` (recipients) table in SQL.
+4. `moteur.py` keeps the log, even when the pipeline crashes.
+5. `diagnostic.py` sends that log to the LLM, which explains the failure and picks a fix from the list in `catalogue.py`.
+6. `serveur.py` connects the page to Airflow, Kafka and the LLM.
 
-## Les données
+## Data
 
-Chaque marque envoie ses contacts : email, téléphone, segment (nouveau, régulier, fidèle, inactif) et un accord par canal (email, SMS, notification). Selon la campagne s'y ajoutent les tickets de caisse des 30 derniers jours ou la date de la dernière visite.
+Each brand sends its contacts: email, phone, segment (new, regular, loyal, inactive) and one consent per channel (email, SMS, push). Depending on the campaign, it also sends the last 30 days of receipts or the date of each customer's last visit.
 
-Un destinataire remplit trois conditions : la campagne le vise, il a donné son accord pour ce canal, et il ne s'est pas désabonné.
+A recipient meets three conditions: the campaign targets them, they gave their consent for this channel, and they have not unsubscribed.
 
-## Ne jamais écrire à une personne désabonnée
+## Never write to someone who said no
 
-Les désabonnements arrivent par l'outil d'envoi, dans un fichier à part. Avant chaque envoi, `traitements/contacts.py` les compare en SQL au fichier de la marque.
+Unsubscribes come from the sending tool, in a separate file. Before each send, `traitements/contacts.py` checks them in SQL against the brand's file.
 
-- Quelques désabonnés ont encore leur accord dans le fichier : ils sont écartés, et leur nombre est écrit dans le journal.
-- Ils dépassent 1 % des accords : la marque a sans doute renvoyé un ancien fichier. Tout s'arrête, et une personne décide.
+- A few unsubscribed people still have a consent in the file: they are removed, and the log says how many.
+- They exceed 1% of consents: the brand probably sent an old file. Everything stops and a person decides.
+- More than 95% of contacts have a consent: the consent column is probably wrong. Everything stops.
+- An unknown value, such as `OUI` instead of `oui`, is rejected by the database. It would otherwise be ignored silently.
+- An empty recipient list counts as a failure, never as a success.
 
-## Suivre l'envoi avec Kafka
+## Tracking a send with Kafka
 
-Une fois la liste prête, la campagne part et chaque email produit un événement : accepté, refusé, ouvert ou cliqué. Le temps est accéléré : 3 000 emails par seconde, et les ouvertures arrivent tout de suite.
+Once the list is ready, the campaign starts and each email produces an event: accepted, refused, opened or clicked. Time is accelerated: 3,000 emails per second, and opens arrive right away. The send is simulated from the number of recipients.
 
-1. `envoi/envoyer.py` joue l'outil d'envoi et dépose chaque événement dans Kafka.
-2. `envoi/suivre.py` lit Kafka en continu et range les événements dans PostgreSQL.
-3. `envoi/base.py` calcule l'alerte en SQL : plus de 5 % de refus sur les 1 000 derniers emails.
+1. `envoi/envoyer.py` plays the sending tool and publishes each event to Kafka.
+2. `envoi/suivre.py` reads Kafka continuously and stores the events in PostgreSQL.
+3. `envoi/base.py` computes the alert in SQL: more than 5% of refusals over the last 1,000 emails.
 
-Kafka sépare celui qui envoie de celui qui suit. Si le suivi s'arrête, l'envoi continue, les messages attendent, et le suivi reprend là où il en était. Un événement reçu deux fois est ignoré grâce à la clé primaire.
+Kafka separates the sender from the tracker. If the tracker stops, the send goes on, messages wait, and the tracker resumes where it left off. An event received twice is ignored thanks to the primary key.
 
-Pour le voir, lance un envoi puis, pendant qu'il tourne :
+To see it, start a send and, while it runs:
 
 ```bash
 docker compose kill suivi
@@ -59,67 +62,72 @@ docker compose kill suivi
 docker compose up -d suivi
 ```
 
-## Un mois d'historique
+## One month of history
 
-`historique/` garde chaque exécution, réussie ou non, dans quatre tables : les marques, les traitements, les causes et les exécutions. Une requête SQL retrouve pour chaque panne la prochaine réussite, donc le temps de réparation, et fait ressortir les marques chez qui la même panne revient.
+`historique/` records every run, successful or not, in four tables: brands, pipelines, causes and runs. A SQL query finds the next successful run after each failure, hence the repair time, and highlights the brands where the same failure keeps coming back.
 
-Les 30 jours sont inventés au démarrage. Les essais s'y ajoutent, et « Remettre au début » les efface.
+The 30 days are generated at startup. Test runs are added to them, and the "Remettre au début" (reset) button clears them.
 
-## La fiabilité de l'IA
+## LLM reliability
 
-`fiabilite/cas.py` abîme des fichiers de 38 façons. Pour chacune, la bonne réponse est fixée avant, puis vérifiée en essayant vraiment toutes les corrections dans PostgreSQL. `fiabilite/mesurer.py` interroge ensuite le LLM trois fois par panne.
+`fiabilite/cas.py` damages files in 62 ways. For each one, the right answer is set beforehand, then checked by actually trying every fix in PostgreSQL. `fiabilite/mesurer.py` then asks the LLM three times per failure.
 
-| | Bonnes réponses |
+| | Right answers |
 | --- | --- |
-| Première mesure, 30 pannes | 78 sur 90 |
-| Après avoir précisé les consignes, les mêmes 30 pannes | 90 sur 90 |
-| 8 pannes nouvelles, ajoutées après ce changement | 24 sur 24 |
+| First measurement, 30 failures | 78 out of 90 |
+| Same 30 failures, after clarifying the prompt | 90 out of 90 |
+| 32 failures never seen before, many of them traps | 90 out of 96 |
 
-À la première mesure, le LLM proposait parfois la correction la plus proche, même si elle ne suffisait pas : lire « 09/25/2026 » comme jour/mois/année, par exemple. Le traitement se serait arrêté une deuxième fois, sans envoyer de liste fausse.
+The second score is flattering, since those failures were used to clarify the prompt. The third one is the most honest: the last 24 failures were committed before the measurement, and the prompt has not changed since.
 
-Ces pannes ont été imaginées pour ce projet. Un score parfait ici ne garantit rien sur une panne d'un autre genre.
+The six mistakes come from two failures:
+
+- **Everyone marked as consenting, even those who said no.** The LLM suggested only removing the unsubscribed people. Approving it would have sent messages to people who had refused. A plain rule in the code now stops this file, whatever the LLM answers. The published score is the one measured before that rule.
+- **Receipt dates written day/month/year.** The LLM suggested the fix for dates, which only covers visit dates. The pipeline would have stopped again, with no wrong list sent.
+
+These failures were designed for this project. The score says nothing certain about real ones.
 
 ```bash
 python3 -m fiabilite.mesurer
 ```
 
-## Les règles
+## Rules
 
-- Le LLM n'écrit pas de code et ne relance rien : une personne valide.
-- Le LLM ne reçoit que le journal, jamais les fichiers. Les emails et les téléphones cités dans une erreur sont masqués avant.
-- L'urgence est une règle, pas un avis du LLM : moins de 4 heures avant l'envoi.
-- Tout le chargement tient dans une transaction. Si le traitement plante, PostgreSQL garde les dernières bonnes données. Relancer ne crée pas de doublon.
+- The LLM writes no code and runs nothing: a person approves.
+- The LLM only receives the log, never the files. Emails and phone numbers quoted in an error are masked first.
+- Urgency is a rule, not an LLM opinion: less than 4 hours before the send.
+- Loading happens in a single transaction. If the pipeline crashes, PostgreSQL keeps the last good data. Running it again creates no duplicates.
 
-## Les limites
+## Limits
 
-- Quatre corrections prévues. Pour le reste, le LLM répond « aucune » et une personne cherche.
-- Un fichier coupé pile entre deux lignes passe inaperçu : il faudrait comparer son volume à celui de la veille.
-- L'heure affichée est fixe : lundi 28 décembre, 8 h 30.
-- Airflow tourne en mode « standalone », sans mot de passe, prévu pour essayer et non pour une vraie production. Il n'est ouvert que sur ce Mac.
+- Four fixes are available. For anything else, the LLM should answer "none" and a person investigates.
+- A file cut exactly between two lines goes unnoticed: its size should be compared with the day before.
+- The displayed time is fixed: Monday 28 December 2026, 8:30.
+- Airflow runs in standalone mode without a password, which is meant for trying it out, not for production. It is only reachable from the local machine.
 
-## Lancer la version complète
+## Running the full version
 
-Il faut Docker Desktop et un LLM.
+You need macOS, Docker Desktop and an LLM.
 
 ```bash
 ./demarrer.sh
 ```
 
-La page est sur http://localhost:4174 et Airflow sur http://localhost:8088. Pour arrêter : Ctrl+C, puis :
+The page is at http://localhost:4174 and Airflow at http://localhost:8088. To stop, press Ctrl+C, then:
 
 ```bash
 ./arreter.sh
 ```
 
-## Brancher un LLM
+## Plugging in an LLM
 
-Le projet ne dépend d'aucun fournisseur. Il appelle un programme `llm.local`, à créer à la racine et à rendre exécutable. Ce programme reçoit sur l'entrée standard un JSON avec `consigne`, `question` et `format` (un schéma JSON), et répond par un JSON qui respecte ce schéma. Il reste hors du dépôt, avec sa clé éventuelle.
+The project does not depend on any provider. It calls a program named `llm.local`, to be created at the root and made executable. The program receives a JSON object with `consigne` (instructions), `question` and `format` (a JSON schema) on standard input, and returns JSON that matches the schema. It stays out of the repository, along with any key it uses.
 
-Sans lui, tout marche sauf l'explication : la page affiche le journal brut.
+Without it, everything works except the explanation: the page shows the raw log.
 
-## Version en ligne et tests
+## Online version and tests
 
-`preparer_demo.py` joue tous les cas sans Airflow et écrit la version en ligne, `page/index.html`.
+`preparer_demo.py` runs every case without Airflow and writes the online version, `page/index.html`.
 
 ```bash
 python3 preparer_demo.py
@@ -129,4 +137,4 @@ python3 preparer_demo.py
 python3 -m unittest
 ```
 
-Python 3.9 suffit. L'option `--llm` redemande les explications enregistrées.
+Python 3.9 is enough. The `--llm` option requests the recorded explanations again.
