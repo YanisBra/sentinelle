@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le point du matin</title>
+<meta name="description" content="Démo : les pannes de la nuit expliquées simplement, avant l'envoi des campagnes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef2f4;--feuille:#fbfcfd;--encre:#13262e;--doux:#51656e;--trait:#cfd9de;--action:#0c566b;--action-fort:#083f4f;--panne:#a92a1c;--ok:#26683f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--encre);font:400 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:40px 24px 64px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.marque{display:flex;justify-content:space-between;gap:16px;color:var(--doux);font-size:14px}
+.lien{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--doux)}
+.lien:hover{color:var(--encre)}
+h1{font-size:36px;line-height:1.15;font-weight:500;margin:32px 0 8px;text-wrap:balance}
+.resume{font-size:18px;color:var(--doux);max-width:60ch}
+/* La matinée : une seule ligne de temps, de 6 h à 11 h */
+.matinee{position:relative;height:112px;margin:24px 0 32px}
+.matinee .axe{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--trait)}
+.matinee .reste{position:absolute;top:55px;height:4px;background:var(--panne)}
+.matinee.calme .reste{background:var(--ok)}
+.matinee span{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap;line-height:20px}
+.matinee .point{top:49px;width:16px;height:16px;border-radius:50%;background:var(--ok);border:3px solid var(--fond)}
+.matinee .point.panne{background:var(--panne);border-radius:3px}
+.matinee .point.cours{background:var(--doux)}
+.matinee .repere{top:44px;width:2px;height:26px;background:var(--encre)}
+.matinee .bas{top:76px;color:var(--doux)}
+.matinee .haut{top:16px;font-weight:500}
+h2{font-size:18px;font-weight:600;margin-bottom:8px}
+.liste{list-style:none;padding:0;border-top:1px solid var(--trait)}
+.liste button{display:grid;grid-template-columns:104px 1.2fr 1.4fr;gap:16px;align-items:center;width:100%;min-height:72px;padding:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--trait)}
+.liste button:hover{background:#e5ebee}
+.liste button[aria-pressed=true]{background:var(--feuille);box-shadow:inset 3px 0 var(--action)}
+.liste small{display:block;font-size:14px;color:var(--doux)}
+.etat{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ok)}
+.etat::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.etat.panne{color:var(--panne)}.etat.panne::before{border-radius:2px}
+.etat.cours{color:var(--doux)}
+.urgent{color:var(--panne)!important;font-weight:500}
+.detail{background:var(--feuille);border:1px solid var(--trait);border-radius:8px;padding:32px;margin-top:32px}
+.detail h2{font-size:24px;font-weight:500;line-height:1.25;margin:0 0 24px;text-wrap:balance}
+dl{display:grid;grid-template-columns:152px 1fr;gap:16px 24px;max-width:760px}
+dt{color:var(--doux)}dd{margin:0}
+.proposition{font-weight:600}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:28px}
+.principal{background:var(--action);color:#fff;border:0;border-radius:6px;min-height:48px;padding:0 20px;font-weight:500}
+.principal:hover{background:var(--action-fort)}
+.principal:disabled{background:var(--doux);cursor:default}
+.second{background:none;border:1px solid var(--doux);border-radius:6px;min-height:48px;padding:0 20px;font-weight:500}
+.second:hover{background:var(--fond)}
+.note{font-size:14px;color:var(--doux)}
+details{margin-top:24px;border-top:1px solid var(--trait);padding-top:16px}
+summary{cursor:pointer;color:var(--doux)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Menlo,monospace;margin-top:12px}
+.alerte{color:var(--panne);font-weight:500}
+.note a{color:var(--action)}
+.comment{margin-top:48px;max-width:68ch}
+.comment p{margin-bottom:8px;color:var(--doux)}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--trait);font-size:14px;color:var(--doux)}
+@media(max-width:640px){
+ main{padding:24px 16px 48px}h1{font-size:28px;margin-top:24px}.resume{font-size:16px}
+ .liste button{grid-template-columns:1fr;gap:4px;padding:16px 12px}
+ .detail{padding:20px 16px;margin-top:24px}.detail h2{font-size:20px;margin-bottom:20px}
+ dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:12px}
+ .actions button{width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="marque"><span>Le point du matin</span><button class="lien" id="debut">Remettre la démo au début</button></div>
+  <header aria-live="polite"><h1 id="titre"></h1><p class="resume" id="resume"></p></header>
+  <p class="alerte" id="alerte" role="status"></p>
+  <div class="matinee" id="matinee" aria-hidden="true"></div>
+  <h2>Traitements de la nuit</h2>
+  <ul class="liste" id="liste"></ul>
+  <section class="detail" id="detail" aria-live="polite"></section>
+  <section class="comment">
+    <h2>Comment ça marche</h2>
+    <p>Chaque nuit, des programmes préparent les listes de destinataires. Quand l'un d'eux s'arrête, une IA lit son journal et l'explique.</p>
+    <p>Elle choisit une correction dans une liste écrite et testée à l'avance. Rien n'est relancé sans l'accord d'une personne.</p>
+    <p>L'urgence ne vient pas de l'IA : c'est une règle, moins de 4 heures avant l'envoi.</p>
+  </section>
+  <footer id="pied">Démo avec données fictives et diagnostics enregistrés. Les marques sont inventées. Un projet de Yanis Brahimi.</footer>
+</main>
+<script>
+// Deux versions de la même page : enregistrée (en ligne) ou en direct (sur le Mac, avec Airflow).
+const DIRECT = false;
+// Espaces insécables : « et » ne restent jamais seuls en bout de ligne.
+const propre = d => JSON.parse(JSON.stringify(d).replace(/« /g, '«\u00a0').replace(/ ([»:?!])/g, '\u00a0$1'));
+let T = propre([{"id": "orane", "nom": "Import des clients", "marque": "Maison Orane", "heure": "06:10", "campagne": "Vente privée d'hiver", "canal": "email", "envoi": "2026-12-28T10:00:00", "urgent": true, "normal": {"ok": true, "destinataires": 8648, "journal": ["Début : Import des clients (Maison Orane)", "Colonnes reçues : id, email, accord_email", "Réussi : 8648 destinataires prêts"]}, "panne": {"ok": false, "destinataires": null, "journal": ["Début : Import des clients (Maison Orane)", "Colonnes reçues : id, adresse_email, accord_email", "ÉCHEC : KeyError: 'email'", "Ligne en cause : (ligne[\"id\"], ligne[colonne], ligne[\"accord_email\"]),"]}, "corrige": {"ok": true, "destinataires": 8648, "journal": ["Début : Import des clients (Maison Orane)", "Colonnes reçues : id, adresse_email, accord_email", "Correction : la colonne « adresse_email » est lue comme « email »", "Réussi : 8648 destinataires prêts"]}, "diagnostic": {"cause": "Dans le fichier reçu, la colonne des adresses email s'appelle maintenant « adresse_email ». Le traitement cherchait une colonne nommée « email », ne l'a pas trouvée et s'est arrêté.", "consequence": "La liste des clients n'a pas été importée. Tant que ce n'est pas réglé, la campagne « Vente privée d'hiver », prévue aujourd'hui à 10:00, risque de partir avec des données anciennes ou de ne pas partir.", "correction": "accepter_nouveau_nom_colonne", "a_verifier": "Contrôler que la colonne « adresse_email » contient bien les adresses email des clients et que la colonne « accord_email » est bien remplie avant de valider.", "action": "Accepter le nouveau nom de la colonne des emails, puis relancer"}}, {"id": "lunaire", "nom": "Calcul des points de fidélité", "marque": "Café Lunaire", "heure": "06:40", "campagne": "Un café offert", "canal": "SMS", "envoi": "2026-12-29T09:00:00", "urgent": false, "normal": {"ok": true, "destinataires": 615, "journal": ["Début : Calcul des points de fidélité (Café Lunaire)", "4200 lignes dans le fichier reçu, dont 0 tickets écrits deux fois dans ce même fichier", "4200 tickets différents en base", "Réussi : 615 destinataires prêts"]}, "panne": {"ok": false, "destinataires": null, "journal": ["Début : Calcul des points de fidélité (Café Lunaire)", "4510 lignes dans le fichier reçu, dont 310 tickets écrits deux fois dans ce même fichier", "Arrêt sur le ticket T03891", "ÉCHEC : IntegrityError: UNIQUE constraint failed: achats.ticket", "Ligne en cause : base.execute(ajout, (ligne[\"ticket\"], ligne[\"client\"], ligne[\"montant\"]))"]}, "corrige": {"ok": true, "destinataires": 615, "journal": ["Début : Calcul des points de fidélité (Café Lunaire)", "Correction : un ticket déjà chargé est ignoré", "4510 lignes dans le fichier reçu, dont 310 tickets écrits deux fois dans ce même fichier", "4200 tickets différents en base", "Réussi : 615 destinataires prêts"]}, "diagnostic": {"cause": "Le fichier reçu contient des tickets écrits deux fois (310 d'après le journal). Au ticket T03891, le traitement a voulu enregistrer un achat dont le numéro de ticket existe déjà, et il s'est arrêté.", "consequence": "Les points de fidélité ne sont pas calculés pour la suite du fichier. Sans ce calcul, la campagne « Un café offert » prévue demain à 9 h risque de partir en retard ou avec des données incomplètes.", "correction": "ignorer_tickets_deja_charges", "a_verifier": "Contrôler que chaque ticket en double n'est compté qu'une seule fois dans les points des clients, avant de valider l'envoi.", "action": "Ignorer les tickets déjà chargés, puis relancer"}}, {"id": "boreal", "nom": "Clients à relancer", "marque": "Vélo Boréal", "heure": "07:05", "campagne": "Révision d'hiver", "canal": "email", "envoi": "2026-12-31T11:00:00", "urgent": false, "normal": {"ok": true, "destinataires": 4105, "journal": ["Début : Clients à relancer (Vélo Boréal)", "Réussi : 4105 destinataires prêts"]}, "panne": {"ok": false, "destinataires": null, "journal": ["Début : Clients à relancer (Vélo Boréal)", "ÉCHEC : ValueError: time data '28/08/2026' does not match format '%Y-%m-%d'", "Ligne en cause : return datetime.strptime(texte, \"%Y-%m-%d\").date()"]}, "corrige": {"ok": true, "destinataires": 4105, "journal": ["Début : Clients à relancer (Vélo Boréal)", "Correction : les dates écrites jour/mois/année sont acceptées", "Réussi : 4105 destinataires prêts"]}, "diagnostic": {"cause": "Une date est arrivée écrite en jour/mois/année (« 28/08/2026 »), alors que le traitement attend année-mois-jour. Il n'a pas su la lire et s'est arrêté.", "consequence": "La liste des clients à relancer n'a pas été produite, donc la campagne « Révision d'hiver » n'a pas de destinataires à jour. L'envoi prévu le 31/12/2026 à 11:00 est menacé tant que le traitement n'est pas relancé.", "correction": "lire_dates_jour_mois_annee", "a_verifier": "Contrôler que les dates lues après la relance sont les bonnes, par exemple que « 28/08/2026 » est bien le 28 août et pas un autre jour.", "action": "Accepter les dates écrites jour/mois/année, puis relancer"}}]);
+const depart = { orane: 'panne', lunaire: 'panne', boreal: 'normal' };
+let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '';
+const $ = id => document.getElementById(id);
+const texte = s => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
+const nombre = n => n.toLocaleString('fr-FR');
+const heure = h => { const [a, b] = h.split(':'); return `${+a}\u00a0h${b === '00' ? '' : '\u00a0' + b}`; };
+const quand = t => { const [j, h] = t.envoi.split('T'); const jour = +j.slice(8);
+  return (jour === 28 ? "aujourd'hui" : jour === 29 ? 'demain' : 'jeudi 31 décembre') + ' à ' + heure(h.slice(0, 5)); };
+
+// Ce que la page sait d'un traitement, quelle que soit la version.
+function lire(t) {
+  if (DIRECT) return enCours === t.id ? { etat: 'cours' } : t.direct;
+  if (enCours === t.id) return { etat: 'cours' };
+  const e = etat[t.id];
+  return { ...t[e], etat: e === 'panne' ? 'panne' : 'reussi', corrige: e === 'corrige', diagnostic: t.diagnostic };
+}
+
+function dessiner() {
+  const actif = document.activeElement, repere = actif?.dataset?.id ? `[data-id="${actif.dataset.id}"]` : actif?.id ? '#' + actif.id : null;
+  const vues = Object.fromEntries(T.map(t => [t.id, lire(t)]));
+  const compte = e => T.filter(t => vues[t.id].etat === e).length;
+  const pannes = compte('panne'), cours = compte('cours'), reussis = compte('reussi');
+  const urgente = T.find(t => t.urgent && vues[t.id].etat === 'panne');
+  $('titre').textContent = urgente ? `La campagne «\u00a0${urgente.campagne}\u00a0» est menacée`
+    : cours ? 'Un traitement est relancé' : pannes ? 'Rien ne bloque les envois de ce matin' : 'Toutes les campagnes sont prêtes';
+  if (!urgente && cours > 1) $('titre').textContent = `${cours} traitements sont relancés`;
+  $('resume').textContent = `Lundi 28 décembre, 8\u00a0h\u00a030. ${reussis || 'Aucun'} traitement${reussis > 1 ? 's' : ''} réussi${reussis > 1 ? 's' : ''}, ${pannes || 'aucun'} en panne${cours ? `, ${cours} en cours` : ''}.`
+    + (urgente ? ` L'envoi pour ${urgente.marque} part à 10\u00a0h.` : '');
+
+  const x = h => (h - 6) / 5 * 100;
+  $('matinee').className = 'matinee' + (urgente ? '' : ' calme');
+  $('matinee').innerHTML = `<div class="axe"></div><div class="reste" style="left:${x(8.5)}%;width:${x(10) - x(8.5)}%"></div>`
+    + T.map(t => { const [a, b] = t.heure.split(':'); return `<span class="point ${vues[t.id].etat}" style="left:${x(+a + b / 60)}%"></span>`; }).join('')
+    + `<span class="bas" style="left:${x(6.65)}%">Cette nuit</span>`
+    + `<span class="repere" style="left:${x(8.5)}%"></span><span class="bas" style="left:${x(8.5)}%">8 h 30</span>`
+    + `<span class="haut" style="left:${x(9.25)}%">1 h 30 avant l'envoi</span>`
+    + `<span class="repere" style="left:${x(10)}%"></span><span class="bas" style="left:${x(10)}%">10 h</span>`;
+
+  $('liste').innerHTML = T.map(t => { const e = vues[t.id].etat, p = e === 'panne';
+    return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}">
+      <span class="etat ${e}">${{ cours: 'En cours', panne: 'En panne', reussi: 'Réussi' }[e]}</span>
+      <span>${t.nom}<small>${t.marque}, ${heure(t.heure)}</small></span>
+      <span>«\u00a0${t.campagne}\u00a0»<small class="${p && t.urgent ? 'urgent' : ''}">${t.canal === 'SMS' ? 'SMS' : 'Email'} ${quand(t)}${p ? (t.urgent ? ', urgent' : ', on a le temps') : ''}</small></span>
+    </button></li>`; }).join('');
+
+  const t = T.find(t => t.id === choisi), v = vues[choisi], d = v.diagnostic;
+  const titre = `<h2>${t.nom}, ${t.marque}</h2>`;
+  const journal = `<details ${journalOuvert ? 'open' : ''}><summary>Voir le journal technique</summary><pre></pre>${v.airflow ? `<p class="note"><a href="${v.airflow}" target="_blank" rel="noopener">Ouvrir dans Airflow</a></p>` : ''}</details>`;
+  if (v.etat === 'cours') {
+    $('detail').innerHTML = `${titre}<p>${DIRECT ? 'Airflow lance le traitement.' : 'Le traitement est relancé.'}</p>`;
+  } else if (v.etat === 'panne') {
+    const corps = d.attente ? "<p>L'IA lit le journal de la panne.</p>"
+      : d.erreur ? "<p>L'IA n'a pas répondu. Le journal ci-dessous dit ce qui s'est passé.</p>"
+      : `<dl>
+      <dt>Ce qui s'est passé</dt><dd>${texte(d.cause)}</dd>
+      <dt>Conséquence</dt><dd>${texte(d.consequence)}</dd>
+      <dt>Correction proposée</dt><dd class="proposition">${texte(d.action)}</dd>
+      <dt>À contrôler</dt><dd>${texte(d.a_verifier)}</dd></dl>
+      <div class="actions">${d.correction === 'aucune' ? '' : `<button class="principal" id="valider" ${enCours ? 'disabled' : ''}>Valider la correction</button>`}
+      <span class="note">Explication écrite par une IA, ${DIRECT ? 'en direct' : "enregistrée à l'avance"}</span></div>`;
+    $('detail').innerHTML = titre + corps + journal;
+    if ($('valider')) $('valider').onclick = () => agir('valider', t);
+  } else {
+    $('detail').innerHTML = `<h2>${v.corrige ? 'Corrigé' : 'Rien à signaler'} : ${nombre(v.destinataires)} destinataires prêts</h2>
+      <p>«\u00a0${t.campagne}\u00a0» peut partir ${quand(t)}.</p>
+      <div class="actions"><button class="second" id="casser" ${enCours ? 'disabled' : ''}>${v.corrige ? 'Provoquer à nouveau la panne' : 'Provoquer une panne'}</button></div>${journal}`;
+    $('casser').onclick = () => agir('panne', t);
+  }
+  const boite = $('detail').querySelector('details');
+  if (boite) { boite.querySelector('pre').textContent = v.journal.join('\n'); boite.ontoggle = () => journalOuvert = boite.open; }
+  if (repere) (document.querySelector(repere) || $('valider') || $('casser'))?.focus({ preventScroll: true });
+}
+
+async function agir(action, t) {
+  if (DIRECT) {
+    enCours = t ? t.id : null; dessiner();
+    try {
+      const r = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t?.id }) });
+      if (!r.ok) throw r.status;
+    } catch { $('alerte').textContent = "L'action n'est pas passée. Vérifie qu'Airflow tourne."; }
+    enCours = null; recu = ''; return actualiser();
+  }
+  if (action === 'debut') { etat = { ...depart }; choisi = 'orane'; enCours = null; return dessiner(); }
+  if (action === 'panne') { etat[t.id] = 'panne'; return dessiner(); }
+  enCours = t.id; dessiner();
+  setTimeout(() => { if (enCours !== t.id) return; enCours = null; etat[t.id] = 'corrige'; dessiner(); }, 900);
+}
+
+async function actualiser() {
+  try {
+    const r = await fetch('/api/etat'); if (!r.ok) throw r.status;
+    const brut = await r.text(); $('alerte').textContent = '';
+    if (brut !== recu && !enCours) { recu = brut; T = propre(JSON.parse(brut)); dessiner(); }
+  } catch { $('alerte').textContent = 'Airflow ne répond pas. La page réessaie toute seule.'; }
+}
+
+$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner();
+  if (innerWidth <= 640) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+$('debut').onclick = () => agir('debut');
+if (DIRECT) {
+  $('pied').textContent = 'Version complète : Airflow, PostgreSQL et IA en direct. Les données et les marques sont inventées. Un projet de Yanis Brahimi.';
+  const boucle = async () => { await actualiser(); setTimeout(boucle, 1500); }; boucle();
+} else agir('debut');
+</script>
+</body>
+</html>
