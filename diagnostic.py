@@ -15,8 +15,9 @@ CONSIGNE = """Tu aides une équipe marketing à comprendre pourquoi un traitemen
 - consequence : une ou deux phrases, l'effet sur la campagne.
 - correction : choisis un identifiant dans la liste. Chaque correction fait exactement ce que dit son texte, rien de plus.
   Compare-la au journal, au nom et au format près. Si elle ne suffit pas à elle seule, choisis « aucune ».
-- a_verifier : une phrase, ce qu'une personne doit contrôler avant de valider.
+- a_verifier : une phrase, ce qu'une personne doit contrôler avant de valider. Elle commence par un verbe à l'infinitif.
 Appuie-toi seulement sur le journal. N'invente ni chiffre ni explication.
+N'emploie ni « tu » ni « vous ». Écris les heures ainsi : 10 h, 9 h 30.
 Ne calcule et n'écris aucune durée restante : la page l'affiche déjà. Si tu supposes, dis-le une seule fois."""
 
 CHAMPS = ("cause", "consequence", "correction", "a_verifier")
@@ -48,13 +49,17 @@ def masquer(ligne):
     return re.sub(r"(?<!\d)0\d{9}(?!\d)", "[téléphone]", ligne)
 
 
+def heure(moment):
+    return f"{moment.hour} h {moment:%M}".removesuffix(" 00")
+
+
 def preparer_question(traitement, journal):
     return "\n".join(
         [
             f"Traitement : {traitement['nom']} pour {traitement['marque']}",
             f"Campagne qui en dépend : « {traitement['campagne']} », {traitement['canal']}, "
-            f"envoi prévu le {traitement['envoi']:%d/%m/%Y à %H:%M}",
-            "Nous sommes le 28/12/2026 à 08:30.",
+            f"envoi prévu le {traitement['envoi']:%d/%m/%Y} à {heure(traitement['envoi'])}",
+            "Nous sommes le 28/12/2026 à 8 h 30.",
             "",
             "Journal :",
             *map(masquer, journal),

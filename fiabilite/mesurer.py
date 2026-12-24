@@ -56,7 +56,7 @@ def main():
     if sortie.returncode:
         raise SystemExit(sortie.stderr)
     cas = json.loads(sortie.stdout)
-    with ThreadPoolExecutor(5) as groupe:
+    with ThreadPoolExecutor(7) as groupe:
         reponses = list(groupe.map(essayer, [c for c in cas for _ in range(ESSAIS)]))
     for i, c in enumerate(cas):
         c["essais"] = reponses[i * ESSAIS:(i + 1) * ESSAIS]
