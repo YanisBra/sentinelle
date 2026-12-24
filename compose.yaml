@@ -1,5 +1,5 @@
 # Tout reste sur ce Mac : les ports n'écoutent que sur 127.0.0.1. Mots de passe de démo, sans vraie donnée.
-name: point-du-matin
+name: sentinelle
 # Vérifier souvent au démarrage, puis une fois par minute : chaque contrôle coûte du processeur.
 x-rythme: &rythme
   start_period: 5m
@@ -64,7 +64,7 @@ services:
       test: bash -c '</dev/tcp/localhost/9092'
       <<: *rythme
   interne:
-    image: point-du-matin-envoi
+    image: sentinelle-envoi
     build: envoi
     command: python -u -m interne
     init: true
@@ -84,7 +84,7 @@ services:
       test: python -c "import urllib.request as u; u.urlopen('http://localhost:8000/historique')"
       <<: *rythme
   suivi:
-    image: point-du-matin-envoi
+    image: sentinelle-envoi
     command: python -u -m envoi.suivre
     init: true
     restart: on-failure

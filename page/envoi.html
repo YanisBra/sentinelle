@@ -22,7 +22,7 @@ addEventListener('DOMContentLoaded', () => {
     const orane = T.find(t => t.id === 'orane');
     if (!orane) return;
     const prete = orane.direct.etat === 'reussi', enCours = e.statut === 'en_cours', a = e.alerte;
-    const cle = JSON.stringify([e, prete, occupe]);
+    const cle = JSON.stringify([e, orane.direct.etat, occupe]);
     if (cle === vu) return;
     vu = cle;
     const foyer = boite.contains(document.activeElement) ? document.activeElement.id : null;
@@ -37,10 +37,10 @@ addEventListener('DOMContentLoaded', () => {
     const avis = a ? `<p class="avis"><b>${a.taux} % des 1 000 derniers emails sont refusés.</b> ${a.part} % de ces refus viennent de ${a.messagerie}. ${
       enCours ? 'Mieux vaut arrêter et comprendre avant de continuer.' : e.statut === 'arrete' ? "Les personnes restantes n'ont rien reçu." : "L'envoi est allé au bout malgré les refus."}</p>` : '';
     const boutons = enCours ? `<button class="${a ? 'principal' : 'second'}" id="env-arret" ${occupe ? 'disabled' : ''}>Arrêter l'envoi</button>`
-      : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>Lancer l'envoi</button>
-         <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>Lancer avec un incident</button>`;
+      : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} l'envoi</button>
+         <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} avec un incident</button>`;
     boite.innerHTML = `<h2>${titre}</h2><p>«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p>${suivi}${avis}
-      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">Il faut d'abord corriger l'import des clients : sans liste, rien ne part.</span>`}</div>`;
+      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">${orane.direct.etat === 'cours' ? "L'import des clients est en cours : l'envoi attend la liste." : "Il faut d'abord corriger l'import des clients : sans liste, rien ne part."}</span>`}</div>`;
     const agirEnvoi = (id, action, corps) => { const b = document.getElementById(id); if (b) b.onclick = async () => {
       occupe = true; dessinerEnvoi(e);
       try { await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); }

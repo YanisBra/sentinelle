@@ -70,13 +70,14 @@ strong{font-weight:700}
 .ouvrir i{display:block;height:1px;background:#fff;margin:6px 0;transition:transform .3s var(--sortie),opacity .2s}
 [aria-expanded=true]>i:nth-child(1){transform:translateY(7px) rotate(45deg)}[aria-expanded=true]>i:nth-child(2){opacity:0}[aria-expanded=true]>i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 /* Boutons */
-.principal,.second{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:6px;font-size:14px;line-height:20px;border:0;transition:background-color .15s,opacity .15s}
+.principal,.second{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:6px;font-size:14px;line-height:20px;border:0;text-decoration:none;transition:background-color .15s,opacity .15s}
 .principal{background:var(--action);color:#fff}
 .principal:hover{background:var(--action-fort)}
 .principal:disabled,.second:disabled{opacity:.6;cursor:not-allowed}
 .second{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait)}
 .second:hover{background:var(--feuille)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.lien{display:inline-block;padding:6px 0}
 .note{font-size:14px;color:var(--doux)}
 .note a{color:var(--ok)}
 .alerte{color:var(--panne);font-weight:500}
@@ -145,7 +146,8 @@ button:hover>.fleche{gap:12px}
 .matinee.nombreux .point{top:51px;width:10px;height:10px;box-shadow:0 0 0 2px var(--fond)}
 .matinee.nombreux .panne{z-index:1;border-radius:3px}
 /* Le panneau */
-.detail{position:relative;overflow:hidden;background:var(--feuille);border-radius:6px;padding:40px 56px}
+.detail{position:relative;overflow:hidden;overflow:clip;background:var(--feuille);border-radius:6px;padding:40px 56px}
+#detail:empty{display:none}
 #detail{outline:0;min-height:400px;margin-top:16px;scroll-margin-top:80px}
 .suites{display:grid;gap:16px;padding-top:16px}
 [hidden]{display:none!important}
@@ -201,7 +203,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
  .bandeau .cadre{gap:12px}.bandeau{font-size:11px}
  .accueil{padding-top:36px}.moment{font-size:36px}
  .matinee{font-size:12px;margin-top:24px}
- .detail{padding:28px 20px}#detail{min-height:0}.puces button{min-height:40px;border-radius:20px;padding:8px 14px}.actions button{width:100%;min-height:44px}
+ .detail{padding:28px 20px}#detail{min-height:0}.puces button{min-height:40px;border-radius:20px;padding:8px 14px}.actions button,.actions a{width:100%;min-height:44px}
  .comment{padding:0;margin:56px 0 0}.bloc{border-radius:0;padding:64px 20px}.etapes{grid-template-columns:1fr;grid-auto-rows:auto}.etapes h3{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.avance::after{width:100%}}
@@ -266,7 +268,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
 <footer>
   <div class="pied nuit"><div class="cadre">
     <span class="identite"><span class="logo" id="logo-pied"></span><span class="nom">Sentinelle</span></span>
-    <p id="outils">Yanis Brahimi, avec Python et SQL</p>
+    <p id="outils">Yanis Brahimi. La version complète fonctionne avec Python, SQL, Airflow, PostgreSQL et Kafka.</p>
   </div></div>
   <p class="bas-de-page en-ligne">Projet indépendant de Yanis Brahimi, réalisé pour une candidature. Les données et les marques sont inventées, les explications sont enregistrées à l'avance.</p>
 </footer>
@@ -279,9 +281,18 @@ let T = propre(/*DONNEES*/[]);
 const ICONE = (nom, classe = 'icone') => `<svg class="${classe}" aria-hidden="true"><use href="#${nom}"/></svg>`;
 const DESSIN = t => 'd-' + ($('d-' + t.id) ? t.id : 'lettre');
 const depart = { orane: 'panne', cimora: 'panne', lunaire: 'panne', boreal: 'normal' };
-let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', suivis = [];
+let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', suivis = [], finAlerte = 0;
 const $ = id => document.getElementById(id);
-const texte = s => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
+// Les textes de l'IA prennent les mots et l'écriture de la page : email, aujourd'hui, 10 h, 12 857.
+const JOURS = { 28: "aujourd'hui", 29: 'demain', 31: 'jeudi 31 décembre' };
+const texte = s => { const e = document.createElement('i');
+  e.textContent = s.replace(/\b(adresses?) de courriels?\b/g, '$1 email').replace(/\b(le|de) courriel\b/g, (_, m) => m[0] + "'email")
+    .replace(/\bde courriels\b/g, "d'emails").replace(/\bdu courriel\b/g, "de l'email").replace(/\bce courriel\b/g, 'cet email').replace(/\bcourriel/g, 'email')
+    .replace(/\b(?:pour )?le (28|29|31)\/12\/2026(?= à)/g, (_, j) => JOURS[j])
+    .replace(/\bdu (28|29|31)\/12\/2026(?= à)/g, (_, j) => ({ 28: "d'", 29: 'de ', 31: 'du ' }[j] + JOURS[j]))
+    .replace(/\b(\d{1,2}:\d{2})\b(?!:)/g, h => heure(h)).replace(/\b(\d{1,2}) h\b(?: (\d\d)\b)?/g, (_, h, m) => `${h}\u00a0h${m ? '\u00a0' + m : ''}`)
+    .replace(/(?<![\w/.,:-])(?!(?:19|20)\d\d(?!\d))\d{4,}(?![\w/:-])/g, n => nombre(+n));
+  return e.innerHTML; };
 const nombre = n => n.toLocaleString('fr-FR');
 const heure = h => { const [a, b] = h.split(':'); return `${+a}\u00a0h${b === '00' ? '' : '\u00a0' + b}`; };
 const decimale = h => { const [a, b] = h.split(':'); return +a + b / 60; };
@@ -313,22 +324,25 @@ function dessiner() {
   const prochaine = urgente || [...T].sort((a, b) => a.envoi.localeCompare(b.envoi))[0];
   const horaire = prochaine.envoi.slice(11, 16), minutes = Math.round((decimale(horaire) - 8.5) * 60);
   const reste = `${Math.floor(minutes / 60)}\u00a0h${minutes % 60 ? '\u00a0' + String(minutes % 60).padStart(2, '0') : ''}`;
-  $('titre').innerHTML = urgente ? `la campagne <strong>«\u00a0${texte(urgente.campagne)}\u00a0»</strong> est menacée`
+  $('titre').innerHTML = urgentes.length > 1 ? `<strong>${['deux', 'trois', 'quatre'][urgentes.length - 2] || urgentes.length} campagnes</strong> sont menacées`
+    : urgente ? `la campagne <strong>«\u00a0${texte(urgente.campagne)}\u00a0»</strong> est menacée`
     : cours > 1 ? `<strong>${cours} traitements</strong> sont relancés` : cours ? 'un traitement est <strong>relancé</strong>'
     : pannes ? 'rien ne bloque <strong>les envois</strong>' : 'toutes les campagnes sont <strong>prêtes</strong>';
   $('resume').textContent = `${reussis || 'Aucun'} traitement${reussis > 1 ? 's' : ''} réussi${reussis > 1 ? 's' : ''}, ${pannes || 'aucun'} en panne${cours ? `, ${cours} en cours` : ''}.`
-    + (urgente ? ` L'envoi pour ${urgentes.map(t => `${t.marque} part à ${heure(t.envoi.slice(11, 16))}`).join(', celui pour ')}.` : '');
+    + (urgente ? ` ${urgentes.map(t => `«\u00a0${t.campagne}\u00a0» ${t === urgente ? 'part ' : ''}à ${heure(t.envoi.slice(11, 16))}`).join(', ')}.` : '');
 
-  const heures = T.map(t => decimale(t.heure)), debut = Math.floor(Math.min(...heures)), fin = Math.max(11, decimale(horaire) + 1);
-  const x = h => (h - debut) / (fin - debut) * 100;
+  // La nuit garde l'ordre des traitements, le matin est à l'échelle.
+  const fin = Math.max(11, decimale(horaire) + 1), x = h => 58 + (h - 8.5) / (fin - 8.5) * 42;
+  const nuit = [...T].sort((a, b) => a.heure.localeCompare(b.heure));
   $('matinee').className = 'matinee' + (urgente ? '' : ' calme') + (T.length > 6 ? ' nombreux' : '');
   $('matinee').innerHTML = `<svg class="axe" viewBox="0 0 100 4" preserveAspectRatio="none"><use href="#d-ligne"/></svg><div class="reste" style="left:${x(8.5)}%;width:${x(decimale(horaire)) - x(8.5)}%"></div>`
-    + T.map(t => `<span class="point ${vues[t.id].etat}${t === urgente ? ' urgence' : ''}" style="left:${x(decimale(t.heure))}%"></span>`).join('')
-    + `<span class="bas" style="left:${x((Math.min(...heures) + Math.max(...heures)) / 2)}%">Cette nuit</span>`
+    + nuit.map((t, i) => `<span class="point ${vues[t.id].etat}${t === urgente ? ' urgence' : ''}" style="left:${4 + i / (nuit.length - 1) * 40}%"></span>`).join('')
+    + `<span class="bas" style="left:24%">Cette nuit</span>`
     + `<span class="repere" style="left:${x(8.5)}%"></span><span class="bas" style="left:${x(8.5)}%">8 h 30</span>`
-    + `<span class="haut" style="left:${x((8.5 + decimale(horaire)) / 2)}%">${reste} avant l'envoi</span>`
+    + `<span class="haut" style="left:${x((8.5 + decimale(horaire)) / 2)}%">${reste} avant ${urgentes.length > 1 ? 'le premier ' : "l'"}envoi</span>`
     + `<span class="repere" style="left:${x(decimale(horaire))}%"></span><span class="bas" style="left:${x(decimale(horaire))}%">${heure(horaire)}</span>`;
 
+  $('debut').disabled = cours > 1;
   const enCarte = cartes(vues), autres = T.filter(t => !enCarte.includes(t)), attente = autres.filter(t => vues[t.id].etat === 'cours').length;
   $('liste').innerHTML = enCarte.map(t => { const e = vues[t.id].etat, p = e === 'panne', u = p && t.urgent;
     return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}" class="carte${u ? ' urgente' : ''}">
@@ -346,18 +360,19 @@ function dessiner() {
     </div></li>` : '');
 
   const t = T.find(t => t.id === choisi), v = vues[choisi], d = v.diagnostic;
-  const titre = `<h3>${t.nom}, ${t.marque}</h3>`;
+  const titre = `<h2>${t.nom}, ${t.marque}</h2>`, suivante = enCarte.find(t => vues[t.id].etat === 'panne');
   const cadre = corps => {
     $('detail').innerHTML = `<div class="tableau" aria-hidden="true"><svg class="plaque" viewBox="0 0 437 542"><path d="M108 1H436L329 541H1z"/></svg>${ICONE(DESSIN(t), 'dessin objet')}</div><div class="corps">${corps}</div>`;
     const cle = choisi + v.etat; // le fondu ne joue que si le contenu change vraiment
     if (vu !== cle) { vu = cle; $('detail').querySelector('.corps').classList.add('entre'); $('detail').querySelector('.objet').classList.add('entre'); }
   };
-  const journal = `<details ${journalOuvert ? 'open' : ''}><summary>Voir le journal technique</summary><pre></pre>${v.airflow ? `<p class="note"><a href="${v.airflow}" target="_blank" rel="noopener">Ouvrir dans Airflow</a></p>` : ''}</details>`;
+  const journal = `<details ${journalOuvert ? 'open' : ''}><summary>Voir le journal technique</summary><pre></pre>${v.airflow ? `<p class="note"><a class="lien" href="${v.airflow}" target="_blank" rel="noopener">Ouvrir dans Airflow</a></p>` : ''}</details>`;
   if (v.etat === 'cours') {
     cadre(`${titre}<p>${DIRECT ? 'Airflow lance le traitement.' : 'Le traitement est relancé.'}</p><div class="avance"></div>`);
   } else if (v.etat === 'panne') {
     const corps = d.attente ? "<p>L'IA lit le journal de la panne.</p><div class='avance'></div>"
-      : d.erreur ? "<p>L'IA n'a pas répondu. Le journal ci-dessous dit ce qui s'est passé.</p>"
+      : d.erreur ? `<p>L'IA n'a pas répondu. Le journal ci-dessous dit ce qui s'est passé.</p>
+      <div class="actions"><button class="principal" id="redemander">Redemander l'explication</button></div>`
       : `<dl>
       <div><dt>Ce qui s'est passé</dt><dd>${texte(d.cause)}</dd></div>
       <div><dt>Conséquence</dt><dd>${texte(d.consequence)}</dd></div>${v.deja_vue ? `
@@ -368,10 +383,14 @@ function dessiner() {
       <span class="note">Explication écrite par une IA, ${DIRECT ? 'en direct' : "enregistrée à l'avance"}</span></div>`;
     cadre(titre + corps + journal);
     if ($('valider')) $('valider').onclick = () => agir('valider', t);
+    if ($('redemander')) $('redemander').onclick = () => agir('expliquer', t);
   } else {
-    cadre(`<h3>${v.corrige ? 'Corrigé' : 'Rien à signaler'} : ${nombre(v.destinataires)} destinataires prêts</h3>
-      <p>«\u00a0${t.campagne}\u00a0» peut partir ${quand(t)}.</p>
-      <div class="actions"><button class="second" id="casser" ${enCours ? 'disabled' : ''}>${v.corrige ? 'Provoquer à nouveau la panne' : 'Provoquer une panne'}</button></div>${journal}`);
+    cadre(`<h2>${v.corrige ? 'Corrigé' : 'Rien à signaler'}\u00a0: ${nombre(v.destinataires)} destinataires prêts</h2>
+      <p>«\u00a0${t.campagne}\u00a0» peut partir ${quand(t)}.${v.corrige && !pannes && !cours ? ' Il ne reste aucune panne.' : ''}</p>
+      <div class="actions">${v.corrige && suivante ? `<button class="principal" id="suivante">Panne suivante : ${suivante.marque}</button>` : ''}
+      ${(t.id === 'orane' || v.corrige && !pannes) && $('envoi') && !$('envoi').hidden ? `<a class="${v.corrige && suivante ? 'second' : 'principal'}" href="#envoi">Aller à l'envoi</a>` : ''}
+      <button class="second" id="casser" ${enCours ? 'disabled' : ''}>${v.corrige ? 'Provoquer à nouveau la panne' : 'Provoquer une panne'}</button></div>${journal}`);
+    if ($('suivante')) $('suivante').onclick = () => montrer(suivante.id);
     $('casser').onclick = () => agir('panne', t);
   }
   const boite = $('detail').querySelector('details');
@@ -380,31 +399,33 @@ function dessiner() {
 }
 
 async function agir(action, t) {
+  if (action === 'panne' && !suivis.includes(t.id)) suivis.push(t.id);
   if (DIRECT) {
-    enCours = t ? t.id : null; dessiner();
+    enCours = t && action !== 'expliquer' ? t.id : null; dessiner(); if (t) cadrer();
     try {
       const r = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t?.id }) });
       if (!r.ok) throw r.status;
-    } catch { $('alerte').textContent = "L'action n'est pas passée. Airflow est peut-être arrêté."; }
+    } catch { $('alerte').textContent = "L'action n'est pas passée. Airflow est peut-être arrêté."; finAlerte = Date.now() + 8000; }
     enCours = null; recu = ''; return actualiser();
   }
   if (action === 'debut') { etat = Object.fromEntries(T.map(t => [t.id, t.depart || depart[t.id]])); choisi = 'orane'; enCours = null; return dessiner(); }
-  if (action === 'panne') { etat[t.id] = 'panne'; return dessiner(); }
-  enCours = t.id; dessiner();
+  if (action === 'panne') { etat[t.id] = 'panne'; dessiner(); return cadrer(); }
+  enCours = t.id; dessiner(); cadrer();
   setTimeout(() => { if (enCours !== t.id) return; enCours = null; etat[t.id] = 'corrige'; dessiner(); }, 900);
 }
 
 async function actualiser() {
   try {
     const r = await fetch('/api/etat'); if (!r.ok) throw r.status;
-    const brut = await r.text(); $('alerte').textContent = '';
+    const brut = await r.text(); if (Date.now() > finAlerte) $('alerte').textContent = '';
     if (brut !== recu && !enCours) { recu = brut; T = propre(JSON.parse(brut)); dessiner(); }
   } catch { $('alerte').textContent = 'Airflow ne répond pas. La page réessaie toute seule.'; }
 }
 
 // Une carte ou une marque choisit ce qu'affiche le panneau.
-$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner();
-  if ($('detail').getBoundingClientRect().top > innerHeight * .6) $('detail').scrollIntoView(); };
+const cadrer = () => { const haut = $('detail').getBoundingClientRect().top; if (haut < 64 || haut > innerHeight * .6) $('detail').scrollIntoView(); };
+function montrer(id) { choisi = id; dessiner(); cadrer(); }
+$('liste').onclick = e => { const b = e.target.closest('button'); if (b) montrer(b.dataset.id); };
 $('debut').onclick = () => { fermer(); scrollTo(0, 0); suivis = []; choisi = 'orane'; agir('debut'); };
 
 // Menu du téléphone et thème.
@@ -418,6 +439,7 @@ $('theme').onclick = () => { racine.dataset.theme = sombre() ? 'clair' : 'sombre
 $('logo-pied').innerHTML = $('logo').innerHTML;
 racine.classList.toggle('direct', DIRECT);
 if (DIRECT) {
+  $('titre').textContent = 'la nuit se charge';
   $('outils').textContent = `Yanis Brahimi, avec Python, SQL, Airflow${$('envoi') ? ', PostgreSQL et Kafka' : ' et PostgreSQL'}`;
   const boucle = async () => { await actualiser(); setTimeout(boucle, 1500); }; boucle();
 } else agir('debut');

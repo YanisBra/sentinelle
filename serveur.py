@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from catalogue import CORRECTIONS, TRAITEMENTS, urgent
 from diagnostic import expliquer
+from fiabilite.afficher import section
 
 ICI = Path(__file__).parent
 PORT = 4174
@@ -187,6 +188,13 @@ def agir(action, demande):
     if action == "arreter":
         return interne("arreter", {})
     t = PAR_ID[demande["id"]]
+    if action == "expliquer":
+        # Seulement après un échec : une explication réussie n'est jamais redemandée.
+        numero = derniere_execution(t["id"])["dag_run_id"]
+        with verrou:
+            if explications.get(numero, {}).get("erreur"):
+                del explications[numero]
+        return None
     if action == "panne":
         return lancer(t["id"], panne=True)
     if action == "valider":
@@ -207,7 +215,7 @@ def page_complete():
 
     page = lire("modele.html").replace("const DIRECT = false", "const DIRECT = true")
     return page.replace("<!--LOGO-->", lire("prive/logo.svg")).replace(
-        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html")
+        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html") + section()
     )
 
 
@@ -262,7 +270,27 @@ class Page(BaseHTTPRequestHandler):
         pass
 
 
+def attendre_les_traitements():
+    """Au tout premier démarrage, Airflow répond avant d'avoir lu les dix traitements."""
+    for _ in range(120):
+        try:
+            if PAR_ID.keys() <= {d["dag_id"] for d in airflow("/dags?limit=100")["dags"]}:
+                return
+        except OSError:
+            pass
+        time.sleep(1)
+    raise SystemExit("Airflow n'a pas trouvé les traitements. Regarde « docker compose logs airflow ».")
+
+
 if __name__ == "__main__":
+    try:
+        serveur = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
+    except OSError:
+        raise SystemExit(f"Sentinelle tourne déjà : http://localhost:{PORT}")
+    attendre_les_traitements()
     remettre_au_debut()
     print(f"Page : http://localhost:{PORT}   Airflow : {AIRFLOW}")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()
+    try:
+        serveur.serve_forever()
+    except KeyboardInterrupt:
+        print("\nPage arrêtée. Pour arrêter le reste : ./arreter.sh")

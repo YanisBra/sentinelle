@@ -10,6 +10,7 @@ from pathlib import Path
 
 from catalogue import CORRECTIONS, TRAITEMENTS, urgent
 from diagnostic import expliquer
+from fiabilite.afficher import section
 from moteur import executer
 
 ICI = Path(__file__).parent
@@ -48,7 +49,7 @@ def main():
     ENREGISTRES.write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     modele = (ICI / "page" / "modele.html").read_text(encoding="utf-8")
     donnees = json.dumps(resultats, ensure_ascii=False).replace("<", "\\u003c")
-    page = modele.replace("/*DONNEES*/[]", donnees)
+    page = modele.replace("/*DONNEES*/[]", donnees).replace("<!--ENVOI-->", section())
     (ICI / "page" / "index.html").write_text(page, encoding="utf-8")
     # La version à envoyer dit à qui le projet s'adresse. Comme le logo, elle reste hors du dépôt.
     logo = ICI / "page" / "prive" / "logo.svg"

@@ -8,7 +8,7 @@ from pathlib import Path
 os.environ["ECHELLE"] = "0.01"  # mêmes défauts, cent fois moins de lignes
 
 from catalogue import CORRECTIONS, TRAITEMENTS, urgent
-from diagnostic import verifier
+from diagnostic import masquer, verifier
 from moteur import executer
 
 DIAGNOSTICS = json.loads((Path(__file__).parent / "diagnostics.json").read_text(encoding="utf-8"))
@@ -56,6 +56,10 @@ class Demo(unittest.TestCase):
     def test_un_ancien_fichier_est_bloque_avant_l_envoi(self):
         cimora = next(t for t in TRAITEMENTS if t["id"] == "cimora")
         self.assertIn("TropDeDesabonnes", executer(cimora, panne=True)["journal"][-2])
+
+    def test_les_coordonnees_d_un_client_ne_partent_pas_au_llm(self):
+        ligne = "Failing row contains (50, lea.roux50@exemple.fr, 0639983083, inactif, null)"
+        self.assertEqual(masquer(ligne), "Failing row contains (50, [email], [téléphone], inactif, null)")
 
     def test_une_correction_hors_de_la_liste_est_refusee(self):
         with self.assertRaises(ValueError):
