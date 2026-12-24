@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 
 LIMITE_DESABONNES = 0.01
+LIMITE_ACCORDS = 0.95  # au-delà, le fichier dit « oui » pour tout le monde : personne n'y croit
 
 
 class TropDeDesabonnes(Exception):
@@ -10,6 +11,10 @@ class TropDeDesabonnes(Exception):
 
 
 class AucunDestinataire(Exception):
+    pass
+
+
+class TropDAccords(Exception):
     pass
 
 
@@ -64,6 +69,12 @@ def garder_les_accords(marque, base, journal, correction, choisis, valeurs=()):
     contacts = compter(base, "SELECT COUNT(*) FROM contacts")
     accords = compter(base, f"SELECT COUNT(*) FROM contacts WHERE {accord}")
     journal(f"{contacts} contacts chargés, dont {accords} avec un accord {marque['canal']}")
+
+    if accords > LIMITE_ACCORDS * contacts:
+        # Sans cette règle, retirer les désabonnés semblerait suffire, et l'on écrirait à ceux qui ont dit non.
+        raise TropDAccords(
+            f"{accords} contacts sur {contacts} ont un accord {marque['canal']} : la colonne des accords est sans doute fausse"
+        )
 
     # Une personne désabonnée ne reçoit rien, même si le fichier de la marque dit encore « oui ».
     a_retirer = compter(

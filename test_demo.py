@@ -46,12 +46,12 @@ class Demo(unittest.TestCase):
             fichier = Path(dossier) / "verdane_contacts.csv"
             fichier.write_text(
                 "client,email,telephone,segment,accord_email,accord_sms,accord_push\n"
-                + "".join(f"{i},c{i}@exemple.fr,0639980000,fidele,oui,oui,oui\n" for i in range(1, 201))
+                + "".join(f"{i},c{i}@exemple.fr,0639980000,fidele,{'non' if i > 180 else 'oui'},oui,oui\n" for i in range(1, 201))
             )
             # Le client 7 ne veut plus d'emails. Le client 8 ne veut plus de SMS, mais accepte les emails.
             (Path(dossier) / "verdane_desabonnes.csv").write_text("client,canal\n7,email\n8,sms\n")
             resultat = executer(TRAITEMENTS[0], fichier=fichier)
-        self.assertEqual(resultat["destinataires"], 199)
+        self.assertEqual(resultat["destinataires"], 179)
 
     def test_un_ancien_fichier_est_bloque_avant_l_envoi(self):
         cimora = next(t for t in TRAITEMENTS if t["id"] == "cimora")
@@ -77,6 +77,12 @@ class Demo(unittest.TestCase):
         self.assertFalse(self.fichiers_abimes("oui", "OUI")["ok"])
         # Sans ce contrôle, ces désabonnements seraient oubliés sans aucune erreur.
         self.assertFalse(self.fichiers_abimes(",email", ",courriel", "desabonnes")["ok"])
+
+    def test_un_fichier_ou_tout_le_monde_est_d_accord_est_bloque(self):
+        fichier = Path(TRAITEMENTS[0]["fichier"](False))
+        fichier.write_text(fichier.read_text(encoding="utf-8").replace("non", "oui"), encoding="utf-8")
+        for correction in CORRECTIONS:
+            self.assertFalse(executer(TRAITEMENTS[0], fichier=fichier, correction=correction)["ok"], correction)
 
     def test_une_liste_vide_n_est_pas_une_reussite(self):
         self.assertIn("AucunDestinataire", self.fichiers_abimes("oui", "non")["journal"][-2])
