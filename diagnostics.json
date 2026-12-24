@@ -1,20 +1,62 @@
 {
-  "orane": {
-    "cause": "Dans le fichier reçu, la colonne des adresses email s'appelle maintenant « adresse_email ». Le traitement cherchait une colonne nommée « email », ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été importée. Tant que ce n'est pas réglé, la campagne « Vente privée d'hiver », prévue aujourd'hui à 10:00, risque de partir avec des données anciennes ou de ne pas partir.",
+  "verdane": {
+    "cause": "Le fichier des clients est arrivé avec une colonne des emails appelée « adresse_email », alors que le traitement cherchait une colonne appelée « email ». Il n'a pas retrouvé la colonne et s'est arrêté.",
+    "consequence": "Les clients n'ont pas été importés, donc la liste d'envoi de la campagne « Préparer le printemps » n'est pas à jour. Tant que l'import n'est pas refait, l'envoi prévu demain à 14:00 est menacé.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler que la colonne « adresse_email » contient bien les adresses email des clients et que la colonne « accord_email » est bien remplie avant de valider."
+    "a_verifier": "Contrôler, après la relance, que les adresses email et l'accord d'envoi de chaque client sont bien remplis et que le nombre de clients importés semble normal."
+  },
+  "salvine": {
+    "cause": "Le fichier reçu contient 10000 tickets écrits deux fois. Le traitement refuse d'enregistrer deux fois le même ticket, alors il s'est arrêté.",
+    "consequence": "Les points de fidélité ne sont pas calculés, donc la campagne « Points doublés » (SMS prévu aujourd'hui à 18:00) ne peut pas partir tant que le traitement n'est pas relancé avec succès.",
+    "correction": "garder_un_seul_exemplaire",
+    "a_verifier": "Contrôler que le nombre de tickets conservés correspond bien à 140000 (150000 lignes moins les 10000 répétées), en supposant que chaque ticket répété a exactement les mêmes informations."
+  },
+  "ondelia": {
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé une date écrite jour/mois/année (« 12/01/2026 »). Il ne a pas su la lire et s'est arrêté.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Tant qu'elle manque, la campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a pas sa liste de destinataires à jour.",
+    "correction": "lire_dates_jour_mois_annee",
+    "a_verifier": "Contrôler que « 12/01/2026 » est bien lu comme 12 janvier et non 1er décembre, car le journal ne le précise pas."
+  },
+  "orane": {
+    "cause": "Dans le fichier reçu, la colonne des emails s'appelle maintenant « adresse_email ». Le traitement cherchait encore une colonne nommée « email », il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Vente privée d'hiver » prévue aujourd'hui à 10:00 risque de partir avec une liste ancienne, ou de ne pas partir.",
+    "correction": "accepter_nouveau_nom_colonne",
+    "a_verifier": "Contrôler après la relance que les adresses email et les accords d'envoi sont bien remplis pour les clients, avant de valider l'envoi."
+  },
+  "tillac": {
+    "cause": "Le fichier reçu contient des tickets de caisse écrits deux fois (4285 sur 64285 lignes). Le calcul s'est arrêté, car la base refuse d'enregistrer deux fois le même ticket.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne « Un livre offert » ne peut pas s'appuyer sur des données à jour, et son envoi du 29/12/2026 à 11:00 est menacé.",
+    "correction": "garder_un_seul_exemplaire",
+    "a_verifier": "Contrôler que les tickets répétés sont bien de vrais doublons (mêmes achats, mêmes montants), pour ne pas écarter par erreur des achats différents."
+  },
+  "cimora": {
+    "cause": "Le fichier des clients a changé : la colonne des emails s'appelle maintenant « adresse_email » et non plus « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été mise à jour. Tant que ce n'est pas corrigé, l'email « Tout pour la neige », prévu aujourd'hui à 12:00, risque de partir avec une liste ancienne ou de ne pas partir.",
+    "correction": "accepter_nouveau_nom_colonne",
+    "a_verifier": "Contrôler qu'après la relance, la liste contient bien les adresses email et les accords d'envoi (colonne « accord_email ») pour tous les clients attendus."
   },
   "lunaire": {
-    "cause": "Le fichier reçu contient des tickets écrits deux fois (310 d'après le journal). Au ticket T03891, le traitement a voulu enregistrer un achat dont le numéro de ticket existe déjà, et il s'est arrêté.",
-    "consequence": "Les points de fidélité ne sont pas calculés pour la suite du fichier. Sans ce calcul, la campagne « Un café offert » prévue demain à 9 h risque de partir en retard ou avec des données incomplètes.",
-    "correction": "ignorer_tickets_deja_charges",
-    "a_verifier": "Contrôler que chaque ticket en double n'est compté qu'une seule fois dans les points des clients, avant de valider l'envoi."
+    "cause": "Le fichier reçu contient des tickets de caisse écrits deux fois (12 857 au total). Le traitement a voulu les enregistrer, mais chaque ticket ne doit apparaître qu'une seule fois, alors il s'est arrêté.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne SMS « Un café offert » prévue le 29/12/2026 à 09:00 risque de partir en retard ou sans données à jour.",
+    "correction": "garder_un_seul_exemplaire",
+    "a_verifier": "Contrôler que chaque ticket répété est bien compté une seule fois, et que le nombre de tickets conservés correspond bien au fichier reçu moins les doublons."
+  },
+  "pivoline": {
+    "cause": "Le fichier contient maintenant des dates écrites en jour/mois/année, comme 20/01/2026. Le traitement attendait l'ordre année-mois-jour, donc il s'est arrêté sur cette date.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, l'email « Votre salon vous attend » prévu le 31/12/2026 à 10:00 risque de partir sans cette liste ou de ne pas partir.",
+    "correction": "lire_dates_jour_mois_annee",
+    "a_verifier": "Contrôler, après la relance, que les dates sont bien lues dans le bon sens (par exemple que 20/01/2026 donne bien le 20 janvier) et que la liste des clients est complète."
+  },
+  "bleuet": {
+    "cause": "Le fichier des clients reçu a changé : la colonne des emails s'appelle maintenant « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été mise à jour. Tant que l'import n'est pas relancé, la campagne « Offre étudiante » prévue le 29/12/2026 à 10:00 risque de partir avec des données anciennes ou de ne pas partir.",
+    "correction": "accepter_nouveau_nom_colonne",
+    "a_verifier": "Contrôler que la colonne « adresse_email » contient bien les adresses email des clients et que la colonne « accord_email » est bien reprise, avant de valider l'envoi."
   },
   "boreal": {
-    "cause": "Une date est arrivée écrite en jour/mois/année (« 28/08/2026 »), alors que le traitement attend année-mois-jour. Il n'a pas su la lire et s'est arrêté.",
-    "consequence": "La liste des clients à relancer n'a pas été produite, donc la campagne « Révision d'hiver » n'a pas de destinataires à jour. L'envoi prévu le 31/12/2026 à 11:00 est menacé tant que le traitement n'est pas relancé.",
+    "cause": "Une date est écrite sous la forme jour/mois/année (29/01/2026), alors que le traitement n'accepte que l'écriture année-mois-jour. Il s'est donc arrêté en la lisant.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Tant qu'elle manque, la campagne « Révision d'hiver » prévue le 31/12/2026 à 11:00 ne peut pas partir avec les bons destinataires.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates lues après la relance sont les bonnes, par exemple que « 28/08/2026 » est bien le 28 août et pas un autre jour."
+    "a_verifier": "Contrôler que les dates lues sont correctes (par exemple 29/01/2026 comme le 29 janvier) et que la liste obtenue compte un nombre de clients plausible avant l'envoi."
   }
 }

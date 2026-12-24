@@ -1,9 +1,9 @@
-"""Maison Orane : charger les clients, puis compter qui peut recevoir l'email."""
+"""Charger les clients d'une marque, puis compter qui peut recevoir l'email."""
 import csv
 
 
 def lancer(fichier, base, journal, correction=None):
-    base.execute("CREATE TABLE clients (id INTEGER PRIMARY KEY, email TEXT NOT NULL, accord TEXT)")
+    base.execute("CREATE TABLE clients (id INTEGER PRIMARY KEY, email TEXT NOT NULL, accord TEXT NOT NULL)")
 
     with open(fichier, encoding="utf-8") as f:
         lecteur = csv.DictReader(f)
@@ -14,11 +14,10 @@ def lancer(fichier, base, journal, correction=None):
             colonne = "adresse_email"
             journal("Correction : la colonne « adresse_email » est lue comme « email »")
 
-        for ligne in lecteur:
-            base.execute(
-                "INSERT INTO clients VALUES (?, ?, ?)",
-                (ligne["id"], ligne[colonne], ligne["accord_email"]),
-            )
+        base.charger("clients", ((l["id"], l[colonne], l["accord_email"]) for l in lecteur))
+
+    recus = base.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
+    journal(f"{recus} clients chargés")
 
     # On n'écrit qu'aux personnes qui ont donné leur accord.
     return base.execute("SELECT COUNT(*) FROM clients WHERE accord = 'oui'").fetchone()[0]

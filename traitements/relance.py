@@ -1,4 +1,4 @@
-"""Vélo Boréal : trouver les clients qui ne sont pas venus depuis plus de six mois."""
+"""Trouver les clients d'une marque qui ne sont pas venus depuis plus de six mois."""
 import csv
 from datetime import date, datetime
 
@@ -12,15 +12,18 @@ def lire_date(texte, correction):
 
 
 def lancer(fichier, base, journal, correction=None):
-    base.execute("CREATE TABLE visites (client INTEGER PRIMARY KEY, derniere_visite TEXT)")
+    base.execute("CREATE TABLE visites (client INTEGER PRIMARY KEY, derniere_visite DATE NOT NULL)")
     if correction == "lire_dates_jour_mois_annee":
         journal("Correction : les dates écrites jour/mois/année sont acceptées")
 
     with open(fichier, encoding="utf-8") as f:
-        for ligne in csv.DictReader(f):
-            jour = lire_date(ligne["derniere_visite"], correction)
-            base.execute("INSERT INTO visites VALUES (?, ?)", (ligne["client"], jour.isoformat()))
+        base.charger(
+            "visites",
+            ((l["client"], lire_date(l["derniere_visite"], correction).isoformat()) for l in csv.DictReader(f)),
+        )
 
+    recus = base.execute("SELECT COUNT(*) FROM visites").fetchone()[0]
+    journal(f"{recus} clients chargés")
     return base.execute(
         "SELECT COUNT(*) FROM visites WHERE derniere_visite < ?", (LIMITE.isoformat(),)
     ).fetchone()[0]
