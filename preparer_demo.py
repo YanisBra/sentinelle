@@ -48,7 +48,13 @@ def main():
     ENREGISTRES.write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     modele = (ICI / "page" / "modele.html").read_text(encoding="utf-8")
     donnees = json.dumps(resultats, ensure_ascii=False).replace("<", "\\u003c")
-    (ICI / "page" / "index.html").write_text(modele.replace("/*DONNEES*/[]", donnees), encoding="utf-8")
+    page = modele.replace("/*DONNEES*/[]", donnees)
+    (ICI / "page" / "index.html").write_text(page, encoding="utf-8")
+    # La version à envoyer dit à qui le projet s'adresse. Comme le logo, elle reste hors du dépôt.
+    logo = ICI / "page" / "prive" / "logo.svg"
+    if logo.exists():
+        pour = "préparé pour " + logo.read_text(encoding="utf-8")
+        (logo.parent / "en_ligne.html").write_text(page.replace("<!--POUR-->", pour), encoding="utf-8")
 
 
 if __name__ == "__main__":

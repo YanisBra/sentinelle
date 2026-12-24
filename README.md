@@ -45,6 +45,13 @@ docker compose kill suivi
 docker compose up -d suivi
 ```
 
+## Ne jamais écrire à une personne désabonnée
+
+Les désabonnements arrivent par l'outil d'envoi, dans un fichier à part. Avant chaque envoi, `traitements/clients.py` les compare en SQL au fichier de la marque.
+
+- Quelques désabonnés ont encore leur accord dans le fichier : ils sont retirés, et leur nombre est écrit dans le journal.
+- Ils dépassent 1 % des accords : la marque a sans doute renvoyé un ancien fichier. Tout s'arrête, et une personne décide.
+
 ## Un mois d'historique
 
 `historique/` garde chaque exécution, réussie ou non, dans quatre tables : les marques, les traitements, les causes et les exécutions. Une requête SQL retrouve pour chaque panne la prochaine réussite, donc le temps de réparation, et fait ressortir les marques chez qui la même panne revient.
@@ -63,7 +70,7 @@ Les 30 premiers jours sont inventés au démarrage. Les essais faits ensuite s'y
 
 ## Les limites
 
-- Trois pannes connues, chacune avec sa correction prévue.
+- Quatre pannes connues, chacune avec sa correction prévue.
 - L'heure affichée est fixe : lundi 28 décembre, 8 h 30.
 - Airflow tourne en mode « standalone », sans mot de passe, prévu pour essayer et non pour une vraie production. Il n'est ouvert que sur ce Mac.
 

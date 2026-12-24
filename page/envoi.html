@@ -33,7 +33,7 @@ addEventListener('DOMContentLoaded', () => {
       <div class="barre" role="img" aria-label="${n(e.envoyes)} emails acceptés et ${n(e.refuses)} refusés sur ${n(e.total)}">
         <i class="envoyes" style="width:${part(e.envoyes)}%"></i><i class="refuses" style="width:${part(e.refuses)}%"></i></div>
       <dl class="comptes"><div><dt>Acceptés</dt><dd>${n(e.envoyes)}</dd></div><div><dt>Refusés</dt><dd>${n(e.refuses)}</dd></div>
-        <div><dt>Ouverts</dt><dd>${n(e.ouverts)}</dd></div><div><dt>Pas encore partis</dt><dd>${n(Math.max(0, e.total - e.envoyes - e.refuses))}</dd></div></dl>`;
+        <div><dt>Ouverts</dt><dd>${n(e.ouverts)}</dd></div><div><dt>Clics</dt><dd>${n(e.clics)}</dd></div><div><dt>Pas encore partis</dt><dd>${n(Math.max(0, e.total - e.envoyes - e.refuses))}</dd></div></dl>`;
     const avis = a ? `<p class="avis"><b>${a.taux} % des 1 000 derniers emails sont refusés.</b> ${a.part} % de ces refus viennent de ${a.messagerie}. ${
       enCours ? 'Mieux vaut arrêter et comprendre avant de continuer.' : e.statut === 'arrete' ? "Les personnes restantes n'ont rien reçu." : "L'envoi est allé au bout malgré les refus."}</p>` : '';
     const boutons = enCours ? `<button class="${a ? 'principal' : 'second'}" id="env-arret" ${occupe ? 'disabled' : ''}>Arrêter l'envoi</button>`

@@ -1,5 +1,11 @@
 # Tout reste sur ce Mac : les ports n'écoutent que sur 127.0.0.1. Mots de passe de démo, sans vraie donnée.
 name: point-du-matin
+# Vérifier souvent au démarrage, puis une fois par minute : chaque contrôle coûte du processeur.
+x-rythme: &rythme
+  start_period: 5m
+  start_interval: 3s
+  interval: 60s
+  timeout: 20s
 services:
   postgres:
     image: postgres:16-alpine
@@ -12,8 +18,7 @@ services:
       - ./airflow/creer_entrepot.sql:/docker-entrypoint-initdb.d/entrepot.sql:ro
     healthcheck:
       test: pg_isready -U demo -d entrepot
-      interval: 3s
-      retries: 20
+      <<: *rythme
   airflow:
     build: airflow
     command: standalone
@@ -23,7 +28,9 @@ services:
     environment:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://demo:demo@postgres/airflow
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__CORE__PARALLELISM: "3"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "300"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "300"
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       AIRFLOW__API__WORKERS: "1"
@@ -38,8 +45,7 @@ services:
       - 127.0.0.1:8088:8080
     healthcheck:
       test: curl -fs http://localhost:8080/api/v2/monitor/health
-      interval: 5s
-      retries: 40
+      <<: *rythme
   # Kafka garde les messages entre le programme qui envoie et celui qui suit.
   kafka:
     image: apache/kafka:4.4.0
@@ -55,10 +61,8 @@ services:
       KAFKA_NUM_PARTITIONS: 3
       KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
     healthcheck:
-      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1
-      interval: 5s
-      timeout: 10s
-      retries: 30
+      test: bash -c '</dev/tcp/localhost/9092'
+      <<: *rythme
   interne:
     image: point-du-matin-envoi
     build: envoi
@@ -78,8 +82,7 @@ services:
       - 127.0.0.1:8089:8000
     healthcheck:
       test: python -c "import urllib.request as u; u.urlopen('http://localhost:8000/historique')"
-      interval: 5s
-      retries: 20
+      <<: *rythme
   suivi:
     image: point-du-matin-envoi
     command: python -u -m envoi.suivre

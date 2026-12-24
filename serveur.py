@@ -1,9 +1,9 @@
 """Relie la page à Airflow, à Kafka et au LLM. À lancer sur le Mac, après « docker compose up »."""
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -15,13 +15,15 @@ ICI = Path(__file__).parent
 PORT = 4174
 AIRFLOW = "http://127.0.0.1:8088"
 INTERNE = "http://127.0.0.1:8089"
+PATIENCE = 30  # secondes : Airflow répond lentement quand le Mac est très occupé
 PAR_ID = {t["id"]: t for t in TRAITEMENTS}
 
 explications = {}  # une par exécution en panne : le LLM n'est interrogé qu'une fois
 resultats = {}  # une exécution finie ne change plus : on ne la relit pas
 verrou = threading.Lock()
 jeton = None
-guichets = ThreadPoolExecutor(5)  # cinq questions à la fois à Airflow
+derniere_vue = {"heure": 0, "etats": None}
+une_a_la_fois = threading.Lock()
 
 
 # --- Parler à Airflow ---
@@ -30,7 +32,7 @@ def airflow(chemin, corps=None):
     global jeton
     for essai in range(2):
         if jeton is None:
-            with urllib.request.urlopen(f"{AIRFLOW}/auth/token", timeout=10) as r:
+            with urllib.request.urlopen(f"{AIRFLOW}/auth/token", timeout=PATIENCE) as r:
                 jeton = json.load(r)["access_token"]
         demande = urllib.request.Request(
             f"{AIRFLOW}/api/v2{chemin}",
@@ -38,7 +40,7 @@ def airflow(chemin, corps=None):
             headers={"Authorization": f"Bearer {jeton}", "Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(demande, timeout=10) as r:
+            with urllib.request.urlopen(demande, timeout=PATIENCE) as r:
                 return json.load(r)
         except urllib.error.HTTPError as erreur:
             if erreur.code == 401 and essai == 0:
@@ -57,6 +59,14 @@ def lancer(identifiant, panne, correction=None):
 def derniere_execution(identifiant):
     executions = airflow(f"/dags/{identifiant}/dagRuns?order_by=-run_after&limit=1")["dag_runs"]
     return executions[0] if executions else None
+
+
+def dernieres_executions():
+    """Une seule question à Airflow pour toutes les marques, au lieu d'une par marque."""
+    trouvees = {}
+    for execution in airflow("/dags/~/dagRuns?order_by=-run_after&limit=100")["dag_runs"]:
+        trouvees.setdefault(execution["dag_id"], execution)
+    return {i: trouvees.get(i) or derniere_execution(i) for i in PAR_ID}
 
 
 def resultat(identifiant, execution):
@@ -81,7 +91,7 @@ def interne(chemin, corps=None):
         data=None if corps is None else json.dumps(corps).encode(),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(demande, timeout=10) as r:
+    with urllib.request.urlopen(demande, timeout=PATIENCE) as r:
         return json.load(r)
 
 
@@ -116,10 +126,19 @@ def demander_explication(traitement, execution, journal):
 
 # --- Ce que la page affiche ---
 
-def etat(traitement):
+def tous_les_etats():
+    """Plusieurs pages ouvertes partagent la même réponse pendant une seconde."""
+    with une_a_la_fois:
+        if time.monotonic() - derniere_vue["heure"] > 1:
+            executions = dernieres_executions()
+            derniere_vue["etats"] = [etat(t, executions[t["id"]]) for t in TRAITEMENTS]
+            derniere_vue["heure"] = time.monotonic()
+        return derniere_vue["etats"]
+
+
+def etat(traitement, execution):
     vue = {k: traitement[k] for k in ("id", "nom", "marque", "heure", "campagne", "canal")}
     vue.update(envoi=traitement["envoi"].isoformat(), urgent=urgent(traitement))
-    execution = derniere_execution(traitement["id"])
     if execution is None or execution["state"] in ("queued", "running"):
         return {**vue, "direct": {"etat": "cours"}}
     numero = execution["dag_run_id"]
@@ -149,15 +168,18 @@ def deja_vue(identifiant, correction):
 
 def remettre_au_debut():
     """Ne relance que ce qui n'est pas déjà dans l'état voulu."""
+    interne("oublier", {})
+    executions = dernieres_executions()
     for t in TRAITEMENTS:
         panne = t["depart"] == "panne"
-        execution = derniere_execution(t["id"])
+        execution = executions[t["id"]]
         normal = execution and execution["state"] == "success" and not (execution.get("conf") or {}).get("correction")
         if panne or not normal:
             lancer(t["id"], panne=panne)
 
 
 def agir(action, demande):
+    derniere_vue["heure"] = 0  # la page doit voir tout de suite ce qui vient de changer
     if action == "debut":
         return remettre_au_debut()
     if action == "envoyer":
@@ -210,7 +232,7 @@ class Page(BaseHTTPRequestHandler):
             return self.repondre(403, {})
         if self.path == "/api/etat":
             try:
-                return self.repondre(200, list(guichets.map(etat, TRAITEMENTS)))
+                return self.repondre(200, tous_les_etats())
             except Exception as erreur:
                 print("Airflow ne répond pas :", erreur)
                 return self.repondre(503, {})
@@ -241,7 +263,6 @@ class Page(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if any(derniere_execution(t["id"]) is None for t in TRAITEMENTS):
-        remettre_au_debut()
+    remettre_au_debut()
     print(f"Page : http://localhost:{PORT}   Airflow : {AIRFLOW}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()

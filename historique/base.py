@@ -10,7 +10,6 @@ from psycopg2.extras import RealDictCursor, execute_values
 from catalogue import CAUSES, CORRECTIONS, TRAITEMENTS
 
 JOURS = 30
-CAUSE_DE = {"clients": "accepter_nouveau_nom_colonne", "points": "garder_un_seul_exemplaire", "relance": "lire_dates_jour_mois_annee"}
 # Certaines marques changent souvent leurs fichiers : c'est ce que l'historique doit faire ressortir.
 RISQUE = {"boreal": 0.24, "lunaire": 0.16}
 
@@ -20,21 +19,21 @@ def connecter():
 
 
 def inventer(aujourdhui):
-    """Un mois d'exécutions passées, inventées, toujours les mêmes pour un jour donné."""
+    """Un mois d'exécutions passées, inventées, toujours les mêmes."""
     lignes = []
     for t in TRAITEMENTS:
         heures, minutes = map(int, t["heure"].split(":"))
         for recul in range(JOURS, 0, -1):
             jour = aujourdhui - timedelta(days=recul)
-            hasard = random.Random(f"{t['id']} {jour}")
+            hasard = random.Random(f"{t['id']} {recul}")
             fin = datetime.combine(jour, datetime.min.time()) + timedelta(
                 hours=heures, minutes=minutes, seconds=hasard.randint(20, 90)
             )
-            destinataires = int(t["volume"] * hasard.uniform(0.3, 0.7))
+            destinataires = int(t["contacts"] * 0.45 * hasard.uniform(0.97, 1.03))
             if hasard.random() < RISQUE.get(t["id"], 0.05):
                 lignes.append((t["id"], fin, False, None, None, True))
                 fin += timedelta(minutes=hasard.randint(15, 140))
-                lignes.append((t["id"], fin, True, destinataires, CAUSE_DE[t["sorte"]], True))
+                lignes.append((t["id"], fin, True, destinataires, t["defaut"], True))
             else:
                 lignes.append((t["id"], fin, True, destinataires, None, True))
     return lignes
@@ -56,6 +55,14 @@ def preparer():
             """INSERT INTO executions (traitement_id, fini_le, reussi, destinataires, cause_id, invente) VALUES %s""",
             inventer(date.today()),
         )
+    connexion.close()
+
+
+def oublier_les_essais():
+    """« Remettre au début » efface les essais faits à la main, pas le mois d'historique."""
+    connexion = connecter()
+    with connexion, connexion.cursor() as c:
+        c.execute("DELETE FROM executions WHERE NOT invente")
     connexion.close()
 
 

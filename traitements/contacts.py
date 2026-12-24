@@ -1,0 +1,85 @@
+"""Ce que les trois traitements partagent : charger les contacts, puis garder ceux à qui on a le droit d'écrire."""
+import csv
+from pathlib import Path
+
+LIMITE_DESABONNES = 0.01
+
+
+class TropDeDesabonnes(Exception):
+    pass
+
+
+class AucunContact(Exception):
+    pass
+
+
+def voisin(fichier, marque, nom):
+    """Un autre fichier reçu la même nuit pour la même marque."""
+    return Path(fichier).with_name(f"{marque['id']}_{nom}.csv")
+
+
+def compter(base, requete, valeurs=()):
+    return base.execute(requete, valeurs).fetchone()[0]
+
+
+def charger_contacts(marque, fichier, base, journal, correction):
+    base.execute(
+        """CREATE TABLE contacts (
+               client INTEGER PRIMARY KEY, email TEXT NOT NULL, telephone TEXT NOT NULL, segment TEXT NOT NULL,
+               accord_email TEXT NOT NULL, accord_sms TEXT NOT NULL, accord_push TEXT NOT NULL)"""
+    )
+    base.execute("CREATE TABLE desabonnes (client INTEGER, canal TEXT, PRIMARY KEY (client, canal))")
+
+    with open(fichier, encoding="utf-8") as f:
+        lecteur = csv.DictReader(f)
+        journal(f"Colonnes reçues : {', '.join(lecteur.fieldnames or [])}")
+        colonne = "email"
+        if correction == "accepter_nouveau_nom_colonne" and "adresse_email" in lecteur.fieldnames:
+            colonne = "adresse_email"
+            journal("Correction : la colonne « adresse_email » est lue comme « email »")
+        base.charger(
+            "contacts",
+            (
+                (l["client"], l[colonne], l["telephone"], l["segment"],
+                 l["accord_email"], l["accord_sms"], l["accord_push"])
+                for l in lecteur
+            ),
+        )
+    with open(voisin(fichier, marque, "desabonnes"), encoding="utf-8") as f:
+        base.charger("desabonnes", ((l["client"], l["canal"]) for l in csv.DictReader(f)))
+
+
+def garder_les_accords(marque, base, journal, correction, choisis, valeurs=()):
+    """Compte les destinataires : choisis par la campagne, d'accord pour ce canal, et pas désabonnés."""
+    canal = marque["canal"].lower()
+    accord = f"accord_{canal} = 'oui'"
+    contacts = compter(base, "SELECT COUNT(*) FROM contacts")
+    if not contacts:
+        raise AucunContact("Le fichier des contacts ne contient aucun client")
+    accords = compter(base, f"SELECT COUNT(*) FROM contacts WHERE {accord}")
+    journal(f"{contacts} contacts chargés, dont {accords} avec un accord {marque['canal']}")
+
+    # Une personne désabonnée ne reçoit rien, même si le fichier de la marque dit encore « oui ».
+    a_retirer = compter(
+        base,
+        f"SELECT COUNT(*) FROM contacts JOIN desabonnes USING (client) WHERE canal = ? AND {accord}",
+        (canal,),
+    )
+    part = a_retirer / accords if accords else 0
+    if part > LIMITE_DESABONNES and correction != "retirer_les_desabonnes":
+        # Quelques-unes chaque nuit, c'est normal. Autant à la fois, c'est sans doute un ancien fichier.
+        raise TropDeDesabonnes(
+            f"{a_retirer} personnes désabonnées ont encore leur accord dans le fichier reçu, "
+            f"soit {100 * part:.1f} % des accords (limite : {100 * LIMITE_DESABONNES:.0f} %)"
+        )
+    journal(f"{a_retirer} personnes désabonnées écartées")
+
+    return compter(
+        base,
+        f"""SELECT COUNT(*) FROM contacts
+            WHERE {accord}
+              AND client IN ({choisis})
+              AND NOT EXISTS (
+                  SELECT 1 FROM desabonnes WHERE desabonnes.client = contacts.client AND canal = ?)""",
+        (*valeurs, canal),
+    )

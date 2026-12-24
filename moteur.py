@@ -15,14 +15,13 @@ class BaseSQLite:
         self.commit = self.connexion.commit
         self.close = self.connexion.close
 
-    def charger(self, table, lignes, ignorer_doublons=False):
+    def charger(self, table, lignes):
         lignes = iter(lignes)
         premiere = next(lignes, None)
         if premiere is None:
             return
         cases = ", ".join("?" * len(premiere))
-        ordre = "INSERT OR IGNORE" if ignorer_doublons else "INSERT"
-        self.connexion.executemany(f"{ordre} INTO {table} VALUES ({cases})", itertools.chain([premiere], lignes))
+        self.connexion.executemany(f"INSERT INTO {table} VALUES ({cases})", itertools.chain([premiere], lignes))
 
 
 class BasePostgres:
@@ -50,21 +49,14 @@ class BasePostgres:
         self.curseur.execute(requete.replace("?", "%s"), valeurs)
         return self.curseur
 
-    def charger(self, table, lignes, ignorer_doublons=False):
+    def charger(self, table, lignes):
         """COPY charge par paquets, bien plus vite que des INSERT ligne par ligne."""
-        cible = table
-        if ignorer_doublons:
-            # COPY ne sait pas ignorer un doublon : on passe par une table d'attente sans clé.
-            cible = f"{table}_attente"
-            self.curseur.execute(f"CREATE TEMP TABLE {cible} (LIKE {table}) ON COMMIT DROP")
         lignes = iter(lignes)
         while paquet := list(itertools.islice(lignes, self.PAQUET)):
             texte = io.StringIO()
             csv.writer(texte).writerows(paquet)
             texte.seek(0)
-            self.curseur.copy_expert(f"COPY {cible} FROM STDIN WITH (FORMAT csv)", texte)
-        if ignorer_doublons:
-            self.curseur.execute(f"INSERT INTO {table} SELECT * FROM {cible} ON CONFLICT DO NOTHING")
+            self.curseur.copy_expert(f"COPY {table} FROM STDIN WITH (FORMAT csv)", texte)
 
 
 def executer(traitement, panne=False, correction=None, fichier=None, base=None):

@@ -63,6 +63,16 @@ def commencer(total, incident):
         threading.Thread(target=envoyer, args=(numero, total, incident), daemon=True).start()
 
 
+def oublier():
+    """« Remettre au début » : l'envoi en cours s'arrête et les anciens disparaissent."""
+    arret.set()
+    connexion = connecter()
+    with connexion, connexion.cursor() as c:
+        c.execute("DELETE FROM envois")
+        c.execute("DELETE FROM evenements")
+    connexion.close()
+
+
 def reprendre_apres_redemarrage():
     """Un envoi coupé par un redémarrage n'est plus en cours."""
     connexion = connecter()

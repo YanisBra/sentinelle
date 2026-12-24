@@ -1,6 +1,7 @@
 """python3 -m unittest"""
 import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,12 +11,6 @@ from catalogue import CORRECTIONS, TRAITEMENTS, urgent
 from diagnostic import verifier
 from moteur import executer
 
-# La bonne correction de chaque sorte de panne, décidée par une personne et non par le LLM.
-ATTENDU = {
-    "clients": "accepter_nouveau_nom_colonne",
-    "points": "garder_un_seul_exemplaire",
-    "relance": "lire_dates_jour_mois_annee",
-}
 DIAGNOSTICS = json.loads((Path(__file__).parent / "diagnostics.json").read_text(encoding="utf-8"))
 
 
@@ -30,23 +25,37 @@ class Demo(unittest.TestCase):
 
     def test_la_bonne_correction_redonne_le_resultat_normal(self):
         for t in TRAITEMENTS:
-            correction = ATTENDU[t["sorte"]]
             self.assertEqual(
-                executer(t, panne=True, correction=correction)["destinataires"],
+                executer(t, panne=True, correction=t["defaut"])["destinataires"],
                 executer(t)["destinataires"],
                 t["marque"],
             )
 
     def test_une_mauvaise_correction_ne_repare_rien(self):
         for t in TRAITEMENTS:
-            bonne = ATTENDU[t["sorte"]]
             for autre in CORRECTIONS:
-                if autre != bonne:
+                if autre != t["defaut"]:
                     self.assertFalse(executer(t, panne=True, correction=autre)["ok"])
 
     def test_le_llm_a_propose_la_bonne_correction(self):
         for t in TRAITEMENTS:
-            self.assertEqual(DIAGNOSTICS[t["id"]]["correction"], ATTENDU[t["sorte"]], t["marque"])
+            self.assertEqual(DIAGNOSTICS[t["id"]]["correction"], t["defaut"], t["marque"])
+
+    def test_une_personne_desabonnee_ne_recoit_rien(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "verdane_contacts.csv"
+            fichier.write_text(
+                "client,email,telephone,segment,accord_email,accord_sms,accord_push\n"
+                + "".join(f"{i},c{i}@exemple.fr,0639980000,fidele,oui,oui,oui\n" for i in range(1, 201))
+            )
+            # Le client 7 ne veut plus d'emails. Le client 8 ne veut plus de SMS, mais accepte les emails.
+            (Path(dossier) / "verdane_desabonnes.csv").write_text("client,canal\n7,email\n8,sms\n")
+            resultat = executer(TRAITEMENTS[0], fichier=fichier)
+        self.assertEqual(resultat["destinataires"], 199)
+
+    def test_un_ancien_fichier_est_bloque_avant_l_envoi(self):
+        cimora = next(t for t in TRAITEMENTS if t["id"] == "cimora")
+        self.assertIn("TropDeDesabonnes", executer(cimora, panne=True)["journal"][-2])
 
     def test_une_correction_hors_de_la_liste_est_refusee(self):
         with self.assertRaises(ValueError):

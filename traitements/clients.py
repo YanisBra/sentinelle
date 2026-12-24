@@ -1,23 +1,11 @@
-"""Charger les clients d'une marque, puis compter qui peut recevoir l'email."""
-import csv
+"""Charger les clients d'une marque, puis compter ceux que vise la campagne."""
+from traitements.contacts import charger_contacts, garder_les_accords
 
 
-def lancer(fichier, base, journal, correction=None):
-    base.execute("CREATE TABLE clients (id INTEGER PRIMARY KEY, email TEXT NOT NULL, accord TEXT NOT NULL)")
-
-    with open(fichier, encoding="utf-8") as f:
-        lecteur = csv.DictReader(f)
-        journal(f"Colonnes reçues : {', '.join(lecteur.fieldnames)}")
-
-        colonne = "email"
-        if correction == "accepter_nouveau_nom_colonne" and "adresse_email" in lecteur.fieldnames:
-            colonne = "adresse_email"
-            journal("Correction : la colonne « adresse_email » est lue comme « email »")
-
-        base.charger("clients", ((l["id"], l[colonne], l["accord_email"]) for l in lecteur))
-
-    recus = base.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
-    journal(f"{recus} clients chargés")
-
-    # On n'écrit qu'aux personnes qui ont donné leur accord.
-    return base.execute("SELECT COUNT(*) FROM clients WHERE accord = 'oui'").fetchone()[0]
+def lancer(marque, fichier, base, journal, correction=None):
+    charger_contacts(marque, fichier, base, journal, correction)
+    segments = marque["segments"]
+    return garder_les_accords(
+        marque, base, journal, correction,
+        f"SELECT client FROM contacts WHERE segment IN ({', '.join('?' * len(segments))})", segments,
+    )
