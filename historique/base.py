@@ -1,6 +1,7 @@
 """Remplit et lit l'historique dans PostgreSQL."""
 import os
 import random
+from contextlib import closing
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -41,8 +42,7 @@ def inventer(aujourdhui):
 
 def preparer():
     """Crée les tables et renouvelle la partie inventée. Les vraies exécutions restent."""
-    connexion = connecter()
-    with connexion, connexion.cursor() as c:
+    with closing(connecter()) as connexion, connexion, connexion.cursor() as c:
         c.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
         execute_values(c, "INSERT INTO marques VALUES %s ON CONFLICT DO NOTHING",
                        [(t["id"], t["marque"]) for t in TRAITEMENTS])
@@ -55,53 +55,51 @@ def preparer():
             """INSERT INTO executions (traitement_id, fini_le, reussi, destinataires, cause_id, invente) VALUES %s""",
             inventer(date.today()),
         )
-    connexion.close()
 
 
 def oublier_les_essais():
     """« Remettre au début » efface les essais faits à la main, pas le mois d'historique."""
-    connexion = connecter()
-    with connexion, connexion.cursor() as c:
+    with closing(connecter()) as connexion, connexion, connexion.cursor() as c:
         c.execute("DELETE FROM executions WHERE NOT invente")
-    connexion.close()
 
 
 def noter(traitement_id, resultat, correction):
     """Appelé par Airflow après chaque exécution."""
     if correction is not None and correction not in CORRECTIONS:
         raise ValueError(f"Correction inconnue : {correction}")
-    connexion = connecter()
-    with connexion, connexion.cursor() as c:
+    with closing(connecter()) as connexion, connexion, connexion.cursor() as c:
         c.execute(
             """INSERT INTO executions (traitement_id, fini_le, reussi, destinataires, cause_id)
                VALUES (%s, LOCALTIMESTAMP, %s, %s, %s)""",
             (traitement_id, resultat["ok"], resultat["destinataires"], correction if resultat["ok"] else None),
         )
-    connexion.close()
 
 
-# Pour chaque panne, LEAD va chercher l'exécution suivante du même traitement : c'est elle qui a réparé.
+# Une panne commence au premier échec après une réussite : LAG regarde l'exécution d'avant.
+# Elle finit à la réussite suivante, même s'il a fallu plusieurs essais.
 PANNES = """
     WITH suites AS (
-        SELECT traitement_id, fini_le, reussi,
-               LEAD(reussi)   OVER par_traitement AS suite_reussie,
-               LEAD(fini_le)  OVER par_traitement AS suite_le,
-               LEAD(cause_id) OVER par_traitement AS cause_id
+        SELECT traitement_id, id, fini_le, reussi,
+               LAG(reussi) OVER (PARTITION BY traitement_id ORDER BY fini_le, id) AS avant
         FROM executions
         WHERE fini_le >= CURRENT_DATE - 30
-        WINDOW par_traitement AS (PARTITION BY traitement_id ORDER BY fini_le, id)
     ),
     pannes AS (
-        SELECT traitement_id, fini_le, cause_id,
-               CASE WHEN suite_reussie THEN EXTRACT(EPOCH FROM suite_le - fini_le) / 60 END AS minutes
-        FROM suites WHERE NOT reussi
+        SELECT s.traitement_id, s.fini_le, reparation.cause_id,
+               EXTRACT(EPOCH FROM reparation.fini_le - s.fini_le) / 60 AS minutes
+        FROM suites s
+        LEFT JOIN LATERAL (
+            SELECT e.fini_le, e.cause_id FROM executions e
+            WHERE e.traitement_id = s.traitement_id AND e.reussi AND (e.fini_le, e.id) > (s.fini_le, s.id)
+            ORDER BY e.fini_le, e.id LIMIT 1
+        ) reparation ON TRUE
+        WHERE NOT s.reussi AND s.avant IS NOT FALSE
     )
 """
 
 
 def lire():
-    connexion = connecter()
-    with connexion, connexion.cursor(cursor_factory=RealDictCursor) as c:
+    with closing(connecter()) as connexion, connexion, connexion.cursor(cursor_factory=RealDictCursor) as c:
         c.execute("""SELECT COUNT(*) AS executions, COUNT(DISTINCT traitement_id) AS traitements
                      FROM executions WHERE fini_le >= CURRENT_DATE - 30""")
         resume = dict(c.fetchone())
@@ -127,5 +125,4 @@ def lire():
         jours = {}
         for l in c.fetchall():
             jours.setdefault(l["marque"], {})[l["recul"]] = l["panne"]
-    connexion.close()
     return {**resume, "recidives": recidives, "jours": jours}

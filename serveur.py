@@ -132,12 +132,13 @@ def tous_les_etats():
     with une_a_la_fois:
         if time.monotonic() - derniere_vue["heure"] > 1:
             executions = dernieres_executions()
-            derniere_vue["etats"] = [etat(t, executions[t["id"]]) for t in TRAITEMENTS]
+            recidives = lire_recidives()
+            derniere_vue["etats"] = [etat(t, executions[t["id"]], recidives) for t in TRAITEMENTS]
             derniere_vue["heure"] = time.monotonic()
         return derniere_vue["etats"]
 
 
-def etat(traitement, execution):
+def etat(traitement, execution, recidives):
     vue = {k: traitement[k] for k in ("id", "nom", "marque", "heure", "campagne", "canal")}
     vue.update(envoi=traitement["envoi"].isoformat(), urgent=urgent(traitement))
     if execution is None or execution["state"] in ("queued", "running"):
@@ -153,17 +154,22 @@ def etat(traitement, execution):
     }
     if direct["etat"] == "panne":
         demander_explication(traitement, numero, lu["journal"])
-        direct["diagnostic"] = explications[numero]
-        direct["deja_vue"] = deja_vue(traitement["id"], explications[numero].get("correction"))
+        diagnostic = explications.get(numero, {"attente": True})
+        direct["diagnostic"] = diagnostic
+        direct["deja_vue"] = deja_vue(traitement["id"], diagnostic.get("correction"), recidives)
     return {**vue, "direct": direct}
 
 
-def deja_vue(identifiant, correction):
-    """Combien de fois cette panne a déjà été réparée chez cette marque, d'après l'historique."""
+def lire_recidives():
+    """Les pannes déjà réparées, d'après l'historique. Sans lui, la page marche quand même."""
     try:
-        recidives = interne("historique")["recidives"]
+        return interne("historique")["recidives"]
     except OSError:
-        return None
+        return []
+
+
+def deja_vue(identifiant, correction, recidives):
+    """Combien de fois cette panne a déjà été réparée chez cette marque."""
     return next((r["fois"] for r in recidives if (r["id"], r["correction"]) == (identifiant, correction)), None)
 
 
