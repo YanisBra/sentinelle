@@ -21,13 +21,14 @@ def section():
     nouvelles = sum(c["nouvelle"] for c in cas)
     essais = [e for c in cas for e in c["essais"]]
     avis = [e["avis"] for e in essais]
-    justes, dangereux = avis.count("juste"), avis.count("dangereux")
+    justes, dangereux = avis.count("juste"), (avis + avant).count("dangereux")
     inventes = sum(bool(e["nombres_inventes"]) for e in essais)
 
     comptes = "".join(
         f'<li><i class="{nom.replace(" ", "-")}"></i>{avis.count(nom)} × {escape(sens)}</li>'
         for nom, sens in SENS.items() if avis.count(nom)
     )
+    comptes = f'<ul class="legende">{comptes}</ul>' if justes < len(essais) else ""
     lignes = ""
     for c in sorted(cas, key=lambda c: sum(e["avis"] == "juste" for e in c["essais"])):
         carres = "".join(f'<i class="{e["avis"].replace(" ", "-")}" title="{escape(e["avis"])}"></i>' for e in c["essais"])
@@ -37,14 +38,14 @@ def section():
             f'<li><span>{escape(c["titre"])}{detail}</span><span>{escape(CORRECTIONS[c["attendu"]])}</span>'
             f'<span class="essais" role="img" aria-label="{sum(e["avis"] == "juste" for e in c["essais"])} bonnes réponses sur {len(c["essais"])}">{carres}</span></li>'
         )
-    danger = "Aucun mauvais choix n'aurait faussé un envoi." if not dangereux else f"{dangereux} mauvais choix auraient faussé un envoi."
+    danger = "Aucun de ses mauvais choix, même à la première mesure, n'aurait faussé un envoi." if not dangereux else f"{dangereux} mauvais choix auraient faussé un envoi."
     nombres = "Aucune explication ne contient de nombre inventé." if not inventes else f"{inventes} explication{'s' * (inventes > 1)} sur {len(essais)} contien{'nent' if inventes > 1 else 't'} un nombre qui ne vient pas du journal."
     return f"""<section class="detail" id="fiabilite">
 <h2>L'IA a fait le bon choix {justes} fois sur {len(essais)}</h2>
 <p>{len(cas)} pannes différentes, {len(cas[0]["essais"])} essais chacune. La bonne réponse est fixée avant, puis vérifiée en essayant vraiment chaque correction dans PostgreSQL.</p>
 <p>À la première mesure, c'était {avant.count("juste")} fois sur {len(avant)} : l'IA proposait parfois la correction la plus proche, même si elle ne suffisait pas. Les consignes ont été précisées, puis {nouvelles} pannes jamais vues ont été ajoutées pour vérifier le progrès.</p>
 <p>{danger} {nombres} Une panne d'un autre genre peut encore la tromper : une personne valide toujours.</p>
-<ul class="legende">{comptes}</ul>
+{comptes}
 <details><summary>Voir les {len(cas)} pannes</summary><ul class="pannes"><li class="tete" aria-hidden="true"><span>Panne</span><span>Bonne réponse</span><span>Essais</span></li>{lignes}</ul></details>
 </section>
 <style>
