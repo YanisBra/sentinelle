@@ -1,0 +1,20 @@
+{
+  "orane": {
+    "cause": "Dans le fichier reçu, la colonne des adresses email s'appelle maintenant « adresse_email ». Le traitement cherchait une colonne nommée « email », ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été importée. Tant que ce n'est pas réglé, la campagne « Vente privée d'hiver », prévue aujourd'hui à 10:00, risque de partir avec des données anciennes ou de ne pas partir.",
+    "correction": "accepter_nouveau_nom_colonne",
+    "a_verifier": "Contrôler que la colonne « adresse_email » contient bien les adresses email des clients et que la colonne « accord_email » est bien remplie avant de valider."
+  },
+  "lunaire": {
+    "cause": "Le fichier reçu contient des tickets écrits deux fois (310 d'après le journal). Au ticket T03891, le traitement a voulu enregistrer un achat dont le numéro de ticket existe déjà, et il s'est arrêté.",
+    "consequence": "Les points de fidélité ne sont pas calculés pour la suite du fichier. Sans ce calcul, la campagne « Un café offert » prévue demain à 9 h risque de partir en retard ou avec des données incomplètes.",
+    "correction": "ignorer_tickets_deja_charges",
+    "a_verifier": "Contrôler que chaque ticket en double n'est compté qu'une seule fois dans les points des clients, avant de valider l'envoi."
+  },
+  "boreal": {
+    "cause": "Une date est arrivée écrite en jour/mois/année (« 28/08/2026 »), alors que le traitement attend année-mois-jour. Il n'a pas su la lire et s'est arrêté.",
+    "consequence": "La liste des clients à relancer n'a pas été produite, donc la campagne « Révision d'hiver » n'a pas de destinataires à jour. L'envoi prévu le 31/12/2026 à 11:00 est menacé tant que le traitement n'est pas relancé.",
+    "correction": "lire_dates_jour_mois_annee",
+    "a_verifier": "Contrôler que les dates lues après la relance sont les bonnes, par exemple que « 28/08/2026 » est bien le 28 août et pas un autre jour."
+  }
+}

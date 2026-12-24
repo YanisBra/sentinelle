@@ -1,0 +1,62 @@
+"""Demande à un LLM d'expliquer une panne à partir du vrai journal d'erreur."""
+import json
+import subprocess
+from pathlib import Path
+
+from catalogue import CORRECTIONS
+
+# Petit programme propre à chaque ordinateur, hors du dépôt : voir « Brancher un LLM » dans le README.
+PROGRAMME = Path(__file__).parent / "llm.local"
+
+CONSIGNE = """Tu aides une équipe marketing à comprendre pourquoi un traitement de données a échoué.
+Écris en français simple, pour quelqu'un qui ne code pas. Pas de jargon, pas de mot anglais.
+- cause : une ou deux phrases, ce qui a changé et pourquoi le traitement s'est arrêté.
+- consequence : une ou deux phrases, l'effet sur la campagne.
+- correction : choisis un identifiant dans la liste. Si aucun ne répond clairement à la cause, choisis « aucune ».
+- a_verifier : une phrase, ce qu'une personne doit contrôler avant de valider.
+Appuie-toi seulement sur le journal. N'invente ni chiffre ni explication.
+Ne calcule et n'écris aucune durée restante : la page l'affiche déjà. Si tu supposes, dis-le une seule fois."""
+
+CHAMPS = ("cause", "consequence", "correction", "a_verifier")
+FORMAT = {
+    "type": "object",
+    "properties": {
+        "cause": {"type": "string"},
+        "consequence": {"type": "string"},
+        "correction": {"type": "string", "enum": list(CORRECTIONS)},
+        "a_verifier": {"type": "string"},
+    },
+    "required": list(CHAMPS),
+    "additionalProperties": False,
+}
+
+
+def verifier(reponse):
+    """Une réponse incomplète ou une correction hors de la liste est refusée."""
+    if not isinstance(reponse, dict) or any(not isinstance(reponse.get(c), str) for c in CHAMPS):
+        raise ValueError("Réponse du LLM incomplète")
+    if reponse["correction"] not in CORRECTIONS:
+        raise ValueError(f"Correction inconnue : {reponse['correction']}")
+    return {c: reponse[c] for c in CHAMPS}
+
+
+def expliquer(traitement, journal):
+    question = "\n".join(
+        [
+            f"Traitement : {traitement['nom']} pour {traitement['marque']}",
+            f"Campagne qui en dépend : « {traitement['campagne']} », {traitement['canal']}, "
+            f"envoi prévu le {traitement['envoi']:%d/%m/%Y à %H:%M}",
+            "Nous sommes le 28/12/2026 à 08:30.",
+            "",
+            "Journal :",
+            *journal,
+            "",
+            "Corrections possibles :",
+            *[f"- {cle} : {texte}" for cle, texte in CORRECTIONS.items()],
+        ]
+    )
+    demande = json.dumps({"consigne": CONSIGNE, "question": question, "format": FORMAT})
+    sortie = subprocess.run([str(PROGRAMME)], input=demande, capture_output=True, text=True, timeout=180)
+    if sortie.returncode:
+        raise RuntimeError(sortie.stderr or sortie.stdout)
+    return verifier(json.loads(sortie.stdout))
