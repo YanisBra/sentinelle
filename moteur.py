@@ -4,6 +4,7 @@ import io
 import itertools
 import sqlite3
 import traceback
+from pathlib import Path
 
 
 class BaseSQLite:
@@ -70,9 +71,9 @@ def executer(traitement, panne=False, correction=None, fichier=None, base=None):
         return {"ok": True, "destinataires": destinataires, "journal": journal}
     except Exception as erreur:
         # La dernière ligne de nos propres traitements, pas celle d'une bibliothèque Python.
-        ou = [e for e in traceback.extract_tb(erreur.__traceback__) if "traitements" in e.filename][-1]
+        ou = [e for e in traceback.extract_tb(erreur.__traceback__) if Path(e.filename).parent.name == "traitements"]
         journal.append(f"ÉCHEC : {type(erreur).__name__}: {str(erreur).strip()}")
-        journal.append(f"Ligne en cause : {ou.line}")
+        journal.append(f"Ligne en cause : {ou[-1].line if ou else 'hors du traitement'}")
         return {"ok": False, "destinataires": None, "journal": journal}
     finally:
         base.close()

@@ -3,9 +3,8 @@ from datetime import datetime
 from functools import partial
 
 import fichiers_du_matin as fichiers
+from temps import MAINTENANT
 from traitements import clients, points, relance
-
-MAINTENANT = datetime(2026, 12, 28, 8, 30)
 
 # Trois sortes de traitements, réutilisées par toutes les marques.
 SORTES = {

@@ -61,6 +61,26 @@ class Demo(unittest.TestCase):
         ligne = "Failing row contains (50, lea.roux50@exemple.fr, 0639983083, inactif, null)"
         self.assertEqual(masquer(ligne), "Failing row contains (50, [email], [téléphone], inactif, null)")
 
+    def test_un_telephone_est_masque_quelle_que_soit_son_ecriture(self):
+        for numero in ("0639983083", "06 39 98 30 83", "+33639983083", "+33 6 39 98 30 83", "0033639983083"):
+            self.assertEqual(masquer(f"client 50, {numero}, inactif"), "client 50, [téléphone], inactif")
+        self.assertEqual(masquer("16000 lignes, ticket T000123, le 2026-12-27"), "16000 lignes, ticket T000123, le 2026-12-27")
+
+    def fichiers_abimes(self, avant, apres, nom="contacts"):
+        """Le résultat de Verdane Jardins quand un texte de ses fichiers est remplacé par un autre."""
+        fichier = Path(TRAITEMENTS[0]["fichier"](False))
+        voisin = fichier.with_name(f"verdane_{nom}.csv")
+        voisin.write_text(voisin.read_text(encoding="utf-8").replace(avant, apres), encoding="utf-8")
+        return executer(TRAITEMENTS[0], fichier=fichier)
+
+    def test_une_valeur_inconnue_arrete_tout(self):
+        self.assertFalse(self.fichiers_abimes("oui", "OUI")["ok"])
+        # Sans ce contrôle, ces désabonnements seraient oubliés sans aucune erreur.
+        self.assertFalse(self.fichiers_abimes(",email", ",courriel", "desabonnes")["ok"])
+
+    def test_une_liste_vide_n_est_pas_une_reussite(self):
+        self.assertIn("AucunDestinataire", self.fichiers_abimes("oui", "non")["journal"][-2])
+
     def test_une_correction_hors_de_la_liste_est_refusee(self):
         with self.assertRaises(ValueError):
             verifier({**DIAGNOSTICS["orane"], "correction": "supprimer_tous_les_clients"})

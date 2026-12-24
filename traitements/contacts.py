@@ -9,7 +9,7 @@ class TropDeDesabonnes(Exception):
     pass
 
 
-class AucunContact(Exception):
+class AucunDestinataire(Exception):
     pass
 
 
@@ -25,16 +25,24 @@ def compter(base, requete, valeurs=()):
 def charger_contacts(marque, fichier, base, journal, correction):
     base.execute(
         """CREATE TABLE contacts (
-               client INTEGER PRIMARY KEY, email TEXT NOT NULL, telephone TEXT NOT NULL, segment TEXT NOT NULL,
-               accord_email TEXT NOT NULL, accord_sms TEXT NOT NULL, accord_push TEXT NOT NULL)"""
+               client INTEGER PRIMARY KEY, email TEXT NOT NULL, telephone TEXT NOT NULL,
+               segment TEXT NOT NULL CHECK (segment IN ('nouveau', 'regulier', 'fidele', 'inactif')),
+               accord_email TEXT NOT NULL CHECK (accord_email IN ('oui', 'non')),
+               accord_sms TEXT NOT NULL CHECK (accord_sms IN ('oui', 'non')),
+               accord_push TEXT NOT NULL CHECK (accord_push IN ('oui', 'non')))"""
     )
-    base.execute("CREATE TABLE desabonnes (client INTEGER, canal TEXT, PRIMARY KEY (client, canal))")
+    # Un canal mal écrit ferait oublier un désabonnement sans aucune erreur : la base le refuse.
+    base.execute(
+        """CREATE TABLE desabonnes (
+               client INTEGER, canal TEXT CHECK (canal IN ('email', 'sms', 'push')), PRIMARY KEY (client, canal))"""
+    )
 
     with open(fichier, encoding="utf-8") as f:
         lecteur = csv.DictReader(f)
-        journal(f"Colonnes reçues : {', '.join(lecteur.fieldnames or [])}")
+        colonnes = lecteur.fieldnames or []
+        journal(f"Colonnes reçues : {', '.join(colonnes)}")
         colonne = "email"
-        if correction == "accepter_nouveau_nom_colonne" and "adresse_email" in lecteur.fieldnames:
+        if correction == "accepter_nouveau_nom_colonne" and "adresse_email" in colonnes:
             colonne = "adresse_email"
             journal("Correction : la colonne « adresse_email » est lue comme « email »")
         base.charger(
@@ -50,12 +58,10 @@ def charger_contacts(marque, fichier, base, journal, correction):
 
 
 def garder_les_accords(marque, base, journal, correction, choisis, valeurs=()):
-    """Compte les destinataires : choisis par la campagne, d'accord pour ce canal, et pas désabonnés."""
+    """Range dans la table « destinataires » les clients choisis par la campagne, d'accord pour ce canal et pas désabonnés."""
     canal = marque["canal"].lower()
     accord = f"accord_{canal} = 'oui'"
     contacts = compter(base, "SELECT COUNT(*) FROM contacts")
-    if not contacts:
-        raise AucunContact("Le fichier des contacts ne contient aucun client")
     accords = compter(base, f"SELECT COUNT(*) FROM contacts WHERE {accord}")
     journal(f"{contacts} contacts chargés, dont {accords} avec un accord {marque['canal']}")
 
@@ -74,12 +80,18 @@ def garder_les_accords(marque, base, journal, correction, choisis, valeurs=()):
         )
     journal(f"{a_retirer} personnes désabonnées écartées")
 
-    return compter(
-        base,
-        f"""SELECT COUNT(*) FROM contacts
+    base.execute("CREATE TABLE destinataires (client INTEGER PRIMARY KEY)")
+    base.execute(
+        f"""INSERT INTO destinataires
+            SELECT client FROM contacts
             WHERE {accord}
               AND client IN ({choisis})
               AND NOT EXISTS (
                   SELECT 1 FROM desabonnes WHERE desabonnes.client = contacts.client AND canal = ?)""",
         (*valeurs, canal),
     )
+    destinataires = compter(base, "SELECT COUNT(*) FROM destinataires")
+    if not destinataires:
+        # Rien n'a planté, mais une campagne sans personne vient sûrement d'un fichier vide ou incomplet.
+        raise AucunDestinataire("La liste des destinataires est vide")
+    return destinataires
