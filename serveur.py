@@ -263,7 +263,27 @@ class Page(BaseHTTPRequestHandler):
         pass
 
 
+def attendre_les_traitements():
+    """Au tout premier démarrage, Airflow répond avant d'avoir lu les dix traitements."""
+    for _ in range(120):
+        try:
+            if PAR_ID.keys() <= {d["dag_id"] for d in airflow("/dags?limit=100")["dags"]}:
+                return
+        except OSError:
+            pass
+        time.sleep(1)
+    raise SystemExit("Airflow n'a pas trouvé les traitements. Regarde « docker compose logs airflow ».")
+
+
 if __name__ == "__main__":
+    try:
+        serveur = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
+    except OSError:
+        raise SystemExit(f"Sentinelle tourne déjà : http://localhost:{PORT}")
+    attendre_les_traitements()
     remettre_au_debut()
     print(f"Page : http://localhost:{PORT}   Airflow : {AIRFLOW}")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()
+    try:
+        serveur.serve_forever()
+    except KeyboardInterrupt:
+        print("\nPage arrêtée. Pour arrêter le reste : ./arreter.sh")
