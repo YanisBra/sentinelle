@@ -18,7 +18,8 @@ SENS = {
 def section():
     cas = json.loads((ICI / "resultats.json").read_text(encoding="utf-8"))
     avant = [e["avis"] for c in json.loads((ICI / "premiere_mesure.json").read_text(encoding="utf-8")) for e in c["essais"]]
-    nouvelles = sum(c["nouvelle"] for c in cas)
+    nouvelles = [e["avis"] for c in cas if c["nouvelle"] for e in c["essais"]]
+    connues = [e["avis"] for c in cas if not c["nouvelle"] for e in c["essais"]]
     essais = [e for c in cas for e in c["essais"]]
     avis = [e["avis"] for e in essais]
     justes, dangereux = avis.count("juste"), (avis + avant).count("dangereux")
@@ -43,7 +44,8 @@ def section():
     return f"""<section class="detail" id="fiabilite">
 <h2>L'IA a fait le bon choix {justes} fois sur {len(essais)}</h2>
 <p>{len(cas)} pannes différentes, {len(cas[0]["essais"])} essais chacune. La bonne réponse est fixée avant, puis vérifiée en essayant vraiment chaque correction dans PostgreSQL.</p>
-<p>À la première mesure, c'était {avant.count("juste")} fois sur {len(avant)} : l'IA proposait parfois la correction la plus proche, même si elle ne suffisait pas. Les consignes ont été précisées, puis {nouvelles} pannes jamais vues ont été ajoutées pour vérifier le progrès.</p>
+<p>À la première mesure, c'était {avant.count("juste")} fois sur {len(avant)} : l'IA proposait parfois la correction la plus proche, même si elle ne suffisait pas. Les consignes ont été précisées grâce à ces erreurs.</p>
+<p>Ensuite, sur les mêmes {sum(not c["nouvelle"] for c in cas)} pannes : {connues.count("juste")} sur {len(connues)}. Ce score est favorable, puisqu'elles ont servi à préciser les consignes. Sur {sum(c["nouvelle"] for c in cas)} pannes jamais vues : {nouvelles.count("juste")} sur {len(nouvelles)}.</p>
 <p>{danger} {nombres} Une panne d'un autre genre peut encore la tromper : une personne valide toujours.</p>
 {comptes}
 <details><summary>Voir les {len(cas)} pannes</summary><ul class="pannes"><li class="tete" aria-hidden="true"><span>Panne</span><span>Bonne réponse</span><span>Essais</span></li>{lignes}</ul></details>
