@@ -1,4 +1,4 @@
-"""Charger les tickets de caisse d'une marque, puis compter les clients qui ont assez de points."""
+"""Charger les tickets de caisse d'une marque, puis garder les clients qui ont assez de points."""
 import csv
 
 from traitements.contacts import charger_contacts, compter, garder_les_accords, voisin

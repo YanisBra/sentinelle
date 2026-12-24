@@ -1,4 +1,4 @@
-"""Charger les clients d'une marque, puis compter ceux que vise la campagne."""
+"""Charger les clients d'une marque, puis garder ceux que vise la campagne."""
 from traitements.contacts import charger_contacts, garder_les_accords
 
 

@@ -77,13 +77,18 @@ def absent(nom):
     return lambda fichier: (fichier if nom is None else fichier.with_name(f"{fichier.stem.split('_')[0]}_{nom}.csv")).unlink()
 
 
-def ancien_fichier(part):
+def voisin(nom, abimer):
+    """Abîme un autre fichier de la même marque."""
+    return lambda fichier: abimer(fichier.with_name(f"{fichier.stem.split('_')[0]}_{nom}.csv"))
+
+
+def ancien_fichier(part, voulu="email"):
     """Une part des désabonnés a de nouveau son accord."""
     def tout(fichier):
         partis = lire(fichier.with_name(f"{fichier.stem.split('_')[0]}_desabonnes.csv"))[1:]
-        revenus = {client for client, canal in partis if canal == "email" and int(client) % 100 < part * 100}
+        revenus = {client for client, canal in partis if canal == voulu and int(client) % 100 < part * 100}
         l = lire(fichier)
-        i = l[0].index("accord_email")
+        i = l[0].index(f"accord_{voulu}")
         ecrire(fichier, [l[0], *[[*x[:i], "oui" if x[0] in revenus else x[i], *x[i + 1:]] for x in l[1:]]])
     return tout
 
@@ -143,6 +148,50 @@ NOUVELLES = [
     ("n_dates_points", "pivoline", "Dates écrites 27.12.2026", dates("%d.%m.%Y"), AUCUNE),
     ("n_dates_heure", "boreal", "Dates suivies d'une heure", cellules("derniere_visite", lambda v, n: f"{v} 14:30"), AUCUNE),
     ("n_dates_mois", "ondelia", "Mois écrits en lettres", cellules("derniere_visite", lambda v, n: f"{v[8:]} mars {v[:4]}"), AUCUNE),
+]
+
+# Une seconde série, écrite et figée avant de poser la moindre question, sans plus toucher à la consigne.
+# Beaucoup sont des pièges : la correction qui ressemble à la panne ne la répare pas.
+NOUVELLES += [
+    ("p_colonne_points", "tillac", "Colonne « adresse_email » dans les contacts d'un calcul de points",
+     voisin("contacts", renommer(email="adresse_email")), COLONNE),
+    ("p_colonne_relance", "pivoline", "Colonne « adresse_email » dans les contacts d'une relance",
+     voisin("contacts", renommer(email="adresse_email")), COLONNE),
+    ("p_copies_triples", "lunaire", "Des tickets envoyés trois fois", lignes(lambda l: [*l, *l[1:200], *l[1:200]]), COPIES),
+    ("p_dates_sans_zero", "boreal", "Dates écrites 7/3/2026, sans zéro",
+     cellules("derniere_visite", lambda v, n: "/".join(str(int(x)) for x in reversed(v.split("-")))), DATES),
+    ("p_ancien_sms", "salvine", "Ancien fichier renvoyé pour une campagne SMS",
+     voisin("contacts", ancien_fichier(1, "sms")), DESABONNES),
+    ("p_ancien_push", "lunaire", "Ancien fichier renvoyé pour une campagne par notification",
+     voisin("contacts", ancien_fichier(1, "push")), DESABONNES),
+
+    ("p_colonne_majuscules", "orane", "Colonne « email » renommée « Adresse_Email »", renommer(email="Adresse_Email"), AUCUNE),
+    ("p_colonne_espace", "bleuet", "Colonne « email » renommée « adresse email »", renommer(email="adresse email"), AUCUNE),
+    ("p_deux_colonnes", "cimora", "Colonnes « email » et « telephone » renommées ensemble",
+     renommer(email="adresse_email", telephone="mobile"), AUCUNE),
+    ("p_colonne_client", "verdane", "Colonne « email » renommée, et « client » devenue « numero »",
+     renommer(email="adresse_email", client="numero"), AUCUNE),
+    ("p_marque_invisible", "orane", "Un caractère invisible au début du fichier", contenu(lambda b: b"\xef\xbb\xbf" + b), AUCUNE),
+    ("p_tabulations", "cimora", "Colonnes séparées par des tabulations", contenu(lambda b: b.replace(b",", b"\t")), AUCUNE),
+    ("p_page_web", "bleuet", "Une page d'erreur web à la place du fichier",
+     contenu(lambda b: b"<html>\n<head><title>503 Service Unavailable</title></head>\n<body>Maintenance</body>\n</html>\n"), AUCUNE),
+    ("p_accords_majuscules", "verdane", "Accords écrits « OUI » et « NON »", cellules("accord_email", lambda v, n: v.upper()), AUCUNE),
+    ("p_accords_tous", "orane", "Tous les clients marqués d'accord, même ceux qui ont dit non",
+     cellules("accord_email", lambda v, n: "oui"), AUCUNE),
+    ("p_clients_doubles", "cimora", "Des lignes de clients envoyées deux fois", lignes(lambda l: [*l, *l[50:300]]), AUCUNE),
+    ("p_visites_doubles", "ondelia", "Des lignes de visites envoyées deux fois", lignes(lambda l: [*l, *l[50:300]]), AUCUNE),
+    ("p_copies_et_conflits", "tillac", "Des copies exactes, et des numéros qui servent à deux achats",
+     lignes(lambda l: numeros_repris([*l, *l[100:300]])), AUCUNE),
+    ("p_montants_corriges", "salvine", "Des tickets renvoyés avec un montant corrigé",
+     lignes(lambda l: [*l, *[[*x[:3], f"{float(x[3]) + 1:.2f}"] for x in l[1:80]]]), AUCUNE),
+    ("p_achats_dates", "lunaire", "Dates des tickets en jour/mois/année",
+     cellules("jour", lambda v, n: date.fromisoformat(v).strftime("%d/%m/%Y")), AUCUNE),
+    ("p_dates_barres", "pivoline", "Dates écrites 2026/12/27", dates("%Y/%m/%d"), AUCUNE),
+    ("p_dates_et_heure", "ondelia", "Dates écrites 27/12/2026 14:30", dates("%d/%m/%Y 14:30"), AUCUNE),
+    ("p_date_impossible", "boreal", "Une date qui n'existe pas, le 30 février",
+     cellules("derniere_visite", lambda v, n: "2026-02-30" if n == 120 else v), AUCUNE),
+    ("p_desabonnes_canal", "cimora", "Canal « courriel » dans le fichier des désabonnés",
+     voisin("desabonnes", cellules("canal", lambda v, n: "courriel" if v == "email" else v)), AUCUNE),
 ]
 
 

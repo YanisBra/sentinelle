@@ -1,10 +1,11 @@
 """Trouver les clients d'une marque qui ne sont pas venus depuis plus de six mois."""
 import csv
-from datetime import date, datetime
+from datetime import datetime, timedelta
 
+from temps import AUJOURDHUI
 from traitements.contacts import charger_contacts, compter, garder_les_accords, voisin
 
-LIMITE = date(2026, 6, 28)
+LIMITE = AUJOURDHUI - timedelta(days=183)
 
 
 def lire_date(texte, correction):

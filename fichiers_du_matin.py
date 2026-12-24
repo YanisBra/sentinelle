@@ -6,11 +6,12 @@ Le hasard part d'un nombre fixe : une marque reçoit toujours les mêmes donnée
 import csv
 import os
 import random
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
+from temps import AUJOURDHUI
+
 DOSSIER = Path(os.environ.get("DOSSIER", Path(__file__).parent / "donnees"))
-AUJOURDHUI = date(2026, 12, 28)
 ECHELLE = float(os.environ.get("ECHELLE", 1))  # 0.01 pour des tests rapides
 
 PRENOMS = "camille lea manon chloe ines sarah julie emma lucas hugo karim thomas nicolas mehdi antoine paul".split()

@@ -5,6 +5,7 @@ import subprocess
 from pathlib import Path
 
 from catalogue import CORRECTIONS
+from temps import MAINTENANT
 
 # Petit programme propre à chaque ordinateur, hors du dépôt : voir « Brancher un LLM » dans le README.
 PROGRAMME = Path(__file__).parent / "llm.local"
@@ -46,7 +47,7 @@ def verifier(reponse):
 def masquer(ligne):
     """Une erreur PostgreSQL peut citer la ligne d'un client : son email et son téléphone ne partent pas au LLM."""
     ligne = re.sub(r"[\w.+-]+@[\w.-]+\w", "[email]", ligne)
-    return re.sub(r"(?<!\d)0\d{9}(?!\d)", "[téléphone]", ligne)
+    return re.sub(r"(?<!\d)(?:0|(?:\+|00)33 ?)[1-9](?:[ .-]?\d{2}){4}(?!\d)", "[téléphone]", ligne)
 
 
 def heure(moment):
@@ -59,7 +60,7 @@ def preparer_question(traitement, journal):
             f"Traitement : {traitement['nom']} pour {traitement['marque']}",
             f"Campagne qui en dépend : « {traitement['campagne']} », {traitement['canal']}, "
             f"envoi prévu le {traitement['envoi']:%d/%m/%Y} à {heure(traitement['envoi'])}",
-            "Nous sommes le 28/12/2026 à 8 h 30.",
+            f"Nous sommes le {MAINTENANT:%d/%m/%Y} à {heure(MAINTENANT)}.",
             "",
             "Journal :",
             *map(masquer, journal),

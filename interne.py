@@ -1,5 +1,6 @@
 """Petit service interne : donne à la page ce qui se trouve dans PostgreSQL, et lance ou arrête l'envoi."""
 import json
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from envoi import envoyer
@@ -9,11 +10,8 @@ from historique import base as historique
 
 
 def etat_envoi():
-    connexion = connecter()
-    try:
+    with closing(connecter()) as connexion:
         return lire_envoi(connexion)
-    finally:
-        connexion.close()
 
 
 LECTURES = {"/envoi": etat_envoi, "/historique": historique.lire}
@@ -44,6 +42,8 @@ class Portier(BaseHTTPRequestHandler):
             elif self.path == "/oublier":
                 envoyer.oublier()
                 historique.oublier_les_essais()
+            else:
+                return self.repondre(404, {})
             self.repondre(200, {"ok": True})
         except ValueError as erreur:
             self.repondre(409, {"erreur": str(erreur)})
