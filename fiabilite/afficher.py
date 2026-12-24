@@ -1,5 +1,6 @@
 """Met les résultats de la mesure en forme, pour la page."""
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def section():
         )
     danger = "Aucun de ses mauvais choix, même à la première mesure, n'aurait faussé un envoi." if not dangereux else f"{dangereux} mauvais choix auraient faussé un envoi."
     nombres = "Aucune explication ne contient de nombre inventé." if not inventes else f"{inventes} explication{'s' * (inventes > 1)} sur {len(essais)} contien{'nent' if inventes > 1 else 't'} un nombre qui ne vient pas du journal."
-    return f"""<section class="detail" id="fiabilite">
+    html = f"""<section class="detail" id="fiabilite">
 <h2>L'IA a fait le bon choix {justes} fois sur {len(essais)}</h2>
 <p>{len(cas)} pannes différentes, {len(cas[0]["essais"])} essais chacune. La bonne réponse est fixée avant, puis vérifiée en essayant vraiment chaque correction dans PostgreSQL.</p>
 <p>À la première mesure, c'était {avant.count("juste")} fois sur {len(avant)} : l'IA proposait parfois la correction la plus proche, même si elle ne suffisait pas. Les consignes ont été précisées grâce à ces erreurs.</p>
@@ -58,8 +59,10 @@ def section():
 #fiabilite ul{{list-style:none;padding:0}}
 #fiabilite .legende{{display:grid;gap:8px;margin:24px 0}}#fiabilite .legende li{{display:flex;gap:10px;align-items:center}}
 #fiabilite .pannes{{margin-top:16px}}
-#fiabilite .pannes li{{display:grid;grid-template-columns:1fr 1fr auto;gap:4px 24px;padding:12px 0;border-top:1px solid var(--trait);font-size:15px}}
+#fiabilite .pannes li{{display:grid;grid-template-columns:1fr 1fr 54px;gap:4px 24px;padding:12px 0;border-top:1px solid var(--trait);font-size:15px}}
 #fiabilite .tete,#fiabilite small,#fiabilite .pannes li span:nth-child(2){{color:var(--doux)}}
 #fiabilite small{{display:block;font-size:14px}}#fiabilite .essais{{display:flex;gap:3px}}
 @media(max-width:640px){{#fiabilite .pannes li{{grid-template-columns:1fr auto}}#fiabilite .pannes li span:nth-child(2){{grid-row:2;grid-column:1/-1}}#fiabilite .tete span:nth-child(2){{display:none}}}}
 </style>"""
+    # Espaces insécables : un guillemet ou un deux-points ne passe jamais seul à la ligne.
+    return re.sub(r" (?=[»:;?!])", "\u00a0", html.replace("« ", "«\u00a0"))

@@ -30,7 +30,7 @@ addEventListener('DOMContentLoaded', () => {
     boite.innerHTML = `<h2>${pire ? `${pire.marque} a eu ${pire.fois} fois la même panne en 30 jours` : 'Les 30 derniers jours'}</h2>
       <p>${pire ? `${pire.cause}. Mieux vaut en parler à la marque que corriger chaque matin.` : ''}</p>
       <div class="mois">${lignes}<span></span><div class="bornes"><span>il y a 30 jours</span><span>hier</span></div></div>
-      <p class="note">${h.pannes} pannes sur ${h.executions} exécutions. Une panne sur deux est réparée en moins de ${duree(h.minutes)}. Historique fictif, complété par les essais faits depuis.</p>
+      <p class="note">Un carré par jour, en rouge s'il y a eu une panne. Ce matin compris, ${h.pannes} pannes sur ${h.executions} exécutions. Une panne sur deux est réparée en moins de ${duree(h.minutes)}. Historique fictif, complété par les essais faits depuis.</p>
       <ul>${h.recidives.slice(0, 5).map(r => `<li><span>${r.marque}</span><span>${r.cause}</span><span>${r.fois} fois, ${duree(r.minutes)} de retard en tout</span></li>`).join('')}</ul>`;
   }
 

@@ -188,6 +188,13 @@ def agir(action, demande):
     if action == "arreter":
         return interne("arreter", {})
     t = PAR_ID[demande["id"]]
+    if action == "expliquer":
+        # Seulement après un échec : une explication réussie n'est jamais redemandée.
+        numero = derniere_execution(t["id"])["dag_run_id"]
+        with verrou:
+            if explications.get(numero, {}).get("erreur"):
+                del explications[numero]
+        return None
     if action == "panne":
         return lancer(t["id"], panne=True)
     if action == "valider":
