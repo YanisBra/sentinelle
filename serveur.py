@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from catalogue import CORRECTIONS, TRAITEMENTS, urgent
 from diagnostic import expliquer
+from fiabilite.afficher import section
 
 ICI = Path(__file__).parent
 PORT = 4174
@@ -207,7 +208,7 @@ def page_complete():
 
     page = lire("modele.html").replace("const DIRECT = false", "const DIRECT = true")
     return page.replace("<!--LOGO-->", lire("prive/logo.svg")).replace(
-        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html")
+        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html") + section()
     )
 
 
