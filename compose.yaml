@@ -39,5 +39,50 @@ services:
       test: curl -fs http://localhost:8080/api/v2/monitor/health
       interval: 5s
       retries: 40
+  # Kafka garde les messages entre le programme qui envoie et celui qui suit.
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
+    healthcheck:
+      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  envoi:
+    image: point-du-matin-envoi
+    build: envoi
+    command: python -u -m envoi.envoyer
+    init: true
+    depends_on: &base_et_kafka
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment: &entrepot
+      ENTREPOT: postgresql://demo:demo@postgres/entrepot
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./envoi:/projet/envoi:ro
+    ports:
+      - 127.0.0.1:8089:8000
+  suivi:
+    image: point-du-matin-envoi
+    command: python -u -m envoi.suivre
+    init: true
+    restart: on-failure
+    depends_on: *base_et_kafka
+    environment: *entrepot
+    volumes:
+      - ./envoi:/projet/envoi:ro
 volumes:
   base:

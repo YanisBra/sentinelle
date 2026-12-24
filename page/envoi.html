@@ -1,0 +1,64 @@
+<section class="detail" id="envoi" aria-live="polite" hidden></section>
+<style>
+#envoi .barre{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--trait);margin:20px 0 16px}
+#envoi .barre i{display:block;transition:width .6s linear}
+#envoi .barre .envoyes{background:var(--ok)}
+#envoi .barre .refuses{background:var(--panne)}
+#envoi .comptes{display:flex;flex-wrap:wrap;gap:8px 32px;max-width:none}
+#envoi .comptes dd{display:inline;font-weight:600;margin:0 0 0 6px}
+#envoi .comptes dt{display:inline}
+#envoi .avis{margin-top:20px;max-width:64ch}
+#envoi .avis b{color:var(--panne);font-weight:600}
+@media(prefers-reduced-motion:reduce){#envoi .barre i{transition:none}}
+</style>
+<script>
+// L'envoi suivi en direct : outil d'envoi, puis Kafka, puis PostgreSQL, puis cette page.
+addEventListener('DOMContentLoaded', () => {
+  const boite = document.getElementById('envoi');
+  const n = x => x.toLocaleString('fr-FR');
+  let vu = '', occupe = false;
+
+  function dessinerEnvoi(e) {
+    const orane = T.find(t => t.id === 'orane');
+    if (!orane) return;
+    const prete = orane.direct.etat === 'reussi', enCours = e.statut === 'en_cours', a = e.alerte;
+    const cle = JSON.stringify([e, prete, occupe]);
+    if (cle === vu) return;
+    vu = cle;
+    const foyer = boite.contains(document.activeElement) ? document.activeElement.id : null;
+    const titre = enCours ? (a ? "L'envoi se passe mal" : 'Envoi en cours')
+      : e.statut === 'fini' ? 'Envoi terminé' : e.statut === 'arrete' ? 'Envoi arrêté' : "L'envoi, suivi en direct";
+    const part = x => 100 * x / e.total;
+    const suivi = e.statut === 'jamais' ? '' : `
+      <div class="barre" role="img" aria-label="${n(e.envoyes)} emails acceptés et ${n(e.refuses)} refusés sur ${n(e.total)}">
+        <i class="envoyes" style="width:${part(e.envoyes)}%"></i><i class="refuses" style="width:${part(e.refuses)}%"></i></div>
+      <dl class="comptes"><div><dt>Acceptés</dt><dd>${n(e.envoyes)}</dd></div><div><dt>Refusés</dt><dd>${n(e.refuses)}</dd></div>
+        <div><dt>Ouverts</dt><dd>${n(e.ouverts)}</dd></div><div><dt>Pas encore partis</dt><dd>${n(Math.max(0, e.total - e.envoyes - e.refuses))}</dd></div></dl>`;
+    const avis = a ? `<p class="avis"><b>${a.taux} % des 1 000 derniers emails sont refusés.</b> ${a.part} % de ces refus viennent de ${a.messagerie}. ${
+      enCours ? 'Mieux vaut arrêter et comprendre avant de continuer.' : e.statut === 'arrete' ? "Les personnes restantes n'ont rien reçu." : "L'envoi est allé au bout malgré les refus."}</p>` : '';
+    const boutons = enCours ? `<button class="${a ? 'principal' : 'second'}" id="env-arret" ${occupe ? 'disabled' : ''}>Arrêter l'envoi</button>`
+      : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>Lancer l'envoi</button>
+         <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>Lancer avec un incident</button>`;
+    boite.innerHTML = `<h2>${titre}</h2><p>«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p>${suivi}${avis}
+      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">Corrige d'abord l'import des clients : sans liste, rien ne part.</span>`}</div>`;
+    const agirEnvoi = (id, action, corps) => { const b = document.getElementById(id); if (b) b.onclick = async () => {
+      occupe = true; dessinerEnvoi(e);
+      try { await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); }
+      finally { occupe = false; await lireEnvoi(); }
+    }; };
+    agirEnvoi('env-normal', 'envoyer', { incident: false });
+    agirEnvoi('env-incident', 'envoyer', { incident: true });
+    agirEnvoi('env-arret', 'arreter', {});
+    if (foyer) (document.getElementById(foyer) || boite.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
+  }
+
+  async function lireEnvoi() {
+    try {
+      const r = await fetch('/api/envoi'); if (!r.ok) throw r.status;
+      const e = await r.json(); boite.hidden = false; dessinerEnvoi(e);
+    } catch { boite.hidden = true; vu = ''; }
+  }
+  const boucle = async () => { await lireEnvoi(); setTimeout(boucle, 1000); };
+  boucle();
+});
+</script>
