@@ -15,6 +15,12 @@ SENS = {
     "dangereux": "mauvais choix dangereux : l'envoi partirait avec une liste fausse",
 }
 
+# Ce que la mesure a appris, à réécrire si une nouvelle mesure change les erreurs.
+LECON = (
+    "Le fichier donnait l'accord de tous les clients, même de ceux qui avaient dit non, et l'IA proposait seulement "
+    "de retirer les désabonnés. Depuis, une règle simple arrête ce fichier, quelle que soit la réponse de l'IA."
+)
+
 
 def section():
     cas = json.loads((ICI / "resultats.json").read_text(encoding="utf-8"))
@@ -40,13 +46,13 @@ def section():
             f'<li><span>{escape(c["titre"])}{detail}</span><span>{escape(CORRECTIONS[c["attendu"]])}</span>'
             f'<span class="essais" role="img" aria-label="{sum(e["avis"] == "juste" for e in c["essais"])} bonnes réponses sur {len(c["essais"])}">{carres}</span></li>'
         )
-    danger = "Aucun de ses mauvais choix, même à la première mesure, n'aurait faussé un envoi." if not dangereux else f"{dangereux} mauvais choix auraient faussé un envoi."
+    danger = "Aucun de ses mauvais choix, même à la première mesure, n'aurait faussé un envoi." if not dangereux else f"{dangereux} mauvais choix auraient faussé un envoi. {LECON}"
     nombres = "Aucune explication ne contient de nombre inventé." if not inventes else f"{inventes} explication{'s' * (inventes > 1)} sur {len(essais)} contien{'nent' if inventes > 1 else 't'} un nombre qui ne vient pas du journal."
     html = f"""<section class="detail" id="fiabilite">
 <h2>L'IA a fait le bon choix {justes} fois sur {len(essais)}</h2>
 <p>{len(cas)} pannes différentes, {len(cas[0]["essais"])} essais chacune. La bonne réponse est fixée avant, puis vérifiée en essayant vraiment chaque correction dans PostgreSQL.</p>
 <p>À la première mesure, c'était {avant.count("juste")} fois sur {len(avant)} : l'IA proposait parfois la correction la plus proche, même si elle ne suffisait pas. Les consignes ont été précisées grâce à ces erreurs.</p>
-<p>Ensuite, sur les mêmes {sum(not c["nouvelle"] for c in cas)} pannes : {connues.count("juste")} sur {len(connues)}. Ce score est favorable, puisqu'elles ont servi à préciser les consignes. Sur {sum(c["nouvelle"] for c in cas)} pannes jamais vues : {nouvelles.count("juste")} sur {len(nouvelles)}.</p>
+<p>Ensuite, sur les mêmes {sum(not c["nouvelle"] for c in cas)} pannes : {connues.count("juste")} sur {len(connues)}. Ce score est favorable, puisqu'elles ont servi à préciser les consignes. Sur {sum(c["nouvelle"] for c in cas)} pannes jamais vues, dont beaucoup de pièges : {nouvelles.count("juste")} sur {len(nouvelles)}.</p>
 <p>{danger} {nombres} Une panne d'un autre genre peut encore la tromper : une personne valide toujours.</p>
 {comptes}
 <details><summary>Voir les {len(cas)} pannes</summary><ul class="pannes"><li class="tete" aria-hidden="true"><span>Panne</span><span>Bonne réponse</span><span>Essais</span></li>{lignes}</ul></details>
