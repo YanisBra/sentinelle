@@ -3,101 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le point du matin</title>
-<meta name="description" content="Démo : les pannes de la nuit expliquées simplement, avant l'envoi des campagnes.">
+<title>Sentinelle</title>
+<meta name="description" content="Les pannes de la nuit expliquées simplement, avant l'envoi des campagnes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23008099'/%3E%3Cpath d='M5 16c5-9 17-9 22 0-5 9-17 9-22 0z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Damion&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script>
+// Thème clair ou sombre, choisi avant l'affichage pour éviter un flash.
+(() => { let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'sombre' : 'clair'); })();
+</script>
 <style>
-:root{--fond:#eef2f4;--feuille:#fbfcfd;--encre:#13262e;--doux:#51656e;--trait:#cfd9de;--action:#0c566b;--action-fort:#083f4f;--panne:#a92a1c;--ok:#26683f}
+/* Couleurs. Les noms --encre, --doux, --trait, --feuille, --action, --panne et --ok servent dans toute la page. */
+:root{
+ --noir:#0d0d0d;--noir-clair:#151515;--noir-barre:#272727;--gris:#8e8e8e;
+ --bleu-100:#d4e9ed;--bleu-200:#bbdbe1;--bleu-300:#82d2de;--bleu-400:#64c1d1;--bleu-600:#008099;--bleu-700:#00687a;
+ --action:var(--bleu-600);--action-fort:var(--bleu-700);
+ --fond:#fff;--feuille:#f1f5f8;--encre:#0d0d0d;--doux:#606266;--trait:#c8c9cc;--panne:#c1121f;--ok:var(--bleu-700);
+ --dessin:#0d0d0d;--cadre-dessin:var(--bleu-100);--focus:var(--bleu-600);
+ --ressort:linear(0,.1,.307,.527,.713,.851,.941,.994,1.02,1.028,1.027,1.022,1.015,1.01,1.005,1.002,1.001,1);
+ --sortie:cubic-bezier(0,0,.2,1);color-scheme:light}
+:root[data-theme=sombre]{--fond:#151515;--feuille:#222326;--encre:#dedfe0;--doux:#9b9b9b;--trait:#4d4e51;--panne:#ff6467;--ok:var(--bleu-400);
+ --dessin:#fff;--cadre-dessin:#04191e;--focus:#fff;color-scheme:dark}
+/* Les blocs toujours noirs gardent les couleurs du thème sombre. */
+.nuit{--encre:#fff;--doux:var(--gris);--trait:#606266;--panne:#ff6467;--ok:var(--bleu-400);--dessin:#fff;--focus:#fff;color:var(--encre)}
 *{box-sizing:border-box;margin:0}
-body{background:var(--fond);color:var(--encre);font:400 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
-main{max-width:920px;margin:0 auto;padding:40px 24px 64px}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--fond);color:var(--encre);font:400 16px/1.5 "Ubuntu",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .3s var(--sortie);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--action);outline-offset:2px}
-.marque{display:flex;justify-content:space-between;gap:16px;color:var(--doux);font-size:14px}
-.lien{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--doux)}
-.lien:hover{color:var(--encre)}
-h1{font-size:36px;line-height:1.15;font-weight:500;margin:32px 0 8px;text-wrap:balance}
-.resume{font-size:18px;color:var(--doux);max-width:60ch}
-/* La matinée : une seule ligne de temps, de 6 h à 11 h */
-.matinee{position:relative;height:112px;margin:24px 0 32px}
-.matinee .axe{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--trait)}
-.matinee .reste{position:absolute;top:55px;height:4px;background:var(--panne)}
-.matinee.calme .reste{background:var(--ok)}
-.matinee span{position:absolute;transform:translateX(-50%);font-size:14px;white-space:nowrap;line-height:20px}
-.matinee .point{top:49px;width:16px;height:16px;border-radius:50%;background:var(--ok);border:3px solid var(--fond)}
-.matinee .point.panne{background:var(--panne);border-radius:3px}
-.matinee .point.cours{background:var(--doux)}
-.matinee .repere{top:44px;width:2px;height:26px;background:var(--encre)}
-.matinee .bas{top:76px;color:var(--doux)}
-.matinee .haut{top:16px;font-weight:500}
-h2{font-size:18px;font-weight:600;margin-bottom:8px}
-.liste{list-style:none;padding:0;border-top:1px solid var(--trait)}
-.liste button{display:grid;grid-template-columns:104px 1.2fr 1.4fr;gap:16px;align-items:center;width:100%;min-height:72px;padding:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--trait)}
-.liste button:hover{background:#e5ebee}
-.liste button[aria-pressed=true]{background:var(--feuille);box-shadow:inset 3px 0 var(--action)}
-.liste small{display:block;font-size:14px;color:var(--doux)}
-.etat{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ok)}
-.etat::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
-.etat.panne{color:var(--panne)}.etat.panne::before{border-radius:2px}
-.etat.cours{color:var(--doux)}
-.urgent{color:var(--panne)!important;font-weight:500}
-.detail{background:var(--feuille);border:1px solid var(--trait);border-radius:8px;padding:32px;margin-top:32px}
-.detail h2{font-size:24px;font-weight:500;line-height:1.25;margin:0 0 24px;text-wrap:balance}
-dl{display:grid;grid-template-columns:152px 1fr;gap:16px 24px;max-width:760px}
-dt{color:var(--doux)}dd{margin:0}
-.proposition{font-weight:600}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:28px}
-.principal{background:var(--action);color:#fff;border:0;border-radius:6px;min-height:48px;padding:0 20px;font-weight:500}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+ul{list-style:none;padding:0}
+strong{font-weight:700}
+.cadre{max-width:1280px;margin:0 auto;padding:0 32px}
+.icone{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dessins{position:absolute;width:0;height:0}
+.dessin{fill:var(--dessin)}.dessin .accent,.accent{fill:var(--bleu-600)}
+.script{font-family:"Damion",cursive;font-weight:400}
+/* Haut de page */
+.bandeau{background:var(--noir-barre);color:#fff;font-size:12px}
+.bandeau .cadre{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px}
+.interrupteur{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;white-space:nowrap}
+.interrupteur:hover{text-decoration:underline}
+.interrupteur i{width:30px;height:18px;border-radius:9px;border:1px solid var(--gris);position:relative;transition:background-color .2s}
+.interrupteur i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--gris);transition:transform .2s var(--sortie),background-color .2s}
+[aria-checked=true] i{background:var(--bleu-600);border-color:var(--bleu-200)}
+[aria-checked=true] i::after{transform:translateX(12px);background:var(--noir)}
+.entete{position:sticky;top:0;z-index:50;background:var(--noir);color:#fff}
+.entete .cadre{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
+.identite{display:flex;align-items:center;gap:14px;text-decoration:none;white-space:nowrap}
+.identite svg{height:24px;width:auto;display:block}
+.logo:empty{display:none}
+.logo:not(:empty)+.nom{border-left:1px solid #4d4e51;padding-left:14px;font-size:14px}
+.nom{font-size:20px;line-height:24px}
+.menu{display:flex;align-items:center;gap:20px;font-size:14px}
+.menu a{text-decoration:none;transition:opacity .3s}
+.menu a:hover{opacity:.8}
+.menu .filet{width:1px;height:20px;background:#4d4e51}
+.menu .sort{display:inline-flex;gap:3px}.menu .sort svg{width:11px;height:11px;margin-top:2px}
+.ouvrir{display:none;background:none;border:0;width:44px;height:44px;margin-right:-10px;padding:12px 10px}
+.ouvrir i{display:block;height:1px;background:#fff;margin:6px 0;transition:transform .3s var(--sortie),opacity .2s}
+[aria-expanded=true]>i:nth-child(1){transform:translateY(7px) rotate(45deg)}[aria-expanded=true]>i:nth-child(2){opacity:0}[aria-expanded=true]>i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* Boutons */
+.principal,.second{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:6px;font-size:14px;line-height:20px;border:0;transition:background-color .15s,opacity .15s}
+.principal{background:var(--action);color:#fff}
 .principal:hover{background:var(--action-fort)}
-.principal:disabled{background:var(--doux);cursor:default}
-.second{background:none;border:1px solid var(--doux);border-radius:6px;min-height:48px;padding:0 20px;font-weight:500}
-.second:hover{background:var(--fond)}
+.principal:disabled,.second:disabled{opacity:.6;cursor:not-allowed}
+.second{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait)}
+.second:hover{background:var(--feuille)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .note{font-size:14px;color:var(--doux)}
-details{margin-top:24px;border-top:1px solid var(--trait);padding-top:16px}
-summary{cursor:pointer;color:var(--doux)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Menlo,monospace;margin-top:12px}
+.note a{color:var(--ok)}
 .alerte{color:var(--panne);font-weight:500}
-.note a{color:var(--action)}
-.comment{margin-top:48px;max-width:68ch}
-.comment p{margin-bottom:8px;color:var(--doux)}
-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--trait);font-size:14px;color:var(--doux)}
-@media(max-width:640px){
- main{padding:24px 16px 48px}h1{font-size:28px;margin-top:24px}.resume{font-size:16px}
- .liste button{grid-template-columns:1fr;gap:4px;padding:16px 12px}
- .detail{padding:20px 16px;margin-top:24px}.detail h2{font-size:20px;margin-bottom:20px}
- dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:12px}
- .actions button{width:100%}
+.alerte:empty{display:none}
+/* Accueil */
+.accueil{padding-top:72px;text-align:center}
+.titre-dessine{display:inline-grid;justify-items:center;line-height:1;margin-bottom:28px}
+.titre-dessine .script{font-size:42px;margin-bottom:-13px;transform:rotate(-3deg) translateX(-34px);z-index:1}
+.titre-dessine b{font-weight:400;font-size:92px;letter-spacing:-.035em;color:var(--bleu-600);line-height:1}
+h1,h2{font-weight:400;font-size:30px;line-height:1.2;text-wrap:balance}
+.resume{max-width:46rem;margin:12px auto 0;text-wrap:balance}
+.accueil .alerte{margin-top:12px}
+/* La matinée : une seule ligne de temps, de 6 h à 11 h */
+.matinee{position:relative;height:104px;max-width:1080px;margin:36px auto 28px;font-size:14px}
+.matinee .axe{position:absolute;left:0;top:54px;width:100%;height:4px;fill:var(--trait)}
+.matinee .reste{position:absolute;top:54px;height:4px;border-radius:2px;background:var(--panne);transform-origin:left;transition:background-color .5s}
+.matinee.calme .reste{background:var(--bleu-600)}
+.matinee span{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:20px}
+.matinee .point{top:48px;width:16px;height:16px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--fond)}
+.matinee .point.panne{background:var(--panne);border-radius:4px}
+.matinee .point.cours{background:var(--doux)}
+.matinee .point.urgence::after{content:"";position:absolute;inset:0;border-radius:4px;background:var(--panne);animation:onde 1.6s cubic-bezier(0,0,.2,1) infinite}
+.matinee .repere{top:44px;width:2px;height:24px;background:var(--encre)}
+.matinee .bas{top:76px;color:var(--doux)}
+.matinee .haut{top:14px;font-weight:500}
+@keyframes onde{75%,to{opacity:0;transform:scale(2.2)}}
+/* Les trois cartes */
+.liste{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1152px;margin:0 auto}
+.liste li{display:flex}
+.liste button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:20px;width:100%;padding:24px;text-align:left;border:1px solid transparent;border-radius:6px;background:var(--noir-clair)}
+:root[data-theme=sombre] .liste button{border-color:#606266}
+.liste button.urgente{border-color:transparent!important;background:linear-gradient(rgb(15 15 15/.08) 10%,rgb(15 15 15/.78) 96%),var(--bleu-600);--dessin:#fff;--doux:#fff}
+.liste .fond-dessin{position:absolute;z-index:-1;right:-34px;top:-8px;width:230px;height:230px;opacity:0;transition:transform .5s var(--sortie),opacity .5s}
+.liste .urgente .fond-dessin{opacity:.2}.liste .fond-dessin .accent{fill:#fff}
+.liste button:hover .fond-dessin{transform:scale(1.05)}
+.liste button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--bleu-600)}
+.liste .marque{display:flex;align-items:center;gap:8px;height:40px;font-size:18px;font-weight:300;letter-spacing:.01em}
+.liste .marque svg{width:48px;height:48px;margin:0 0 0 -6px;stroke:#fff;stroke-width:3.5}
+.liste .marque .accent{stroke:var(--bleu-600)}
+.liste .urgente .marque .accent{fill:var(--bleu-300);stroke:var(--bleu-300)}
+.liste .sujet{font-size:20px;line-height:28px;font-weight:500;color:#dedfe0}
+.liste .urgente .sujet{font-weight:700;color:#fff}
+.liste .infos{display:grid;gap:10px;font-size:14px}
+.liste .infos span{display:flex;gap:8px}
+.liste .infos svg{width:18px;height:18px;margin-top:1px;stroke-width:1.4}
+.fleche{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:14px;font-weight:700;transition:gap .3s var(--sortie)}
+button:hover>.fleche{gap:12px}
+.etat{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 12px;border-radius:4px;background:var(--bleu-200);color:#000;font-size:12px;white-space:nowrap}
+.etat.panne{background:#ffd9d7}
+.etat.panne::before{content:"";width:8px;height:8px;border-radius:2px;background:#c1121f}
+.etat.cours{background:#dedfe0}
+.tous{text-align:center;padding-top:32px}.tous:empty{display:none}
+.tous a{text-decoration:none}
+/* Titres de partie : texte, filet, phrase */
+.partie{padding-top:96px}
+.titre-partie{display:flex;align-items:center;gap:40px;margin-bottom:32px}
+.titre-partie::after{content:"";order:1;width:1px;height:44px;background:linear-gradient(transparent,var(--bleu-600) 30%,var(--bleu-600) 70%,transparent)}
+.titre-partie p{order:2;font-size:14px;color:var(--doux)}
+.onglets{display:flex;gap:18px;margin-bottom:32px}
+.onglets button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 24px;border:0;border-radius:22px;background:none;box-shadow:inset 0 0 0 1px var(--trait);font-size:14px;transition:background-color .15s,color .15s}
+.onglets button:hover{background:var(--feuille)}
+.onglets button[aria-selected=true]{background:var(--noir);color:#fff}
+.onglets .panne::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--panne)}
+.onglets [aria-selected=true].panne::before{background:#ff6467}
+/* Beaucoup de traitements : les onglets passent sur plusieurs rangées, les points rétrécissent. */
+.onglets.nombreux{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px}
+.matinee.nombreux .point{top:51px;width:10px;height:10px;box-shadow:0 0 0 2px var(--fond)}
+.matinee.nombreux .panne{z-index:1;border-radius:3px}
+/* Le panneau */
+.detail{position:relative;overflow:hidden;background:var(--feuille);border-radius:6px;padding:40px 56px}
+#detail{min-height:400px}
+.suites{display:grid;gap:32px;padding-top:32px}
+[hidden]{display:none!important}
+.detail h2,.detail h3{font-size:20px;font-weight:700;line-height:28px;margin-bottom:24px;text-wrap:balance}
+.detail .corps{position:relative;max-width:min(616px,calc(100% - 376px))}
+.entre{animation:entre .5s var(--sortie)}
+@keyframes entre{from{opacity:0}}
+.detail .tableau{position:absolute;top:64px;right:35px;width:437px;height:542px;pointer-events:none}
+.tableau .plaque,.tableau .objet{position:absolute;transition:translate 1s var(--ressort)}
+.tableau .plaque{inset:0;width:100%;height:100%;fill:var(--cadre-dessin);stroke:var(--bleu-600)}
+.tableau .objet{top:-14px;left:116px;width:300px;height:300px}
+.detail:hover .plaque{translate:-4px 20px}.detail:hover .objet{translate:0 -18px}
+@supports(animation-timeline:view()){.detail .tableau{animation:glisse linear both;animation-timeline:--panneau}.detail{view-timeline-name:--panneau}}
+@keyframes glisse{from{transform:translateY(24px)}to{transform:translateY(-24px)}}
+dl{display:grid;gap:16px;font-size:14px;line-height:1.5}
+dt{color:var(--doux);margin-bottom:2px}dd{margin:0}
+dl .proposition{border-radius:6px;box-shadow:inset 0 0 0 1px var(--gris);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500;margin-top:4px}
+.detail .actions{margin-top:28px}
+details{margin-top:28px;font-size:14px}
+summary{cursor:pointer;color:var(--doux);width:fit-content}
+summary:hover{text-decoration:underline}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--noir);color:#dedfe0;border-radius:6px;padding:16px;margin:12px 0}
+.avance{height:3px;border-radius:2px;background:var(--trait);overflow:hidden;margin-top:24px;max-width:320px}
+.avance::after{content:"";display:block;width:50%;height:100%;background:var(--bleu-600);animation:avance 1.6s ease-in-out infinite}
+@keyframes avance{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
+/* Bloc noir */
+.comment{max-width:1376px;margin:96px auto 0;padding:0 48px}
+.bloc{background:var(--noir);border-radius:10px;padding:88px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,596px);gap:64px;align-items:center}
+.ligne{display:block;width:100px;height:4px;fill:var(--bleu-600);margin:36px 0}
+.etapes{display:grid;grid-template-columns:1fr 1fr;gap:16px;grid-auto-rows:1fr}
+.etapes li{background:var(--noir-clair);border-radius:6px;padding:24px}
+.etapes h3{font-size:20px;line-height:28px;font-weight:700;margin-bottom:20px}
+.etapes p{font-size:14px;line-height:20px;color:var(--gris)}
+.etapes li:last-child{background:var(--bleu-600)}.etapes li:last-child p{color:#fff}
+/* Au revoir et pied de page */
+.au-revoir{text-align:center;padding:112px 32px 128px}
+.au-revoir p:first-child{font-size:28px;line-height:1.2}
+.au-revoir .script{font-size:46px;display:inline-block;transform:rotate(-3deg);margin-right:8px}
+.au-revoir .note{margin-top:18px}
+.pied{background:var(--noir);color:#fff;padding:72px 0 88px}
+.pied .cadre{display:flex;justify-content:space-between;align-items:center;gap:48px}
+.pied .logo svg{height:40px;width:auto;display:block;margin-bottom:6px}
+.pied .logo:not(:empty)+.nom{font-size:14px;border:0;padding:0}
+.pied nav{display:grid;gap:14px;font-weight:700}
+.pied nav a{text-decoration:none}.pied nav a:hover{text-decoration:underline}
+.pied .aide{max-width:320px}.pied .aide .ligne{margin:14px 0}
+.pied .aide p{font-size:14px;color:var(--gris);margin-bottom:16px}
+.pied h2{font-size:20px;font-weight:700}
+.bas-de-page{background:var(--noir-barre);color:#fff;font-size:14px;text-align:center;padding:28px 32px}
+:root:not(:has(#envoi:not([hidden]))) .vers-envoi{display:none}
+.direct .en-ligne,:root:not(.direct) .sur-place{display:none}
+@media(max-width:1023px){
+ .bloc{grid-template-columns:1fr;padding:64px 40px;gap:48px}
+ .detail .corps{max-width:none}.detail .tableau{display:none}
+ .menu{display:none}.ouvrir{display:block}
+ .menu.ouvert{display:flex;flex-direction:column;align-items:flex-start;gap:0;position:absolute;left:0;right:0;top:64px;background:var(--noir);padding:8px 32px 28px;font-size:18px;animation:entre .3s ease-in-out}
+ .menu.ouvert a{padding:12px 0;width:100%}.menu.ouvert .filet{display:none}.menu.ouvert .principal{margin-top:12px;font-size:16px}
+ .pied .cadre{flex-direction:column;align-items:center;text-align:center;gap:40px}
+ .pied .aide .ligne{margin:14px auto}.pied .logo svg{margin:0 auto 6px}
 }
+@media(max-width:860px){.liste{grid-template-columns:1fr}.liste button{gap:16px}}
+@media(max-width:640px){
+ .cadre{padding:0 20px}h1,h2{font-size:24px}
+ .bandeau .cadre{gap:12px}.bandeau{font-size:11px}
+ .accueil{padding-top:48px}.titre-dessine .script{font-size:36px;margin-bottom:-10px}.titre-dessine b{font-size:64px}
+ .matinee{font-size:12px;margin-top:24px}
+ .partie{padding-top:72px}.titre-partie{display:block;margin-bottom:24px}.titre-partie::after{display:block;width:100px;height:1px;margin:18px 0;background:linear-gradient(90deg,transparent,var(--bleu-600) 30%,var(--bleu-600) 70%,transparent)}
+ .titre-partie{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+ .onglets,.onglets.nombreux{display:flex;gap:8px;margin-bottom:20px;margin-right:-20px;padding:2px 20px 2px 2px;overflow-x:auto;scrollbar-width:none}.onglets button{flex:none;padding:8px 18px}
+ .detail{padding:28px 20px}#detail{min-height:0}.actions button{width:100%;min-height:44px}
+ .comment{padding:0;margin-top:72px}.bloc{border-radius:0;padding:64px 20px}.etapes{grid-template-columns:1fr;grid-auto-rows:auto}.etapes h3{margin-bottom:8px}
+ .au-revoir{padding:80px 20px 96px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.avance::after{width:100%}}
 </style>
 </head>
 <body>
-<main>
-  <div class="marque"><span>Le point du matin</span><button class="lien" id="debut">Remettre la démo au début</button></div>
-  <header aria-live="polite"><h1 id="titre"></h1><p class="resume" id="resume"></p></header>
-  <p class="alerte" id="alerte" role="status"></p>
-  <div class="matinee" id="matinee" aria-hidden="true"></div>
-  <h2>Traitements de la nuit</h2>
-  <ul class="liste" id="liste"></ul>
-  <section class="detail" id="detail" aria-live="polite"></section>
-  <!--ENVOI-->
-  <section class="comment">
-    <h2>Comment ça marche</h2>
-    <p>Chaque nuit, des programmes préparent les listes de destinataires. Quand l'un d'eux s'arrête, une IA lit son journal et l'explique.</p>
-    <p>Elle choisit une correction dans une liste écrite et testée à l'avance. Rien n'est relancé sans l'accord d'une personne.</p>
-    <p>L'urgence ne vient pas de l'IA : c'est une règle, moins de 4 heures avant l'envoi.</p>
+<svg class="dessins" aria-hidden="true"><symbol id="d-orane" viewBox="0 0 320 320"><path class="accent" d="M110.2 160.5L112.7 160.5L115.9 159.6L119.5 158.5L123.4 157.4L127.2 156.4L130.9 155.8L133.9 155.8L136.8 156.4L140.0 157.4L143.4 158.8L146.9 160.5L150.7 162.2L154.6 163.9L158.6 165.2L162.2 166.4L166.0 167.7L169.8 169.0L173.8 170.2L177.9 171.1L182.0 171.6L186.2 171.5L190.5 170.5L194.7 168.8L198.8 166.7L202.5 164.5L205.8 162.2L208.5 160.2L210.2 158.5L210.2 158.5L209.8 157.5L207.2 157.9L204.1 159.0L200.5 160.5L196.6 162.0L192.7 163.4L189.0 164.3L185.8 164.5L182.8 164.2L179.6 163.5L176.2 162.4L172.7 161.1L169.0 159.6L165.2 158.1L161.4 156.8L157.9 155.5L154.3 154.0L150.6 152.3L146.6 150.7L142.6 149.4L138.4 148.4L134.1 148.2L129.7 148.8L125.4 150.1L121.3 151.9L117.5 153.9L114.2 156.0L111.6 157.8L109.8 159.5L109.8 159.5ZM111.9 262.5L114.8 264.7L118.8 266.8L123.8 268.8L129.6 270.8L136.0 272.4L142.8 273.5L149.9 273.9L157.8 273.6L166.7 272.6L176.1 271.2L185.3 269.6L193.9 267.9L201.0 266.2L206.1 264.5L206.1 264.5L205.9 263.5L200.6 263.1L193.2 263.5L184.6 264.2L175.3 265.0L166.0 265.7L157.3 266.1L150.1 266.1L143.8 265.6L137.5 264.6L131.4 263.5L125.6 262.4L120.3 261.5L115.8 261.0L112.1 261.5L112.1 261.5ZM142.2 216.3L144.0 215.6L146.1 214.2L148.6 212.5L151.2 210.8L153.8 209.4L156.2 208.5L158.0 208.3L160.2 208.8L163.1 209.8L166.2 211.2L169.1 212.9L171.5 214.7L172.9 216.1L173.0 216.3L172.9 216.4L171.7 218.0L169.7 219.9L167.1 222.0L164.4 223.7L161.8 224.9L159.9 225.5L158.3 225.3L155.8 224.3L153.0 222.8L150.2 220.9L147.5 219.0L145.2 217.5L143.2 216.7L143.2 216.7L142.8 217.3L143.9 218.9L145.8 221.0L148.1 223.4L150.8 225.9L153.6 228.1L156.7 229.8L160.1 230.5L163.5 230.0L166.9 228.7L170.3 226.8L173.5 224.5L176.2 222.0L178.2 219.2L179.0 215.7L177.5 212.5L175.1 210.2L172.0 208.1L168.5 206.3L164.9 204.9L161.3 203.9L158.0 203.7L154.8 204.4L151.9 206.0L149.1 208.0L146.7 210.2L144.5 212.4L142.9 214.2L141.8 215.7L141.8 215.7Z"/><path d="M97.6 132.0L96.2 137.0L94.9 143.7L93.7 151.8L92.6 160.9L91.6 170.5L90.9 180.3L90.5 190.0L90.5 200.0L90.8 211.2L91.2 222.7L91.7 234.2L92.4 245.0L93.2 254.6L94.1 262.3L95.2 268.3L96.5 272.8L98.1 276.2L99.6 278.5L101.1 280.1L102.4 281.2L103.6 282.2L103.6 282.2L104.4 281.8L104.3 280.1L103.7 278.4L102.9 276.6L102.1 274.4L101.3 271.4L100.5 267.2L99.9 261.7L99.4 254.1L98.9 244.6L98.4 233.9L98.0 222.5L97.7 211.0L97.5 200.0L97.5 190.0L97.6 180.6L97.9 170.9L98.3 161.3L98.7 152.3L99.0 144.1L99.0 137.2L98.4 132.0L98.4 132.0ZM103.9 284.4L107.8 286.1L112.9 287.7L119.2 289.3L126.3 290.8L134.0 292.2L141.9 293.1L150.0 293.5L158.7 293.3L168.6 292.5L179.0 291.4L189.2 290.0L198.6 288.5L206.4 287.1L212.0 285.4L212.0 285.4L212.0 284.6L206.1 284.0L198.1 284.2L188.7 284.7L178.4 285.3L168.1 285.9L158.4 286.4L150.0 286.5L142.4 286.2L134.7 285.7L127.2 284.9L120.1 284.2L113.7 283.5L108.3 283.2L104.1 283.6L104.1 283.6ZM214.4 284.1L216.0 281.6L217.7 278.4L219.5 274.4L221.3 269.6L223.0 263.9L224.3 257.5L225.3 250.2L225.8 241.8L226.0 232.0L225.9 221.3L225.6 210.3L225.2 199.3L224.7 189.0L224.1 179.8L223.4 171.3L222.4 163.0L221.2 155.1L220.0 147.8L218.8 141.4L217.7 136.0L216.4 132.0L216.4 132.0L215.6 132.0L215.3 136.3L215.5 141.8L216.0 148.3L216.5 155.6L217.1 163.5L217.5 171.8L217.9 180.2L218.2 189.3L218.5 199.6L218.7 210.4L218.9 221.4L219.0 232.0L218.9 241.6L218.7 249.8L218.2 256.6L217.3 262.7L216.3 268.2L215.2 273.0L214.3 277.2L213.6 280.8L213.6 283.9L213.6 283.9ZM98.3 131.2L100.4 130.5L102.4 128.8L104.5 126.7L106.6 124.4L108.8 122.2L111.1 120.2L113.3 118.6L116.2 117.2L119.9 115.9L124.1 114.8L128.4 113.7L132.4 112.6L135.7 111.6L138.1 110.4L138.1 110.4L137.9 109.6L135.4 109.3L131.9 109.4L127.7 109.7L123.2 110.2L118.7 111.0L114.4 112.0L110.7 113.4L107.4 115.5L104.6 117.9L102.2 120.7L100.3 123.6L98.9 126.3L98.0 128.7L97.7 130.8L97.7 130.8ZM216.3 130.8L216.1 128.9L215.4 126.6L214.3 124.0L212.9 121.1L210.9 118.2L208.5 115.6L205.5 113.4L201.8 111.8L197.5 110.7L193.0 109.9L188.4 109.4L184.2 109.2L180.7 109.2L178.1 109.6L178.1 109.6L177.9 110.4L180.3 111.7L183.7 112.8L187.7 113.9L192.0 115.0L196.1 116.2L199.8 117.4L202.5 118.6L204.6 120.0L206.7 121.9L208.6 124.1L210.5 126.3L212.3 128.5L213.9 130.2L215.7 131.2L215.7 131.2ZM138.3 110.0L139.2 108.9L139.6 107.5L139.8 105.9L139.9 104.1L139.8 102.3L139.6 100.5L139.5 98.9L139.3 97.3L139.1 95.5L138.9 93.7L138.6 92.0L138.3 90.4L137.9 89.0L137.3 88.0L137.3 88.0L136.7 88.0L136.0 89.0L135.6 90.3L135.3 91.9L135.0 93.7L134.8 95.6L134.7 97.4L134.7 99.1L134.7 100.9L134.8 102.7L135.0 104.5L135.4 106.3L136.0 107.8L136.7 109.1L137.7 110.0L137.7 110.0ZM178.3 110.0L179.1 109.0L179.7 107.7L180.1 106.1L180.4 104.4L180.7 102.6L180.9 100.8L181.0 99.2L181.2 97.6L181.2 95.8L181.3 94.0L181.3 92.2L181.1 90.5L180.9 89.1L180.3 88.0L180.3 88.0L179.7 88.0L178.8 88.8L178.2 90.1L177.6 91.7L177.1 93.4L176.7 95.2L176.3 97.0L176.1 98.7L176.0 100.5L175.9 102.3L176.0 104.2L176.2 106.0L176.5 107.6L177.0 109.0L177.7 110.0L177.7 110.0ZM130.0 88.4L132.7 89.2L136.2 89.3L140.3 89.2L144.7 88.9L149.3 88.5L153.8 88.1L158.0 87.9L162.3 87.9L167.1 88.1L172.0 88.3L176.9 88.6L181.3 88.8L185.1 88.8L188.0 88.4L188.0 88.4L188.0 87.6L185.4 86.5L181.8 85.6L177.4 84.6L172.6 83.7L167.5 82.9L162.6 82.4L158.0 82.1L153.5 82.2L148.7 82.5L144.0 83.2L139.6 84.0L135.6 85.1L132.3 86.2L130.0 87.6L130.0 87.6ZM130.4 86.0L131.4 83.3L131.8 79.5L132.0 75.0L132.1 70.2L132.0 65.6L131.9 61.4L131.9 58.1L132.0 55.7L132.2 53.6L132.4 51.8L132.6 50.2L132.8 48.7L132.8 47.3L132.3 46.1L132.3 46.1L131.7 45.9L130.6 46.5L129.7 47.5L128.8 48.8L127.9 50.4L127.1 52.5L126.5 55.0L126.1 57.9L126.0 61.4L126.0 65.7L126.3 70.5L126.9 75.3L127.6 79.7L128.4 83.4L129.6 86.0L129.6 86.0ZM188.4 86.0L189.5 83.7L190.5 80.3L191.3 76.3L192.1 71.9L192.7 67.5L193.0 63.4L193.0 59.9L192.6 56.8L191.9 54.0L190.9 51.6L189.8 49.6L188.7 47.9L187.6 46.7L186.3 45.9L186.3 45.9L185.7 46.1L185.2 47.6L185.4 49.3L185.7 51.2L186.1 53.2L186.5 55.4L186.8 57.7L187.0 60.1L187.0 63.2L187.0 67.1L186.8 71.4L186.7 75.8L186.7 79.9L186.9 83.4L187.6 86.0L187.6 86.0ZM130.1 45.4L132.7 45.7L136.2 45.6L140.3 45.2L144.8 44.7L149.4 44.3L153.9 44.0L158.0 43.9L162.2 44.2L166.9 44.6L171.9 45.1L176.7 45.6L181.2 45.9L185.0 46.0L187.9 45.4L187.9 45.4L188.1 44.6L185.5 43.2L181.9 41.9L177.6 40.7L172.7 39.6L167.7 38.7L162.7 38.2L158.0 38.1L153.4 38.4L148.7 39.1L144.0 40.0L139.6 41.1L135.6 42.3L132.3 43.4L129.9 44.6L129.9 44.6ZM122.0 186.2L125.3 186.5L129.7 186.4L135.0 186.1L140.7 185.7L146.7 185.2L152.5 184.9L158.0 184.7L163.6 184.8L169.7 185.0L176.0 185.4L182.1 185.8L187.8 186.1L192.5 186.4L196.0 186.2L196.0 186.2L196.0 185.8L192.6 185.0L188.0 184.2L182.4 183.4L176.3 182.7L169.9 182.0L163.7 181.5L158.0 181.3L152.4 181.4L146.4 181.8L140.4 182.4L134.6 183.1L129.5 184.0L125.1 184.8L122.0 185.8L122.0 185.8ZM121.8 186.0L121.1 190.4L120.5 196.7L120.0 204.1L119.7 212.1L119.4 219.8L119.2 226.7L119.3 232.0L119.5 235.9L119.9 238.9L120.4 241.2L120.9 243.0L121.5 244.2L122.1 245.2L122.8 246.0L122.8 246.0L123.2 246.0L123.5 244.8L123.4 243.7L123.3 242.4L123.1 240.7L123.0 238.6L122.8 235.7L122.7 232.0L122.7 226.7L122.8 219.9L122.9 212.2L122.9 204.2L122.9 196.8L122.7 190.5L122.2 186.0L122.2 186.0ZM195.8 186.0L195.5 189.2L195.5 193.5L195.7 198.7L195.9 204.3L196.1 210.0L196.2 215.3L196.3 220.0L196.2 224.3L196.0 228.7L195.8 232.9L195.6 237.0L195.4 240.6L195.4 243.6L195.8 246.0L195.8 246.0L196.2 246.0L197.0 243.8L197.6 240.8L198.3 237.2L198.9 233.2L199.3 228.9L199.6 224.4L199.7 220.0L199.6 215.2L199.3 209.8L198.8 204.1L198.2 198.5L197.6 193.4L196.9 189.1L196.2 186.0L196.2 186.0ZM123.0 247.2L126.3 247.9L130.8 248.5L136.2 249.1L142.2 249.7L148.4 250.2L154.4 250.6L160.0 250.7L165.6 250.5L171.5 250.2L177.5 249.6L183.3 248.9L188.5 248.0L192.8 247.2L196.0 246.2L196.0 246.2L196.0 245.8L192.7 245.4L188.2 245.5L183.0 245.8L177.2 246.2L171.3 246.7L165.4 247.1L160.0 247.3L154.5 247.3L148.5 247.2L142.4 247.0L136.4 246.8L131.0 246.6L126.4 246.6L123.0 246.8L123.0 246.8ZM214.1 60.2L215.5 60.1L217.3 59.6L219.2 58.9L221.4 58.0L223.5 57.1L225.7 56.2L227.6 55.3L229.5 54.4L231.6 53.4L233.8 52.4L235.8 51.3L237.6 50.3L239.1 49.3L240.1 48.2L240.1 48.2L239.9 47.8L238.5 47.7L236.7 48.0L234.7 48.5L232.4 49.1L230.2 49.9L228.0 50.8L225.9 51.7L223.9 52.7L221.9 53.8L219.8 55.0L217.9 56.3L216.1 57.5L214.8 58.7L213.9 59.8L213.9 59.8ZM216.0 72.2L217.4 72.8L219.3 73.1L221.5 73.3L223.9 73.4L226.3 73.4L228.8 73.4L231.0 73.4L233.2 73.4L235.7 73.3L238.1 73.3L240.5 73.2L242.7 73.0L244.6 72.8L246.0 72.2L246.0 72.2L246.0 71.8L244.7 71.1L242.9 70.7L240.7 70.3L238.3 69.9L235.8 69.7L233.3 69.5L231.0 69.4L228.7 69.4L226.2 69.6L223.7 69.8L221.3 70.2L219.1 70.6L217.3 71.1L216.0 71.8L216.0 71.8ZM213.9 84.2L214.8 85.2L216.2 86.1L217.9 87.1L219.8 88.2L221.7 89.3L223.6 90.3L225.4 91.2L227.1 92.2L229.0 93.2L231.0 94.3L232.9 95.2L234.8 95.9L236.4 96.3L237.9 96.2L237.9 96.2L238.1 95.8L237.4 94.5L236.2 93.3L234.7 92.1L232.9 90.9L230.9 89.7L229.0 88.7L227.1 87.8L225.2 87.0L223.1 86.2L221.0 85.4L218.9 84.7L217.0 84.2L215.4 83.8L214.1 83.8L214.1 83.8Z"/></symbol><symbol id="d-lunaire" viewBox="0 0 320 320"><path class="accent" d="M146.5 125.7L146.1 122.4L144.3 118.7L142.0 114.6L139.7 110.3L137.9 106.2L136.9 102.9L136.9 100.8L137.7 99.1L140.1 96.4L143.8 93.0L148.1 89.3L152.4 85.2L156.0 80.5L158.1 74.7L157.8 68.7L156.1 62.8L153.5 57.0L150.5 51.5L147.5 46.5L144.8 42.5L142.6 39.8L142.6 39.8L141.4 40.2L142.0 43.8L143.6 48.5L145.7 53.8L147.7 59.4L149.3 64.9L150.2 69.8L149.9 73.3L148.6 75.8L145.9 78.8L142.0 82.1L137.6 85.5L133.2 89.2L129.4 93.6L127.1 99.2L127.5 105.0L129.7 110.1L132.7 114.7L136.2 118.8L139.7 122.3L142.8 124.9L145.5 126.3L145.5 126.3ZM97.5 180.1L96.9 183.7L96.9 188.5L97.2 194.1L97.8 200.3L98.8 206.6L100.2 212.6L102.0 217.9L104.7 222.6L108.0 226.9L111.8 230.6L115.6 233.6L119.3 236.1L122.6 237.7L125.6 238.4L125.6 238.4L126.4 237.6L125.6 234.5L123.5 231.4L120.8 228.1L117.8 224.6L114.8 221.0L112.1 217.5L110.0 214.1L108.2 210.0L106.4 204.8L104.8 199.0L103.3 193.1L101.8 187.7L100.3 183.1L98.5 179.9L98.5 179.9ZM91.9 298.4L96.7 300.2L103.2 301.9L111.0 303.6L119.6 305.1L128.7 306.4L137.6 307.2L146.0 307.5L154.4 307.1L163.3 306.1L172.3 304.8L181.0 303.2L188.8 301.6L195.3 300.0L200.1 298.4L200.1 298.4L199.9 297.6L194.9 297.3L188.2 297.6L180.3 298.3L171.6 299.1L162.7 299.9L154.0 300.4L146.0 300.5L138.0 300.2L129.3 299.6L120.4 298.8L111.8 298.0L103.8 297.4L97.1 297.1L92.1 297.6L92.1 297.6Z"/><path d="M75.5 156.0L74.6 160.6L74.0 166.9L73.6 174.4L73.5 182.7L73.8 191.2L74.6 199.5L76.2 207.1L78.6 214.1L81.5 221.1L85.0 228.0L88.8 234.5L92.9 240.6L97.2 245.9L101.7 250.5L106.8 254.1L112.4 256.6L118.1 258.3L123.6 259.4L128.6 260.1L132.7 260.4L135.9 260.5L135.9 260.5L136.1 259.5L133.3 257.9L129.3 256.6L124.6 255.1L119.6 253.4L114.6 251.3L110.1 248.7L106.3 245.5L102.7 241.3L99.0 236.3L95.4 230.5L91.9 224.3L88.8 217.8L86.0 211.2L83.8 204.9L82.1 198.2L80.8 190.5L79.9 182.3L79.2 174.3L78.5 166.8L77.8 160.6L76.5 156.0L76.5 156.0ZM211.5 156.0L210.2 160.6L209.4 166.9L208.7 174.4L208.0 182.5L207.0 190.6L205.8 198.3L204.2 204.9L202.1 211.1L199.7 217.3L196.8 223.4L193.8 229.2L190.5 234.7L187.1 239.5L183.7 243.6L179.9 246.9L175.4 249.7L170.4 252.2L165.3 254.3L160.6 256.1L156.6 257.7L153.8 259.6L153.8 259.6L154.2 260.4L157.4 260.2L161.6 259.5L166.7 258.4L172.2 256.9L177.9 254.9L183.4 252.1L188.3 248.4L192.6 244.0L196.6 238.9L200.4 233.2L203.9 227.0L207.0 220.5L209.6 213.8L211.8 207.1L213.3 199.6L214.1 191.3L214.4 182.8L214.3 174.5L213.9 167.0L213.4 160.6L212.5 156.0L212.5 156.0ZM73.9 155.3L76.5 157.2L80.1 159.3L84.5 161.7L89.6 164.1L95.6 166.4L102.3 168.4L109.6 169.8L118.1 170.8L127.9 171.5L138.5 172.0L149.4 172.1L160.0 172.0L169.9 171.5L178.3 170.6L185.7 169.1L192.4 166.8L198.4 164.2L203.6 161.3L207.9 158.7L211.5 156.3L214.1 154.3L214.1 154.3L213.9 153.7L210.6 154.5L206.6 156.2L202.0 158.3L196.7 160.5L190.9 162.6L184.5 164.3L177.7 165.4L169.5 166.0L159.9 166.3L149.4 166.2L138.7 166.0L128.2 165.5L118.6 164.9L110.4 164.2L103.4 163.1L97.1 161.6L91.2 159.9L86.0 158.1L81.4 156.4L77.4 155.2L74.1 154.7L74.1 154.7ZM76.1 153.3L79.3 152.8L83.2 151.7L87.9 150.3L93.2 148.7L99.1 147.3L105.4 146.0L112.2 145.1L120.1 144.5L129.2 144.1L139.0 143.7L149.1 143.6L158.9 143.6L168.0 143.9L175.7 144.4L182.5 145.3L188.8 146.7L194.6 148.3L199.9 150.0L204.6 151.6L208.6 152.8L211.9 153.3L211.9 153.3L212.1 152.7L209.4 151.0L205.7 149.0L201.2 146.8L195.9 144.6L190.0 142.5L183.4 140.7L176.3 139.6L168.2 138.9L159.0 138.7L149.0 138.6L138.9 138.9L128.9 139.4L119.7 140.0L111.8 140.9L104.7 142.1L98.2 143.7L92.2 145.6L87.0 147.6L82.5 149.5L78.7 151.2L75.9 152.7L75.9 152.7ZM212.1 172.4L215.6 172.3L220.5 171.3L226.1 170.0L232.0 168.8L237.5 168.1L242.0 168.0L244.6 168.8L246.3 170.4L248.1 173.3L249.5 177.0L250.6 181.3L251.2 185.7L251.2 189.8L250.7 193.1L249.5 196.1L247.5 199.4L244.8 202.8L241.5 206.1L238.0 209.1L234.4 211.7L231.0 213.6L227.5 214.8L223.1 215.4L218.2 215.6L213.3 215.5L208.8 215.3L204.9 215.2L202.0 215.6L202.0 215.6L202.0 216.4L204.7 217.2L208.5 218.0L213.0 218.8L218.0 219.5L223.2 219.8L228.3 219.5L233.0 218.4L237.2 216.5L241.5 213.9L245.6 210.7L249.4 207.2L252.8 203.3L255.5 199.2L257.3 194.9L258.1 190.3L258.1 185.2L257.5 180.0L256.1 174.8L254.1 170.1L251.2 166.1L247.4 163.2L242.4 162.2L236.8 162.8L230.9 164.2L225.0 166.1L219.5 168.1L215.0 170.0L211.9 171.6L211.9 171.6ZM51.9 270.4L55.5 272.7L60.3 275.4L66.2 278.4L73.1 281.6L81.0 284.6L89.9 287.2L99.6 289.1L110.8 290.4L123.7 291.3L137.7 292.0L152.2 292.2L166.2 292.0L179.2 291.4L190.4 290.2L200.2 288.3L209.1 285.4L217.0 282.0L224.0 278.4L229.8 275.0L234.6 271.9L238.2 269.4L238.2 269.4L237.8 268.6L233.5 269.7L228.2 271.8L222.0 274.5L215.0 277.3L207.3 280.0L198.8 282.3L189.6 283.8L178.8 284.6L166.0 285.1L152.2 285.2L137.9 285.0L124.1 284.5L111.3 283.8L100.4 282.9L91.2 281.5L82.6 279.5L74.8 277.1L67.8 274.6L61.7 272.3L56.5 270.5L52.1 269.6L52.1 269.6ZM60.0 266.2L63.4 266.4L67.9 266.2L73.3 265.8L79.2 265.3L85.1 264.8L90.9 264.3L96.1 264.0L101.1 263.8L106.4 263.6L111.7 263.5L116.7 263.4L121.3 263.2L125.1 262.9L128.0 262.2L128.0 262.2L128.0 261.8L125.2 261.1L121.3 260.6L116.8 260.2L111.7 259.9L106.4 259.8L101.0 259.8L95.9 260.0L90.6 260.5L84.8 261.2L78.8 262.0L72.9 262.9L67.6 263.9L63.2 264.8L60.0 265.8L60.0 265.8ZM232.0 264.8L229.2 263.8L225.3 263.0L220.7 262.2L215.6 261.5L210.2 260.8L205.0 260.3L200.1 260.0L195.2 259.9L189.9 260.0L184.6 260.1L179.5 260.4L174.8 260.7L170.9 261.1L168.0 261.8L168.0 261.8L168.0 262.2L170.9 262.8L174.8 263.1L179.5 263.3L184.6 263.5L189.9 263.6L195.1 263.8L199.9 264.0L204.7 264.3L209.9 264.6L215.2 265.0L220.4 265.3L225.1 265.5L229.0 265.6L232.0 265.2L232.0 265.2ZM116.3 123.8L115.5 121.5L113.7 118.8L111.5 115.7L109.4 112.4L107.7 109.2L106.7 106.4L106.7 104.4L107.6 102.8L109.8 100.6L112.9 98.0L116.5 95.2L120.1 92.2L123.0 88.7L124.7 84.5L124.5 80.2L123.2 75.9L121.1 71.8L118.7 67.9L116.2 64.5L114.1 61.7L112.3 59.8L112.3 59.8L111.7 60.2L112.2 62.7L113.7 66.0L115.4 69.7L117.2 73.7L118.6 77.6L119.4 81.0L119.3 83.5L118.2 85.4L116.0 87.9L112.8 90.5L109.2 93.3L105.8 96.2L102.9 99.5L101.3 103.6L101.8 107.7L103.5 111.4L106.0 114.8L108.7 118.0L111.5 120.7L113.8 122.9L115.7 124.2L115.7 124.2ZM176.3 123.8L175.6 121.3L174.0 118.2L171.9 114.7L169.8 111.1L168.0 107.6L167.0 104.5L166.9 102.5L167.7 100.8L169.8 98.5L173.0 95.8L176.6 93.0L180.1 90.0L182.9 86.5L184.5 82.4L184.0 78.1L182.3 73.9L180.0 69.8L177.2 65.9L174.5 62.5L172.1 59.7L170.3 57.8L170.3 57.8L169.7 58.2L170.6 60.7L172.3 64.0L174.5 67.7L176.7 71.7L178.5 75.6L179.5 79.1L179.5 81.6L178.5 83.6L176.3 85.9L173.1 88.5L169.4 91.2L165.8 94.1L162.8 97.4L161.1 101.5L161.4 105.9L163.1 110.0L165.6 113.8L168.4 117.3L171.2 120.3L173.7 122.7L175.7 124.2L175.7 124.2Z"/></symbol><symbol id="d-boreal" viewBox="0 0 320 320"><path class="accent" d="M111.5 122.2L111.7 127.0L113.2 133.1L115.5 140.0L118.3 147.6L121.4 155.3L124.8 162.8L128.0 169.8L131.5 176.7L135.3 184.1L139.3 191.6L143.3 198.8L147.1 205.3L150.4 210.6L153.5 214.2L153.5 214.2L154.5 213.8L153.5 209.1L151.4 203.1L148.7 196.2L145.6 188.6L142.3 180.8L139.0 173.2L136.0 166.2L132.9 159.2L129.7 151.7L126.2 144.2L122.7 137.0L119.2 130.5L115.9 125.3L112.5 121.8L112.5 121.8ZM94.2 120.6L96.4 121.6L98.9 121.7L101.6 121.5L104.4 121.0L107.1 120.6L109.6 120.1L111.9 119.9L114.6 120.0L118.1 120.4L122.1 121.0L126.1 121.6L129.9 122.1L133.2 122.2L135.8 121.6L135.8 121.6L136.2 120.4L134.4 118.5L131.6 116.7L128.1 115.0L124.2 113.3L120.1 111.8L116.1 110.7L112.1 110.1L108.3 110.2L104.7 111.0L101.5 112.2L98.7 113.8L96.4 115.5L94.7 117.3L93.8 119.4L93.8 119.4ZM40.0 276.4L47.4 278.1L57.1 279.7L68.7 281.4L82.0 283.0L96.8 284.3L112.9 285.2L130.0 285.5L150.1 285.0L174.0 283.9L199.8 282.3L225.6 280.4L249.5 278.4L269.6 276.4L284.0 274.4L284.0 274.4L284.0 273.6L269.4 273.3L249.2 273.8L225.2 274.8L199.4 276.0L173.7 277.1L149.9 278.0L130.0 278.5L113.1 278.5L97.2 278.0L82.5 277.2L69.2 276.4L57.5 275.7L47.7 275.2L40.0 275.6L40.0 275.6ZM22.0 150.3L23.3 150.9L25.0 151.2L26.9 151.3L29.0 151.3L31.1 151.2L33.2 151.1L35.2 151.0L37.1 150.8L39.2 150.6L41.3 150.3L43.4 150.0L45.3 149.6L46.8 149.1L48.0 148.3L48.0 148.3L48.0 147.7L46.8 147.0L45.2 146.6L43.3 146.3L41.2 146.1L39.0 145.9L36.8 145.9L34.8 146.0L32.7 146.2L30.6 146.5L28.5 147.0L26.4 147.5L24.6 148.1L23.0 148.8L22.0 149.7L22.0 149.7ZM12.0 172.3L13.1 173.0L14.5 173.4L16.1 173.6L17.9 173.7L19.7 173.7L21.5 173.6L23.1 173.5L24.7 173.4L26.5 173.2L28.3 173.0L30.0 172.8L31.6 172.4L33.0 172.0L34.0 171.3L34.0 171.3L34.0 170.7L33.0 170.0L31.7 169.5L30.1 169.2L28.3 168.9L26.4 168.7L24.6 168.6L22.9 168.6L21.1 168.7L19.3 168.9L17.5 169.2L15.7 169.6L14.2 170.2L12.9 170.8L12.0 171.7L12.0 171.7Z"/><path d="M96.9 161.1L98.9 162.1L101.8 163.3L105.2 164.6L108.9 166.0L112.5 167.7L115.9 169.4L118.7 171.4L121.1 173.5L123.4 175.8L125.6 178.4L127.6 181.0L129.4 183.8L131.0 186.7L132.5 189.6L133.8 192.7L134.9 195.8L135.9 199.1L136.7 202.5L137.3 205.8L137.7 209.1L137.8 212.4L137.7 215.6L137.4 218.9L136.8 222.2L136.1 225.5L135.1 228.6L133.9 231.7L132.5 234.6L130.9 237.3L128.9 240.0L126.8 242.7L124.4 245.2L121.9 247.6L119.3 249.8L116.7 251.8L114.0 253.6L111.2 255.2L108.2 256.6L105.2 257.9L102.1 259.0L99.0 259.8L95.9 260.4L92.8 260.8L89.5 261.0L86.1 260.9L82.7 260.7L79.4 260.2L76.2 259.6L73.1 258.7L70.2 257.7L67.3 256.4L64.4 254.9L61.7 253.1L59.0 251.3L56.5 249.2L54.2 247.1L51.9 244.8L49.8 242.3L47.8 239.6L45.9 236.7L44.2 233.8L42.7 230.9L41.5 227.9L40.4 224.8L39.6 221.6L38.9 218.3L38.5 215.0L38.3 211.7L38.3 208.4L38.6 205.3L39.2 202.2L40.0 199.0L41.2 195.8L42.5 192.6L44.1 189.5L45.8 186.6L47.6 183.8L49.5 181.1L51.6 178.6L53.8 176.1L56.2 173.8L58.7 171.6L61.3 169.7L64.0 168.0L66.9 166.5L69.9 165.1L73.1 163.9L76.4 163.0L79.8 162.2L83.1 161.7L86.4 161.3L89.8 161.4L93.5 161.8L97.4 162.6L101.1 163.4L104.5 164.2L107.5 164.9L109.7 165.2L109.7 165.2L109.8 164.5L107.8 163.8L105.0 162.8L101.6 161.7L97.8 160.6L93.9 159.6L90.0 159.0L86.3 158.7L82.8 158.9L79.3 159.3L75.7 159.9L72.2 160.8L68.7 161.9L65.4 163.2L62.2 164.7L59.2 166.4L56.3 168.4L53.5 170.7L50.8 173.1L48.3 175.6L45.9 178.3L43.8 181.1L41.8 184.0L39.9 187.2L38.1 190.5L36.5 193.9L35.2 197.4L34.1 200.9L33.4 204.5L33.0 208.1L32.8 211.8L33.0 215.5L33.4 219.2L34.1 222.9L35.0 226.4L36.1 229.8L37.4 233.2L39.1 236.5L40.9 239.8L42.9 242.9L45.2 245.9L47.5 248.8L50.0 251.4L52.6 253.8L55.4 256.0L58.4 258.1L61.4 260.1L64.6 261.8L67.9 263.2L71.3 264.4L74.8 265.4L78.4 266.1L82.1 266.6L85.9 266.9L89.6 266.9L93.3 266.7L96.9 266.2L100.4 265.5L103.8 264.5L107.3 263.3L110.6 261.8L113.8 260.1L117.0 258.3L119.9 256.3L122.8 254.1L125.5 251.6L128.2 248.9L130.8 246.1L133.1 243.1L135.2 240.1L137.0 236.9L138.5 233.6L139.7 230.2L140.7 226.6L141.4 223.1L141.9 219.4L142.2 215.8L142.2 212.3L142.0 208.7L141.4 205.1L140.7 201.6L139.7 198.0L138.5 194.6L137.2 191.2L135.7 188.1L134.0 185.0L132.2 182.1L130.1 179.2L127.9 176.4L125.5 173.9L122.9 171.5L120.2 169.3L117.0 167.4L113.4 165.7L109.6 164.2L105.8 162.9L102.3 161.9L99.3 161.0L97.2 160.5L97.2 160.5ZM286.6 229.6L285.2 231.4L283.7 233.9L281.9 237.0L279.9 240.3L277.7 243.5L275.4 246.5L273.1 249.0L270.5 251.0L267.7 253.0L264.7 254.8L261.6 256.5L258.4 257.9L255.2 259.1L252.0 260.1L248.8 260.8L245.6 261.4L242.2 261.7L238.9 261.8L235.5 261.7L232.2 261.4L229.1 260.9L225.9 260.2L222.7 259.2L219.4 258.0L216.3 256.6L213.3 255.0L210.4 253.2L207.9 251.4L205.5 249.3L203.3 247.1L201.2 244.6L199.2 242.0L197.4 239.3L195.8 236.5L194.3 233.6L193.0 230.7L191.9 227.5L190.9 224.3L190.1 221.0L189.5 217.7L189.1 214.5L189.0 211.3L189.0 208.1L189.4 204.9L189.9 201.6L190.6 198.4L191.6 195.2L192.7 192.2L194.1 189.4L195.7 186.7L197.6 184.0L199.7 181.3L202.0 178.8L204.5 176.4L207.1 174.2L209.7 172.2L212.3 170.4L215.2 168.7L218.1 167.3L221.1 166.0L224.2 164.9L227.3 164.0L230.4 163.4L233.5 163.0L236.8 162.8L240.2 162.8L243.6 163.0L247.0 163.5L250.2 164.1L253.3 164.9L256.3 166.0L259.2 167.3L262.1 168.8L264.9 170.5L267.6 172.4L270.2 174.4L272.6 176.6L274.9 178.9L277.1 181.5L279.1 184.2L281.1 187.1L282.8 190.0L284.4 193.0L285.6 196.0L286.7 199.2L287.6 202.4L288.3 205.8L288.8 209.2L289.0 212.6L289.0 216.0L288.7 219.2L288.0 222.6L286.8 226.2L285.2 229.9L283.6 233.5L281.9 236.8L280.6 239.5L279.8 241.7L279.8 241.7L280.5 242.0L281.7 240.1L283.2 237.5L285.1 234.3L287.0 230.7L288.8 227.0L290.3 223.3L291.2 219.6L291.7 216.1L291.9 212.6L291.8 208.9L291.4 205.3L290.8 201.7L290.0 198.2L289.0 194.8L287.8 191.5L286.2 188.2L284.5 185.0L282.5 181.8L280.4 178.9L278.1 176.0L275.7 173.4L273.2 171.0L270.5 168.7L267.6 166.6L264.6 164.6L261.4 162.9L258.2 161.3L254.9 160.1L251.5 159.1L247.9 158.3L244.2 157.7L240.5 157.4L236.7 157.3L233.1 157.5L229.5 157.9L226.0 158.5L222.5 159.5L219.1 160.6L215.7 162.0L212.4 163.6L209.3 165.4L206.3 167.4L203.4 169.6L200.5 172.0L197.8 174.6L195.2 177.4L192.8 180.3L190.6 183.4L188.8 186.6L187.2 189.9L185.9 193.3L184.8 196.9L184.0 200.5L183.4 204.1L183.1 207.8L183.0 211.4L183.2 215.0L183.7 218.7L184.4 222.3L185.3 225.9L186.4 229.4L187.8 232.8L189.2 236.1L190.9 239.2L192.7 242.3L194.7 245.2L197.0 248.1L199.4 250.8L201.9 253.3L204.7 255.5L207.7 257.6L210.8 259.4L214.2 261.1L217.6 262.5L221.2 263.7L224.7 264.7L228.2 265.4L231.8 265.9L235.3 266.1L239.0 266.1L242.6 265.8L246.2 265.3L249.7 264.6L253.1 263.7L256.4 262.5L259.8 261.0L263.1 259.4L266.3 257.5L269.4 255.4L272.3 253.2L274.9 250.8L277.3 248.0L279.6 244.8L281.6 241.3L283.5 237.8L285.0 234.7L286.3 232.0L287.2 230.0L287.2 230.0ZM88.3 212.2L90.6 209.5L93.0 205.6L95.7 200.8L98.4 195.6L101.2 190.1L103.9 184.7L106.3 179.7L108.8 174.7L111.6 169.4L114.4 163.9L117.1 158.6L119.5 153.7L121.4 149.5L122.3 146.2L122.3 146.2L121.7 145.8L119.3 148.3L116.5 152.0L113.4 156.4L110.2 161.5L106.9 166.7L103.8 172.0L101.0 177.0L98.5 182.0L95.9 187.6L93.5 193.3L91.3 198.9L89.5 204.0L88.1 208.4L87.7 211.8L87.7 211.8ZM122.0 146.4L126.2 146.9L131.9 147.0L138.6 147.0L146.0 146.8L153.7 146.6L161.2 146.3L168.2 145.9L175.2 145.5L182.7 145.0L190.3 144.3L197.7 143.5L204.3 142.7L209.9 141.7L214.0 140.4L214.0 140.4L214.0 139.6L209.8 138.9L204.1 138.6L197.3 138.6L189.9 138.8L182.3 139.1L174.8 139.6L167.8 140.1L160.8 140.6L153.3 141.3L145.7 142.1L138.4 142.9L131.7 143.7L126.1 144.5L122.0 145.6L122.0 145.6ZM88.0 212.4L91.0 213.2L95.1 213.6L99.9 213.9L105.2 214.1L110.7 214.3L116.0 214.5L120.9 214.7L125.9 214.9L131.2 215.1L136.7 215.3L142.0 215.4L146.8 215.4L150.9 215.1L154.0 214.4L154.0 214.4L154.0 213.6L151.1 212.4L147.2 211.5L142.4 210.6L137.1 209.9L131.6 209.3L126.2 208.9L121.1 208.7L116.1 208.7L110.6 208.9L105.1 209.2L99.8 209.6L95.0 210.1L91.0 210.7L88.0 211.6L88.0 211.6ZM154.3 214.2L157.7 211.5L161.6 207.2L166.0 202.0L170.8 196.2L175.7 190.1L180.4 184.2L184.8 178.7L189.3 173.3L194.2 167.5L199.3 161.5L204.1 155.8L208.5 150.5L212.0 145.9L214.3 142.2L214.3 142.2L213.7 141.8L210.3 144.3L206.0 148.2L201.0 152.9L195.7 158.3L190.3 163.9L185.0 169.5L180.3 174.9L175.7 180.4L171.0 186.5L166.4 192.9L162.1 199.1L158.4 204.8L155.4 209.8L153.7 213.8L153.7 213.8ZM205.6 112.1L205.6 116.6L206.3 122.6L207.4 129.6L208.8 137.3L210.5 145.4L212.5 153.4L214.7 161.1L217.3 168.8L220.6 177.3L224.2 185.9L227.9 194.1L231.5 201.6L234.7 207.8L237.6 212.2L237.6 212.2L238.4 211.8L237.5 206.7L235.5 200.0L232.9 192.1L229.9 183.6L226.8 174.9L223.9 166.5L221.3 158.9L219.0 151.6L216.8 143.8L214.5 135.9L212.4 128.4L210.4 121.6L208.4 116.0L206.4 111.9L206.4 111.9ZM206.2 112.3L208.1 112.1L210.6 111.2L213.4 110.1L216.4 108.9L219.4 107.8L222.1 107.0L224.4 106.7L226.6 106.7L229.0 106.9L231.5 107.3L233.8 107.8L235.7 108.5L237.1 109.1L237.7 109.5L237.8 109.7L237.9 111.1L237.5 113.3L236.8 115.7L236.1 118.1L235.6 120.2L235.7 121.9L235.7 121.9L236.3 122.1L237.5 121.1L238.8 119.4L240.2 117.2L241.5 114.8L242.5 112.2L243.0 109.5L242.3 106.5L240.5 104.5L238.1 103.1L235.5 102.1L232.6 101.4L229.6 101.0L226.6 101.0L223.6 101.3L220.6 102.1L217.6 103.5L214.6 105.1L211.7 106.9L209.2 108.7L207.2 110.2L205.8 111.7L205.8 111.7ZM155.8 203.4L156.3 203.8L157.2 204.3L158.1 204.8L159.1 205.3L160.1 205.9L160.9 206.6L161.5 207.2L162.0 207.9L162.4 208.7L162.8 209.6L163.1 210.5L163.3 211.4L163.5 212.3L163.5 213.1L163.5 214.0L163.4 214.9L163.2 215.8L163.0 216.7L162.7 217.6L162.3 218.4L161.9 219.1L161.4 219.7L160.8 220.3L160.2 220.9L159.4 221.5L158.7 222.0L157.9 222.3L157.2 222.6L156.4 222.8L155.6 223.0L154.7 223.0L153.8 223.1L152.9 223.0L152.1 222.8L151.3 222.6L150.6 222.3L149.8 222.0L149.1 221.5L148.4 221.0L147.7 220.4L147.1 219.8L146.6 219.1L146.2 218.5L145.8 217.7L145.5 216.9L145.2 216.0L145.0 215.2L144.9 214.4L144.8 213.6L144.9 212.9L145.0 212.0L145.3 211.2L145.6 210.3L146.0 209.5L146.4 208.7L146.9 208.0L147.4 207.4L148.1 206.7L148.8 206.1L149.5 205.6L150.3 205.1L151.1 204.7L151.9 204.4L152.7 204.2L153.7 204.1L154.8 204.2L156.0 204.3L157.0 204.4L158.0 204.4L158.7 204.3L158.7 204.3L158.7 203.8L158.1 203.5L157.3 203.1L156.2 202.8L155.1 202.5L153.8 202.2L152.6 202.1L151.4 202.1L150.3 202.4L149.2 202.7L148.1 203.2L147.1 203.7L146.1 204.4L145.2 205.1L144.4 205.9L143.7 206.7L143.0 207.7L142.4 208.8L141.9 209.9L141.4 211.0L141.1 212.2L141.0 213.4L141.0 214.6L141.1 215.9L141.3 217.1L141.7 218.2L142.2 219.4L142.7 220.5L143.4 221.5L144.1 222.4L145.0 223.3L145.9 224.1L146.9 224.8L147.9 225.4L149.0 225.9L150.1 226.3L151.3 226.6L152.5 226.8L153.7 226.9L154.9 226.8L156.1 226.7L157.3 226.4L158.4 226.0L159.5 225.6L160.5 225.0L161.5 224.3L162.4 223.5L163.3 222.6L164.0 221.7L164.6 220.8L165.2 219.7L165.6 218.6L165.9 217.5L166.1 216.3L166.2 215.2L166.2 214.0L166.1 212.9L166.0 211.9L165.7 210.8L165.3 209.7L164.8 208.7L164.2 207.7L163.6 206.8L162.9 205.9L161.9 205.2L160.9 204.6L159.7 204.1L158.6 203.7L157.6 203.3L156.7 203.1L156.0 203.0L156.0 203.0ZM153.8 214.1L153.9 215.5L154.4 217.1L155.1 218.9L156.0 220.9L156.9 222.9L157.9 224.8L158.7 226.6L159.6 228.4L160.5 230.4L161.5 232.4L162.6 234.2L163.6 235.9L164.7 237.3L165.8 238.1L165.8 238.1L166.2 237.9L166.4 236.5L166.1 234.9L165.6 232.9L164.9 230.9L164.1 228.8L163.2 226.7L162.2 224.9L161.2 223.1L160.1 221.2L158.8 219.3L157.6 217.5L156.4 215.9L155.3 214.7L154.2 213.9L154.2 213.9ZM158.0 240.3L159.0 241.0L160.2 241.3L161.5 241.5L163.0 241.5L164.5 241.4L165.9 241.3L167.2 241.1L168.5 240.9L170.0 240.6L171.4 240.3L172.9 240.0L174.2 239.5L175.2 239.1L176.0 238.3L176.0 238.3L176.0 237.7L175.1 237.0L174.0 236.7L172.6 236.4L171.2 236.2L169.6 236.1L168.1 236.1L166.7 236.2L165.3 236.3L163.8 236.6L162.3 237.0L160.9 237.5L159.6 238.1L158.6 238.7L158.0 239.7L158.0 239.7ZM97.5 215.1L98.9 215.7L100.9 216.4L103.3 217.2L105.9 217.9L108.6 218.8L111.2 219.6L113.7 220.3L116.1 221.2L118.7 222.1L121.4 223.0L124.0 223.8L126.4 224.5L128.4 225.0L130.0 225.1L130.0 225.1L130.1 224.9L128.8 224.0L126.9 223.0L124.6 222.0L122.1 221.0L119.4 220.0L116.8 219.1L114.3 218.3L111.8 217.6L109.1 217.0L106.3 216.3L103.6 215.8L101.2 215.3L99.1 214.9L97.6 214.8L97.6 214.8ZM90.1 221.8L90.1 223.4L90.5 225.4L91.0 227.9L91.6 230.5L92.3 233.3L93.0 235.9L93.6 238.4L94.2 240.9L94.8 243.6L95.4 246.4L96.0 249.0L96.5 251.4L97.1 253.5L97.6 254.9L97.6 254.9L97.9 254.9L97.9 253.3L97.7 251.2L97.4 248.8L97.1 246.1L96.7 243.2L96.2 240.5L95.7 237.9L95.1 235.4L94.4 232.7L93.6 230.0L92.8 227.4L91.9 225.0L91.1 223.1L90.3 221.7L90.3 221.7ZM80.6 218.7L79.2 219.6L77.6 220.9L75.8 222.6L73.8 224.4L71.8 226.4L69.8 228.3L67.9 230.0L66.0 231.8L64.0 233.6L61.9 235.5L59.9 237.4L58.1 239.1L56.6 240.6L55.6 241.8L55.6 241.8L55.8 242.0L57.2 241.3L58.9 240.1L60.9 238.6L63.1 236.9L65.3 235.2L67.5 233.4L69.4 231.7L71.3 229.9L73.2 227.9L75.2 225.8L77.0 223.8L78.6 221.9L79.9 220.2L80.8 218.9L80.8 218.9ZM78.5 208.9L77.1 208.2L75.1 207.5L72.7 206.8L70.1 206.0L67.4 205.2L64.8 204.4L62.3 203.6L59.9 202.8L57.3 202.0L54.6 201.1L52.0 200.3L49.6 199.6L47.6 199.0L46.0 198.9L46.0 198.9L45.9 199.1L47.2 200.0L49.1 200.9L51.4 201.9L53.9 203.0L56.6 204.0L59.2 204.9L61.7 205.7L64.2 206.4L66.9 207.1L69.7 207.7L72.3 208.3L74.8 208.8L76.8 209.1L78.4 209.2L78.4 209.2ZM85.9 202.2L85.9 200.6L85.5 198.6L85.0 196.1L84.4 193.5L83.7 190.7L83.0 188.1L82.4 185.6L81.8 183.1L81.2 180.4L80.6 177.6L80.0 175.0L79.5 172.6L78.9 170.5L78.4 169.1L78.4 169.1L78.1 169.1L78.1 170.7L78.3 172.8L78.5 175.2L78.9 178.0L79.3 180.8L79.8 183.5L80.3 186.1L80.9 188.6L81.6 191.3L82.4 194.0L83.2 196.6L84.1 199.0L84.9 200.9L85.7 202.3L85.7 202.3ZM95.4 205.3L96.8 204.4L98.3 203.1L100.2 201.4L102.2 199.5L104.2 197.6L106.2 195.7L108.1 194.0L110.0 192.2L112.0 190.4L114.1 188.5L116.1 186.6L117.9 184.9L119.4 183.4L120.4 182.2L120.4 182.2L120.2 182.0L118.8 182.7L117.1 183.9L115.1 185.4L112.9 187.0L110.7 188.8L108.5 190.6L106.6 192.3L104.7 194.1L102.8 196.1L100.8 198.2L99.0 200.3L97.4 202.1L96.1 203.8L95.2 205.1L95.2 205.1ZM244.9 219.3L245.7 220.6L247.1 222.2L248.8 224.0L250.7 226.0L252.7 227.9L254.7 229.8L256.5 231.6L258.3 233.5L260.2 235.4L262.2 237.5L264.1 239.5L265.8 241.2L267.3 242.7L268.6 243.7L268.6 243.7L268.8 243.5L268.0 242.1L266.7 240.5L265.2 238.5L263.5 236.4L261.6 234.2L259.8 232.1L258.1 230.2L256.2 228.3L254.2 226.3L252.2 224.4L250.1 222.6L248.2 221.1L246.5 219.8L245.1 219.1L245.1 219.1ZM235.1 221.6L234.5 223.0L233.8 225.0L233.1 227.4L232.4 230.0L231.7 232.7L230.9 235.4L230.2 237.9L229.5 240.3L228.7 243.0L227.9 245.7L227.1 248.3L226.5 250.7L226.0 252.7L225.9 254.3L225.9 254.3L226.1 254.4L227.0 253.0L227.8 251.1L228.8 248.8L229.8 246.3L230.7 243.6L231.6 241.0L232.3 238.5L233.0 235.9L233.6 233.2L234.2 230.4L234.7 227.7L235.1 225.3L235.4 223.2L235.4 221.7L235.4 221.7ZM228.3 214.3L226.7 214.5L224.7 214.9L222.2 215.5L219.6 216.2L216.9 216.9L214.2 217.6L211.7 218.2L209.2 218.8L206.5 219.4L203.8 220.0L201.2 220.7L198.7 221.3L196.7 222.0L195.3 222.6L195.3 222.6L195.4 222.9L196.9 223.0L199.0 222.8L201.5 222.5L204.2 222.0L207.0 221.5L209.7 220.9L212.3 220.3L214.8 219.6L217.4 218.8L220.1 217.9L222.7 217.0L225.0 216.1L227.0 215.3L228.3 214.6L228.3 214.6ZM231.1 204.7L230.2 203.4L228.8 201.9L227.1 200.1L225.2 198.1L223.2 196.1L221.3 194.2L219.5 192.3L217.7 190.5L215.8 188.5L213.9 186.4L212.0 184.5L210.3 182.7L208.7 181.3L207.4 180.3L207.4 180.3L207.2 180.5L208.0 181.9L209.2 183.6L210.7 185.6L212.4 187.7L214.3 189.9L216.1 192.0L217.9 193.9L219.8 195.7L221.8 197.6L223.9 199.5L226.0 201.3L227.9 202.8L229.6 204.1L230.9 204.9L230.9 204.9ZM240.9 202.4L241.5 201.0L242.1 199.0L242.8 196.6L243.5 194.0L244.3 191.2L245.0 188.6L245.7 186.1L246.5 183.7L247.3 181.1L248.2 178.4L248.9 175.7L249.6 173.3L250.0 171.3L250.1 169.7L250.1 169.7L249.9 169.6L249.0 171.0L248.1 172.9L247.2 175.1L246.2 177.7L245.2 180.4L244.4 183.0L243.7 185.5L243.0 188.1L242.4 190.8L241.9 193.6L241.4 196.3L241.0 198.7L240.7 200.8L240.6 202.3L240.6 202.3ZM247.7 209.7L249.3 209.6L251.4 209.2L253.8 208.6L256.4 207.9L259.1 207.2L261.8 206.5L264.3 205.8L266.8 205.2L269.4 204.5L272.2 203.8L274.8 203.2L277.2 202.6L279.2 202.0L280.7 201.4L280.7 201.4L280.6 201.1L279.1 201.1L277.0 201.3L274.5 201.7L271.8 202.1L269.0 202.6L266.3 203.1L263.7 203.7L261.2 204.3L258.6 205.1L255.9 206.0L253.3 206.9L250.9 207.8L249.0 208.6L247.7 209.4L247.7 209.4Z"/></symbol><symbol id="d-lettre" viewBox="0 0 320 320"><path class="accent" d="M28.1 150.5L29.9 151.4L32.3 151.8L35.2 151.9L38.2 152.0L41.4 151.9L44.4 151.8L47.3 151.7L50.0 151.5L53.1 151.3L56.2 150.9L59.2 150.4L62.0 149.7L64.3 148.9L66.0 147.5L66.0 147.5L66.0 146.5L64.2 145.2L61.9 144.5L59.1 144.0L56.0 143.7L52.8 143.5L49.6 143.6L46.6 143.8L43.7 144.2L40.6 144.8L37.4 145.5L34.4 146.3L31.7 147.2L29.5 148.2L27.9 149.5L27.9 149.5ZM14.1 178.5L16.4 179.4L19.4 179.8L22.9 179.9L26.8 179.9L30.8 179.8L34.6 179.7L38.2 179.5L41.7 179.3L45.6 179.0L49.6 178.7L53.4 178.2L56.9 177.6L59.8 176.8L62.0 175.5L62.0 175.5L62.0 174.5L59.8 173.3L56.9 172.5L53.3 172.0L49.4 171.6L45.4 171.4L41.4 171.4L37.7 171.6L34.0 171.9L30.0 172.5L26.1 173.2L22.2 174.1L18.8 175.1L16.0 176.1L13.9 177.5L13.9 177.5ZM34.1 205.5L35.6 206.5L37.7 207.0L40.1 207.3L42.6 207.4L45.3 207.5L47.9 207.4L50.2 207.3L52.5 207.2L55.1 207.0L57.7 206.6L60.3 206.1L62.6 205.5L64.6 204.8L66.0 203.5L66.0 203.5L66.0 202.5L64.5 201.3L62.6 200.5L60.2 200.0L57.6 199.6L54.9 199.3L52.2 199.3L49.7 199.4L47.2 199.7L44.6 200.1L41.9 200.7L39.4 201.4L37.1 202.2L35.3 203.2L33.9 204.5L33.9 204.5ZM95.9 250.5L102.4 252.5L111.3 254.4L121.8 256.3L133.6 258.1L145.9 259.7L158.3 260.7L170.0 261.0L182.0 260.5L195.1 259.3L208.4 257.6L221.4 255.6L233.1 253.5L242.9 251.5L250.1 249.5L250.1 249.5L249.9 248.5L242.5 248.2L232.5 248.8L220.6 249.7L207.7 250.8L194.4 251.9L181.6 252.7L170.0 253.0L158.7 252.8L146.6 252.1L134.4 251.2L122.6 250.3L111.9 249.5L102.9 249.0L96.1 249.5L96.1 249.5Z"/><path d="M83.6 120.0L82.4 124.4L81.5 130.5L80.6 137.7L79.8 145.7L79.1 154.0L78.7 162.3L78.6 170.1L78.8 178.0L79.4 186.5L80.2 195.2L81.3 203.5L82.6 211.1L83.9 217.4L85.6 222.0L85.6 222.0L86.4 222.0L87.3 217.1L87.4 210.6L87.2 203.0L86.8 194.6L86.3 186.0L85.8 177.6L85.4 169.9L85.3 162.4L85.3 154.2L85.3 145.9L85.4 138.0L85.3 130.7L85.1 124.6L84.4 120.0L84.4 120.0ZM84.0 222.4L90.5 224.1L99.2 225.7L109.6 227.5L121.3 229.2L133.9 230.7L147.0 231.8L160.0 232.4L174.2 232.2L190.4 231.6L207.5 230.4L224.3 228.9L239.7 227.2L252.7 225.4L262.0 223.4L262.0 223.4L262.0 222.6L252.4 221.9L239.3 222.2L223.8 222.8L207.0 223.7L190.0 224.6L174.0 225.3L160.0 225.6L147.3 225.4L134.4 224.8L121.9 223.9L110.2 222.9L99.7 222.0L90.8 221.4L84.0 221.6L84.0 221.6ZM262.4 222.0L263.9 217.5L265.3 211.2L266.5 203.6L267.7 195.3L268.7 186.6L269.3 178.0L269.5 170.0L269.1 161.9L268.3 153.3L267.2 144.7L265.9 136.3L264.4 128.8L263.0 122.5L261.4 118.0L261.4 118.0L260.6 118.0L260.1 122.9L260.2 129.3L260.7 137.0L261.2 145.3L261.8 153.9L262.3 162.3L262.5 170.0L262.4 177.8L262.1 186.1L261.7 194.7L261.3 203.1L261.0 210.7L260.9 217.1L261.6 222.0L261.6 222.0ZM84.0 119.4L91.8 119.6L102.3 119.1L114.8 118.4L128.5 117.6L142.7 116.8L156.8 116.2L170.0 116.0L183.4 116.2L198.1 116.7L213.3 117.3L227.9 118.0L241.3 118.5L252.6 118.8L261.0 118.4L261.0 118.4L261.0 117.6L252.8 116.1L241.6 114.7L228.3 113.3L213.6 111.9L198.4 110.9L183.6 110.2L170.0 110.0L156.6 110.4L142.4 111.4L128.1 112.6L114.4 114.1L102.0 115.7L91.6 117.1L84.0 118.6L84.0 118.6ZM85.8 122.3L89.1 126.3L94.1 131.2L100.3 136.8L107.2 142.6L114.5 148.4L121.7 153.8L128.4 158.4L135.0 162.5L142.1 166.5L149.2 170.3L156.1 173.7L162.4 176.6L167.7 178.9L171.8 180.3L171.8 180.3L172.2 179.7L168.8 176.9L163.9 173.8L158.0 170.2L151.5 166.2L144.7 162.1L137.9 157.8L131.6 153.6L125.2 149.0L118.1 143.6L110.8 138.1L103.5 132.7L96.8 127.9L90.9 124.0L86.2 121.7L86.2 121.7ZM172.2 180.3L176.4 178.8L181.7 176.2L188.0 172.9L194.9 169.1L202.0 165.0L209.0 160.7L215.7 156.5L222.4 151.8L229.7 146.5L237.1 140.8L244.1 135.1L250.5 129.8L255.7 125.1L259.2 121.3L259.2 121.3L258.8 120.7L254.1 122.9L248.2 126.7L241.3 131.3L233.8 136.4L226.2 141.8L218.9 146.9L212.3 151.5L205.9 155.9L199.1 160.4L192.3 164.9L185.8 169.2L180.0 173.2L175.1 176.7L171.8 179.7L171.8 179.7ZM90.2 216.2L92.9 214.4L96.4 211.6L100.4 208.2L104.8 204.5L109.2 200.6L113.5 196.9L117.3 193.5L121.0 190.3L124.9 186.9L128.8 183.5L132.5 180.2L135.8 177.1L138.4 174.5L140.2 172.2L140.2 172.2L139.8 171.8L137.3 173.1L134.1 175.1L130.5 177.7L126.5 180.7L122.5 183.9L118.4 187.2L114.7 190.5L110.9 194.0L106.7 197.9L102.5 202.1L98.4 206.1L94.8 209.9L91.8 213.2L89.8 215.8L89.8 215.8ZM256.2 216.8L254.2 214.2L251.1 210.8L247.5 206.9L243.4 202.7L239.2 198.4L235.1 194.3L231.3 190.6L227.6 187.1L223.7 183.4L219.6 179.8L215.7 176.4L212.0 173.5L208.8 171.2L206.2 169.8L206.2 169.8L205.8 170.2L207.5 172.7L210.1 175.7L213.3 179.0L217.0 182.6L220.9 186.3L224.9 190.0L228.7 193.4L232.6 197.0L236.9 200.9L241.3 204.9L245.7 208.8L249.7 212.4L253.1 215.3L255.8 217.2L255.8 217.2Z"/></symbol><symbol id="d-ligne" viewBox="0 0 100 4" preserveAspectRatio="none"><path d="M0.0 2.1L1.1 2.2L2.7 2.2L4.5 2.2L6.5 2.2L8.6 2.2L10.6 2.2L12.5 2.3L14.3 2.3L16.1 2.3L17.8 2.4L19.6 2.4L21.4 2.5L23.2 2.5L25.0 2.6L26.8 2.6L28.6 2.6L30.4 2.6L32.1 2.6L33.9 2.6L35.7 2.6L37.5 2.6L39.3 2.6L41.1 2.6L42.8 2.7L44.6 2.7L46.4 2.7L48.2 2.8L50.0 2.8L51.8 2.8L53.6 2.8L55.4 2.8L57.1 2.8L58.9 2.8L60.7 2.8L62.5 2.8L64.3 2.8L66.1 2.7L67.9 2.7L69.7 2.6L71.4 2.6L73.2 2.5L75.0 2.5L76.8 2.4L78.6 2.4L80.4 2.3L82.1 2.3L83.9 2.3L85.7 2.3L87.5 2.2L89.4 2.2L91.4 2.2L93.5 2.2L95.5 2.2L97.3 2.2L98.9 2.2L100.0 2.1L100.0 2.1L100.0 1.9L98.9 1.8L97.3 1.7L95.5 1.6L93.5 1.5L91.4 1.4L89.4 1.3L87.5 1.3L85.7 1.2L83.9 1.2L82.1 1.2L80.4 1.1L78.6 1.1L76.8 1.1L75.0 1.1L73.2 1.1L71.4 1.1L69.6 1.2L67.8 1.2L66.1 1.3L64.3 1.3L62.5 1.3L60.7 1.3L58.9 1.3L57.1 1.3L55.4 1.3L53.6 1.3L51.8 1.3L50.0 1.3L48.2 1.3L46.4 1.3L44.7 1.3L42.9 1.3L41.1 1.3L39.3 1.3L37.5 1.3L35.7 1.3L33.9 1.3L32.1 1.3L30.4 1.4L28.6 1.4L26.8 1.4L25.0 1.5L23.2 1.5L21.4 1.5L19.7 1.5L17.9 1.5L16.1 1.5L14.3 1.5L12.5 1.5L10.6 1.5L8.6 1.6L6.5 1.6L4.5 1.7L2.7 1.7L1.1 1.8L-0.0 1.9L-0.0 1.9Z"/></symbol>
+<symbol id="i-fleche" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+<symbol id="i-sortie" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+<symbol id="i-date" viewBox="0 0 24 24"><path d="M4.5 5.500h15v14h-15zM4.5 9.500h15M8 3.500v3M16 3.500v3M8 13h3v3H8z"/></symbol>
+<symbol id="i-email" viewBox="0 0 24 24"><path d="M3.5 6h17v12.500h-17zM4 6.500l8 6.5 8-6.5"/></symbol>
+<symbol id="i-SMS" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.500V16H4zM8 10.500h.01M12 10.500h.01M16 10.500h.01"/></symbol>
+</svg>
+
+<div class="bandeau"><div class="cadre">
+  <span class="sur-place">Lundi 28 décembre, 8&nbsp;h&nbsp;30</span>
+  <span class="en-ligne">Projet indépendant de Yanis Brahimi, données et marques fictives</span>
+  <button class="interrupteur" id="theme" role="switch" aria-checked="false"><i></i>Mode sombre</button>
+</div></div>
+<header class="entete"><div class="cadre">
+  <a class="identite" href="#haut"><span class="logo" id="logo"><!--LOGO--></span><span class="nom">Sentinelle</span></a>
+  <button class="ouvrir" id="ouvrir" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav class="menu" id="menu" aria-label="Navigation principale">
+    <a href="#haut">Ce matin</a><a href="#traitements">Traitements</a><a class="vers-envoi" href="#envoi">Envoi</a><a href="#comment">Comment ça marche</a>
+    <a class="sort sur-place" href="http://localhost:8088" target="_blank" rel="noopener">Airflow <svg class="icone" aria-hidden="true"><use href="#i-sortie"/></svg></a>
+    <span class="filet"></span>
+    <button class="principal" id="debut">Remettre au début</button>
+  </nav>
+</div></header>
+
+<main id="haut">
+  <section class="accueil cadre">
+    <p class="titre-dessine" aria-hidden="true"><span class="script">ici la</span><b>sentinelle</b></p>
+    <header aria-live="polite"><h1 id="titre"></h1><p class="resume" id="resume"></p></header>
+    <p class="alerte" id="alerte" role="status"></p>
+    <div class="matinee" id="matinee" aria-hidden="true"></div>
   </section>
-  <footer id="pied">Démo avec données fictives et diagnostics enregistrés. Les marques sont inventées. Un projet de Yanis Brahimi.</footer>
+  <div class="cadre"><ul class="liste nuit" id="liste" aria-label="À regarder en premier"></ul><p class="tous" id="tous"></p></div>
+
+  <section class="partie cadre" id="traitements">
+    <div class="titre-partie"><h2>Les traitements de <strong>la nuit</strong></h2><p>Ce qui s'est passé, ce que ça change et ce qu'il faut faire.</p></div>
+    <div class="onglets" id="onglets" role="tablist" aria-label="Choisir une marque"></div>
+    <section class="detail" id="detail" role="tabpanel" aria-live="polite"></section>
+  </section>
+<div class="suites cadre">
+  <!--ENVOI-->
+  </div>
+  <section class="comment nuit" id="comment"><div class="bloc">
+    <div>
+      <h2>Une panne, une explication, <strong>une décision</strong></h2>
+      <svg class="ligne" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><use href="#d-ligne"/></svg>
+      <p>L'urgence ne vient pas de l'IA. C'est une règle&nbsp;: moins de 4 heures avant l'envoi de la campagne.</p>
+    </div>
+    <ul class="etapes">
+      <li><h3>La nuit</h3><p>Des programmes préparent les listes de destinataires des campagnes.</p></li>
+      <li><h3>La panne</h3><p>Un fichier arrive abîmé. Le traitement s'arrête et garde son journal.</p></li>
+      <li><h3>L'explication</h3><p>Une IA lit le journal et choisit une correction dans une liste écrite et testée à l'avance.</p></li>
+      <li><h3>La décision</h3><p>Rien n'est relancé sans l'accord d'une personne.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="au-revoir"><p><span class="script">À bientôt,</span> Yanis Brahimi</p><p class="note" id="outils">Construit avec Python et SQL</p></section>
 </main>
+<footer>
+  <div class="pied nuit"><div class="cadre">
+    <div><span class="logo" id="logo-pied"></span><span class="nom">Sentinelle</span></div>
+    <nav aria-label="Pied de page"><a href="#haut">Ce matin</a><a href="#traitements">Traitements</a><a href="#comment">Comment ça marche</a></nav>
+    <div class="aide"><h2>Rejouer la matinée</h2>
+      <svg class="ligne" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><use href="#d-ligne"/></svg>
+      <p>Tout reprend comme à 8&nbsp;h&nbsp;30.</p><button class="principal" id="debut-pied">Remettre au début</button></div>
+  </div></div>
+  <p class="bas-de-page en-ligne">Projet indépendant de Yanis Brahimi, réalisé pour une candidature. Ce n'est pas un site de Numberly. Les données et les marques sont inventées, les explications sont enregistrées à l'avance.</p>
+</footer>
 <script>
 // Deux versions de la même page : enregistrée (en ligne) ou en direct (sur le Mac, avec Airflow).
 const DIRECT = false;
 // Espaces insécables : « et » ne restent jamais seuls en bout de ligne.
 const propre = d => JSON.parse(JSON.stringify(d).replace(/« /g, '«\u00a0').replace(/ ([»:?!])/g, '\u00a0$1'));
 let T = propre(/*DONNEES*/[]);
+const ICONE = (nom, classe = 'icone') => `<svg class="${classe}" aria-hidden="true"><use href="#${nom}"/></svg>`;
+const DESSIN = t => 'd-' + ($('d-' + t.id) ? t.id : 'lettre');
 const depart = { orane: 'panne', lunaire: 'panne', boreal: 'normal' };
-let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '';
+let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', enVue = [];
 const $ = id => document.getElementById(id);
 const texte = s => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
 const nombre = n => n.toLocaleString('fr-FR');
@@ -113,55 +312,80 @@ function lire(t) {
   return { ...t[e], etat: e === 'panne' ? 'panne' : 'reussi', corrige: e === 'corrige', diagnostic: t.diagnostic };
 }
 
+// Au-delà de six traitements, seules trois cartes restent : l'urgence, puis les pannes.
+// Une carte garde sa place tant qu'une autre panne n'a pas besoin d'elle.
+function cartes(vues) {
+  if (T.length <= 6) return T;
+  const rang = t => ({ panne: t.urgent ? 0 : 1, cours: 2, reussi: 3 })[vues[t.id].etat];
+  const attente = T.filter(t => !enVue.includes(t.id)).sort((a, b) => rang(a) - rang(b));
+  enVue = enVue.filter(id => T.some(t => t.id === id));
+  while (enVue.length < 3) enVue.push(attente.shift().id);
+  enVue = enVue.map(id => vues[id].etat === 'reussi' && id !== choisi && attente[0] && vues[attente[0].id].etat === 'panne' ? attente.shift().id : id);
+  return enVue.map(id => T.find(t => t.id === id));
+}
+
 function dessiner() {
-  const actif = document.activeElement, repere = actif?.dataset?.id ? `[data-id="${actif.dataset.id}"]` : actif?.id ? '#' + actif.id : null;
+  const actif = document.activeElement, repere = actif?.dataset?.id ? `[data-id="${actif.dataset.id}"]` : actif?.dataset?.onglet ? `[data-onglet="${choisi}"]` : actif?.id ? '#' + actif.id : null;
   const vues = Object.fromEntries(T.map(t => [t.id, lire(t)]));
   const compte = e => T.filter(t => vues[t.id].etat === e).length;
   const pannes = compte('panne'), cours = compte('cours'), reussis = compte('reussi');
   const urgente = T.find(t => t.urgent && vues[t.id].etat === 'panne');
-  $('titre').textContent = urgente ? `La campagne «\u00a0${urgente.campagne}\u00a0» est menacée`
-    : cours ? 'Un traitement est relancé' : pannes ? 'Rien ne bloque les envois de ce matin' : 'Toutes les campagnes sont prêtes';
-  if (!urgente && cours > 1) $('titre').textContent = `${cours} traitements sont relancés`;
+  $('titre').innerHTML = urgente ? `La campagne <strong>«\u00a0${texte(urgente.campagne)}\u00a0»</strong> est menacée`
+    : cours > 1 ? `<strong>${cours} traitements</strong> sont relancés` : cours ? 'Un traitement est <strong>relancé</strong>'
+    : pannes ? 'Rien ne bloque les envois de <strong>ce matin</strong>' : 'Toutes les campagnes sont <strong>prêtes</strong>';
   $('resume').textContent = `Lundi 28 décembre, 8\u00a0h\u00a030. ${reussis || 'Aucun'} traitement${reussis > 1 ? 's' : ''} réussi${reussis > 1 ? 's' : ''}, ${pannes || 'aucun'} en panne${cours ? `, ${cours} en cours` : ''}.`
     + (urgente ? ` L'envoi pour ${urgente.marque} part à 10\u00a0h.` : '');
 
   const x = h => (h - 6) / 5 * 100;
-  $('matinee').className = 'matinee' + (urgente ? '' : ' calme');
-  $('matinee').innerHTML = `<div class="axe"></div><div class="reste" style="left:${x(8.5)}%;width:${x(10) - x(8.5)}%"></div>`
-    + T.map(t => { const [a, b] = t.heure.split(':'); return `<span class="point ${vues[t.id].etat}" style="left:${x(+a + b / 60)}%"></span>`; }).join('')
+  $('matinee').className = 'matinee' + (urgente ? '' : ' calme') + (T.length > 6 ? ' nombreux' : '');
+  $('matinee').innerHTML = `<svg class="axe" viewBox="0 0 100 4" preserveAspectRatio="none"><use href="#d-ligne"/></svg><div class="reste" style="left:${x(8.5)}%;width:${x(10) - x(8.5)}%"></div>`
+    + T.map(t => { const [a, b] = t.heure.split(':'); return `<span class="point ${vues[t.id].etat}${t === urgente ? ' urgence' : ''}" style="left:${x(+a + b / 60)}%"></span>`; }).join('')
     + `<span class="bas" style="left:${x(6.65)}%">Cette nuit</span>`
     + `<span class="repere" style="left:${x(8.5)}%"></span><span class="bas" style="left:${x(8.5)}%">8 h 30</span>`
     + `<span class="haut" style="left:${x(9.25)}%">1 h 30 avant l'envoi</span>`
     + `<span class="repere" style="left:${x(10)}%"></span><span class="bas" style="left:${x(10)}%">10 h</span>`;
 
-  $('liste').innerHTML = T.map(t => { const e = vues[t.id].etat, p = e === 'panne';
-    return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}">
-      <span class="etat ${e}">${{ cours: 'En cours', panne: 'En panne', reussi: 'Réussi' }[e]}</span>
-      <span>${t.nom}<small>${t.marque}, ${heure(t.heure)}</small></span>
-      <span>«\u00a0${t.campagne}\u00a0»<small class="${p && t.urgent ? 'urgent' : ''}">${t.canal === 'SMS' ? 'SMS' : 'Email'} ${quand(t)}${p ? (t.urgent ? ', urgent' : ', on a le temps') : ''}</small></span>
+  $('liste').innerHTML = cartes(vues).map(t => { const e = vues[t.id].etat, p = e === 'panne', u = p && t.urgent;
+    return `<li><button data-id="${t.id}" aria-pressed="${t.id === choisi}" class="${u ? 'urgente' : ''}">
+      ${ICONE(DESSIN(t), 'dessin fond-dessin')}
+      <span class="etat ${e}">${{ cours: 'En cours', panne: u ? 'En panne, urgent' : 'En panne, on a le temps', reussi: 'Réussi' }[e]}</span>
+      <span class="marque">${ICONE(DESSIN(t), 'dessin')}${t.marque}</span>
+      <span class="sujet">${t.nom}</span>
+      <span class="infos"><span>${ICONE('i-' + t.canal)}«\u00a0${t.campagne}\u00a0»</span><span>${ICONE('i-date')}${t.canal === 'SMS' ? 'SMS' : 'Email'} ${quand(t)}</span></span>
+      <span class="fleche">${p ? "Voir l'explication" : 'Voir le détail'} ${ICONE('i-fleche')}</span>
     </button></li>`; }).join('');
+  $('tous').innerHTML = T.length > 6 ? `<a class="principal" href="#traitements">Voir les ${T.length} traitements</a>` : '';
+  $('onglets').className = 'onglets' + (T.length > 5 ? ' nombreux' : '');
+  $('onglets').innerHTML = T.map(t => `<button role="tab" id="onglet-${t.id}" data-onglet="${t.id}" aria-controls="detail" aria-selected="${t.id === choisi}" tabindex="${t.id === choisi ? 0 : -1}" class="${vues[t.id].etat}">${t.marque}</button>`).join('');
 
   const t = T.find(t => t.id === choisi), v = vues[choisi], d = v.diagnostic;
-  const titre = `<h2>${t.nom}, ${t.marque}</h2>`;
+  const titre = `<h3>${t.nom}, ${t.marque}</h3>`;
+  const cadre = corps => {
+    $('detail').innerHTML = `<div class="tableau" aria-hidden="true"><svg class="plaque" viewBox="0 0 437 542"><path d="M108 1H436L329 541H1z"/></svg>${ICONE(DESSIN(t), 'dessin objet')}</div><div class="corps">${corps}</div>`;
+    $('detail').setAttribute('aria-labelledby', 'onglet-' + t.id);
+    const cle = choisi + v.etat; // le fondu ne joue que si le contenu change vraiment
+    if (vu !== cle) { vu = cle; $('detail').querySelector('.corps').classList.add('entre'); $('detail').querySelector('.objet').classList.add('entre'); }
+  };
   const journal = `<details ${journalOuvert ? 'open' : ''}><summary>Voir le journal technique</summary><pre></pre>${v.airflow ? `<p class="note"><a href="${v.airflow}" target="_blank" rel="noopener">Ouvrir dans Airflow</a></p>` : ''}</details>`;
   if (v.etat === 'cours') {
-    $('detail').innerHTML = `${titre}<p>${DIRECT ? 'Airflow lance le traitement.' : 'Le traitement est relancé.'}</p>`;
+    cadre(`${titre}<p>${DIRECT ? 'Airflow lance le traitement.' : 'Le traitement est relancé.'}</p><div class="avance"></div>`);
   } else if (v.etat === 'panne') {
-    const corps = d.attente ? "<p>L'IA lit le journal de la panne.</p>"
+    const corps = d.attente ? "<p>L'IA lit le journal de la panne.</p><div class='avance'></div>"
       : d.erreur ? "<p>L'IA n'a pas répondu. Le journal ci-dessous dit ce qui s'est passé.</p>"
       : `<dl>
-      <dt>Ce qui s'est passé</dt><dd>${texte(d.cause)}</dd>
-      <dt>Conséquence</dt><dd>${texte(d.consequence)}</dd>
-      <dt>Correction proposée</dt><dd class="proposition">${texte(d.action)}</dd>
-      <dt>À contrôler</dt><dd>${texte(d.a_verifier)}</dd></dl>
+      <div><dt>Ce qui s'est passé</dt><dd>${texte(d.cause)}</dd></div>
+      <div><dt>Conséquence</dt><dd>${texte(d.consequence)}</dd></div>${v.deja_vue ? `
+      <div><dt>Déjà vue</dt><dd>${v.deja_vue} fois en 30 jours chez cette marque</dd></div>` : ''}
+      <div><dt>Correction proposée</dt><dd class="proposition">${texte(d.action)}</dd></div>
+      <div><dt>À contrôler</dt><dd>${texte(d.a_verifier)}</dd></div></dl>
       <div class="actions">${d.correction === 'aucune' ? '' : `<button class="principal" id="valider" ${enCours ? 'disabled' : ''}>Valider la correction</button>`}
       <span class="note">Explication écrite par une IA, ${DIRECT ? 'en direct' : "enregistrée à l'avance"}</span></div>`;
-    $('detail').innerHTML = titre + corps + journal;
+    cadre(titre + corps + journal);
     if ($('valider')) $('valider').onclick = () => agir('valider', t);
   } else {
-    $('detail').innerHTML = `<h2>${v.corrige ? 'Corrigé' : 'Rien à signaler'} : ${nombre(v.destinataires)} destinataires prêts</h2>
+    cadre(`<h3>${v.corrige ? 'Corrigé' : 'Rien à signaler'} : ${nombre(v.destinataires)} destinataires prêts</h3>
       <p>«\u00a0${t.campagne}\u00a0» peut partir ${quand(t)}.</p>
-      <div class="actions"><button class="second" id="casser" ${enCours ? 'disabled' : ''}>${v.corrige ? 'Provoquer à nouveau la panne' : 'Provoquer une panne'}</button></div>${journal}`;
+      <div class="actions"><button class="second" id="casser" ${enCours ? 'disabled' : ''}>${v.corrige ? 'Provoquer à nouveau la panne' : 'Provoquer une panne'}</button></div>${journal}`);
     $('casser').onclick = () => agir('panne', t);
   }
   const boite = $('detail').querySelector('details');
@@ -178,7 +402,7 @@ async function agir(action, t) {
     } catch { $('alerte').textContent = "L'action n'est pas passée. Vérifie qu'Airflow tourne."; }
     enCours = null; recu = ''; return actualiser();
   }
-  if (action === 'debut') { etat = { ...depart }; choisi = 'orane'; enCours = null; return dessiner(); }
+  if (action === 'debut') { etat = Object.fromEntries(T.map(t => [t.id, t.depart || depart[t.id]])); choisi = 'orane'; enCours = null; return dessiner(); }
   if (action === 'panne') { etat[t.id] = 'panne'; return dessiner(); }
   enCours = t.id; dessiner();
   setTimeout(() => { if (enCours !== t.id) return; enCours = null; etat[t.id] = 'corrige'; dessiner(); }, 900);
@@ -192,11 +416,25 @@ async function actualiser() {
   } catch { $('alerte').textContent = 'Airflow ne répond pas. La page réessaie toute seule.'; }
 }
 
-$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner();
-  if (innerWidth <= 640) $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
-$('debut').onclick = () => agir('debut');
+// Une carte ou un onglet choisit la marque affichée dans le panneau.
+$('liste').onclick = e => { const b = e.target.closest('button'); if (!b) return; choisi = b.dataset.id; dessiner(); $('traitements').scrollIntoView(); };
+$('onglets').onclick = e => { const b = e.target.closest('button'); if (b) { choisi = b.dataset.onglet; dessiner(); } };
+$('onglets').onkeydown = e => { const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!pas) return; e.preventDefault();
+  choisi = T[(T.findIndex(t => t.id === choisi) + pas + T.length) % T.length].id; dessiner(); };
+$('debut').onclick = $('debut-pied').onclick = () => { fermer(); scrollTo(0, 0); agir('debut'); };
+
+// Menu du téléphone et thème.
+const fermer = () => { $('menu').classList.remove('ouvert'); $('ouvrir').setAttribute('aria-expanded', false); };
+$('ouvrir').onclick = () => $('ouvrir').setAttribute('aria-expanded', $('menu').classList.toggle('ouvert'));
+$('menu').onclick = e => { if (e.target.closest('a')) fermer(); };
+const racine = document.documentElement, sombre = () => racine.dataset.theme === 'sombre';
+$('theme').setAttribute('aria-checked', sombre());
+$('theme').onclick = () => { racine.dataset.theme = sombre() ? 'clair' : 'sombre'; $('theme').setAttribute('aria-checked', sombre());
+  try { localStorage.setItem('theme', racine.dataset.theme); } catch {} };
+$('logo-pied').innerHTML = $('logo').innerHTML;
+racine.classList.toggle('direct', DIRECT);
 if (DIRECT) {
-  $('pied').textContent = 'Version complète : Airflow, PostgreSQL et IA en direct. Les données et les marques sont inventées. Un projet de Yanis Brahimi.';
+  $('outils').textContent = `Construit avec Python, SQL, Airflow${$('envoi') ? ', PostgreSQL et Kafka' : ' et PostgreSQL'}`;
   const boucle = async () => { await actualiser(); setTimeout(boucle, 1500); }; boucle();
 } else agir('debut');
 </script>
