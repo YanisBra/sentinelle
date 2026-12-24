@@ -11,6 +11,7 @@ Données fictives, marques inventées. Les explications de la page viennent d'un
 | Traitements | déjà joués, résultats enregistrés | lancés par Airflow |
 | Base | SQLite, en mémoire | PostgreSQL |
 | Explication | enregistrée | demandée au LLM à chaque panne |
+| Suivi de l'envoi | absent | en direct, avec Kafka |
 | « Valider la correction » | affiche le résultat enregistré | relance vraiment le traitement |
 
 ## Ce qui se passe
@@ -20,7 +21,29 @@ Données fictives, marques inventées. Les explications de la page viennent d'un
 3. `traitements/` charge le fichier dans la base et compte les destinataires en SQL.
 4. `moteur.py` garde le journal, même si le traitement plante.
 5. `diagnostic.py` donne ce journal au LLM, qui explique et choisit une correction dans la liste de `catalogue.py`.
-6. `serveur.py` relie la page à Airflow et au LLM.
+6. `serveur.py` relie la page à Airflow, à Kafka et au LLM.
+
+## Suivre l'envoi avec Kafka
+
+Une fois la liste prête, la campagne part et chaque email produit un événement : accepté, refusé ou ouvert.
+
+1. `envoi/envoyer.py` joue l'outil d'envoi et dépose chaque événement dans Kafka. Aucun vrai email ne part.
+2. `envoi/suivre.py` lit Kafka en continu et range les événements dans PostgreSQL.
+3. `envoi/base.py` calcule l'alerte en SQL : plus de 5 % de refus sur les 1 000 derniers emails.
+
+Kafka sépare celui qui envoie de celui qui suit. Si le suivi s'arrête, l'envoi continue, les messages attendent, et le suivi reprend là où il en était. Un événement reçu deux fois est ignoré grâce à la clé primaire.
+
+Pour le voir, lance un envoi puis, pendant qu'il tourne :
+
+```bash
+docker compose kill suivi
+```
+
+```bash
+docker compose up -d suivi
+```
+
+## La version en ligne
 
 `preparer_demo.py` joue tous les cas sans Airflow et écrit la version en ligne, `page/index.html`.
 
