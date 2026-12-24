@@ -23,7 +23,7 @@ def main():
     )
     print("Le suivi écoute Kafka", flush=True)
     while True:
-        lots = lecteur.poll(timeout_ms=500, max_records=1000)
+        lots = lecteur.poll(timeout_ms=500, max_records=5000)
         evenements = [m.value for messages in lots.values() for m in messages]
         if evenements:
             ranger(base, evenements)

@@ -5,14 +5,13 @@ Il ne sait pas qui lira ces messages. Aucun vrai email n'est envoyé.
 import json
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from kafka import KafkaProducer
 
 from envoi.base import connecter, lire
 from envoi.evenements import SUJET, imaginer
 
-PAR_SECONDE = 250
+PAR_SECONDE = 3000
 arret = threading.Event()
 verrou = threading.Lock()
 
@@ -28,7 +27,7 @@ def envoyer(numero, total, incident):
     statut = "arrete"
     try:
         producteur = KafkaProducer(
-            bootstrap_servers="kafka:9092", acks="all",
+            bootstrap_servers="kafka:9092", acks="all", linger_ms=20,
             key_serializer=str.encode, value_serializer=lambda v: json.dumps(v).encode(),
         )
         debut = time.monotonic()
@@ -37,7 +36,9 @@ def envoyer(numero, total, incident):
                 break
             # La clé est le client : ses événements restent dans l'ordre.
             producteur.send(SUJET, key=str(evenement["client"]), value=evenement)
-            time.sleep(max(0, debut + evenement["client"] / PAR_SECONDE - time.monotonic()))
+            avance = debut + evenement["client"] / PAR_SECONDE - time.monotonic()
+            if avance > 0.02:
+                time.sleep(avance)
         else:
             statut = "fini"
         producteur.flush()
@@ -55,48 +56,16 @@ def commencer(total, incident):
             with connexion, connexion.cursor() as c:
                 c.execute("INSERT INTO envois (total, statut) VALUES (%s, 'en_cours') RETURNING numero", (total,))
                 numero = c.fetchone()[0]
+                c.execute("DELETE FROM evenements WHERE envoi <= %s", (numero - 5,))  # on garde les cinq derniers
         finally:
             connexion.close()
         arret.clear()
         threading.Thread(target=envoyer, args=(numero, total, incident), daemon=True).start()
 
 
-class Portier(BaseHTTPRequestHandler):
-    def repondre(self, code, corps):
-        donnees = json.dumps(corps).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(donnees)))
-        self.end_headers()
-        self.wfile.write(donnees)
-
-    def do_GET(self):
-        connexion = connecter()
-        try:
-            self.repondre(200, lire(connexion))
-        finally:
-            connexion.close()
-
-    def do_POST(self):
-        if self.headers.get("Content-Type") != "application/json":
-            return self.repondre(403, {})
-        demande = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        try:
-            if self.path == "/commencer":
-                commencer(int(demande["total"]), bool(demande["incident"]))
-            elif self.path == "/arreter":
-                arret.set()
-            self.repondre(200, {"ok": True})
-        except ValueError as erreur:
-            self.repondre(409, {"erreur": str(erreur)})
-
-    def log_message(self, *_):
-        pass
-
-
-if __name__ == "__main__":
+def reprendre_apres_redemarrage():
+    """Un envoi coupé par un redémarrage n'est plus en cours."""
     connexion = connecter()
-    with connexion, connexion.cursor() as c:  # un envoi coupé par un redémarrage n'est plus en cours
+    with connexion, connexion.cursor() as c:
         c.execute("UPDATE envois SET statut = 'arrete' WHERE statut = 'en_cours'")
     connexion.close()
-    ThreadingHTTPServer(("0.0.0.0", 8000), Portier).serve_forever()

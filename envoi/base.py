@@ -2,6 +2,7 @@
 import os
 
 import psycopg2
+from psycopg2.extras import execute_values
 
 SEUIL = 0.05  # alerte si plus de 5 % des 1 000 derniers emails sont refusés
 
@@ -21,10 +22,11 @@ def connecter():
 def ranger(connexion, evenements):
     """Un événement déjà connu est ignoré : le recevoir deux fois ne change rien."""
     with connexion, connexion.cursor() as c:
-        c.executemany(
-            """INSERT INTO evenements VALUES (%(envoi)s, %(client)s, %(genre)s, %(messagerie)s)
-               ON CONFLICT DO NOTHING""",
-            evenements,
+        execute_values(
+            c,
+            "INSERT INTO evenements VALUES %s ON CONFLICT DO NOTHING",
+            [(e["envoi"], e["client"], e["genre"], e["messagerie"]) for e in evenements],
+            page_size=1000,
         )
 
 

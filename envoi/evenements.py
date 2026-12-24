@@ -6,12 +6,12 @@ MESSAGERIES = {"Postalia": 0.5, "Courrielo": 0.3, "Boréamail": 0.2}
 
 
 def imaginer(numero, total, incident):
-    """Donne les événements un par un. Incident : après 3 000 emails, Courrielo refuse tout."""
+    """Donne les événements un par un. Incident : après un cinquième des emails, Courrielo refuse tout."""
     hasard = random.Random(f"{numero}")
     noms, parts = list(MESSAGERIES), list(MESSAGERIES.values())
     for ordre in range(1, total + 1):
         messagerie = hasard.choices(noms, parts)[0]
-        refuse = hasard.random() < 0.01 or (incident and ordre > 3000 and messagerie == "Courrielo")
+        refuse = hasard.random() < 0.01 or (incident and ordre > total / 5 and messagerie == "Courrielo")
         base = {"envoi": numero, "client": ordre, "messagerie": messagerie}
         evenement = {**base, "genre": "refuse" if refuse else "envoye"}
         yield evenement
