@@ -221,8 +221,8 @@ def page_complete():
 
     page = lire("modele.html").replace("const DIRECT = false", "const DIRECT = true")
     return page.replace("<!--LOGO-->", lire("prive/logo.svg")).replace(
-        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html") + section()
-    )
+        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html")
+    ).replace("<!--FIABILITE-->", section())
 
 
 class Page(BaseHTTPRequestHandler):

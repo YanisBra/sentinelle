@@ -1,13 +1,14 @@
-<section class="detail" id="envoi" aria-live="polite" hidden></section>
+<section class="boite" id="envoi" aria-live="polite" hidden></section>
 <style>
-#envoi .barre{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--trait);margin:20px 0 16px}
+#envoi .tete-envoi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+#envoi .barre{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--vide);margin:16px 0 12px}
 #envoi .barre i{display:block;transition:width .6s linear}
 #envoi .barre .envoyes{background:var(--ok)}
 #envoi .barre .refuses{background:var(--panne)}
-#envoi .comptes{display:flex;flex-wrap:wrap;gap:8px 32px;max-width:none}
-#envoi .comptes dd{display:inline;font-weight:600;margin:0 0 0 6px}
-#envoi .comptes dt{display:inline}
-#envoi .avis{margin-top:20px;max-width:64ch}
+#envoi .comptes{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 24px}
+#envoi .comptes>div{display:flex;flex-direction:column-reverse}
+#envoi .comptes dd{font-size:22px;line-height:28px;font-weight:500;font-variant-numeric:tabular-nums}
+#envoi .avis{margin-top:14px}
 #envoi .avis b{color:var(--panne);font-weight:600}
 @media(prefers-reduced-motion:reduce){#envoi .barre i{transition:none}}
 </style>
@@ -39,8 +40,8 @@ addEventListener('DOMContentLoaded', () => {
     const boutons = enCours ? `<button class="${a ? 'principal' : 'second'}" id="env-arret" ${occupe ? 'disabled' : ''}>Arrêter l'envoi</button>`
       : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} l'envoi</button>
          <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} avec un incident</button>`;
-    boite.innerHTML = `<h2>${titre}</h2><p>«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p>${suivi}${avis}
-      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">${orane.direct.etat === 'cours' ? "L'import des clients est en cours : l'envoi attend la liste." : "Il faut d'abord corriger l'import des clients : sans liste, rien ne part."}</span>`}</div>`;
+    boite.innerHTML = `<div class="tete-envoi"><div><h2>${titre}</h2><p class="note">«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p></div>
+      <div class="actions">${prete || enCours ? '' : `<span class="note">${orane.direct.etat === 'cours' ? "L'import des clients est en cours : l'envoi attend la liste." : "Il faut d'abord corriger l'import des clients : sans liste, rien ne part."}</span>`}${boutons}</div></div>${suivi}${avis}`;
     const agirEnvoi = (id, action, corps) => { const b = document.getElementById(id); if (b) b.onclick = async () => {
       occupe = true; dessinerEnvoi(e);
       try { await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); }

@@ -14,7 +14,7 @@ Brands, customers and history are made up. No real message is ever sent. The int
 | Explanation | recorded | requested from the LLM for each failure |
 | "Valider la correction" (approve the fix) | shows the recorded result | really runs the pipeline again |
 | Send tracking | not included | live, through Kafka |
-| Failure history | not included | 30 days, read from PostgreSQL |
+| Failure history | 30 days, recorded | 30 days, read from PostgreSQL |
 | LLM reliability | recorded measurement | the same |
 
 ## How it works
@@ -25,6 +25,8 @@ Brands, customers and history are made up. No real message is ever sent. The int
 4. `moteur.py` keeps the log, even when the pipeline crashes.
 5. `diagnostic.py` sends that log to the LLM, which explains the failure and picks a fix from the list in `catalogue.py`.
 6. `serveur.py` connects the page to Airflow, Kafka and the LLM.
+
+The page has two views: the dashboard, to spot a failure, understand it and approve the fix, and "Comment ça marche" (how it works), with the LLM reliability results.
 
 ## Data
 
@@ -127,7 +129,7 @@ Without it, everything works except the explanation: the page shows the raw log.
 
 ## Online version and tests
 
-`preparer_demo.py` runs every case without Airflow and writes the online version, `page/index.html`.
+`preparer_demo.py` runs every case without Airflow and writes the online version, `page/index.html`. Its failure history comes from `historique/enregistre.json`, a copy of what PostgreSQL returns after a fresh start.
 
 ```bash
 python3 preparer_demo.py
