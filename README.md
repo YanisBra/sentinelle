@@ -1,4 +1,4 @@
-# Le point du matin
+# Sentinelle
 
 Chaque nuit, des programmes préparent les listes de destinataires des campagnes marketing. Quand l'un d'eux s'arrête, cette démo dit en français simple ce qui s'est passé, quelle campagne est menacée et quoi faire.
 
@@ -11,14 +11,16 @@ Données fictives, marques inventées. Les explications de la page viennent d'un
 | Traitements | déjà joués, résultats enregistrés | lancés par Airflow |
 | Base | SQLite, en mémoire | PostgreSQL |
 | Explication | enregistrée | demandée au LLM à chaque panne |
+| Données | dix marques, 1,2 million de lignes | les mêmes |
 | Suivi de l'envoi | absent | en direct, avec Kafka |
+| Historique des pannes | absent | 30 jours, lus dans PostgreSQL |
 | « Valider la correction » | affiche le résultat enregistré | relance vraiment le traitement |
 
 ## Ce qui se passe
 
 1. `fichiers_du_matin.py` fabrique le fichier reçu, avec ou sans défaut.
 2. `airflow/dags/campagnes.py` crée un traitement Airflow (DAG) par marque, en deux étapes : recevoir le fichier, préparer les destinataires.
-3. `traitements/` charge le fichier dans la base et compte les destinataires en SQL.
+3. `traitements/` contient trois traitements, partagés par les dix marques : les clients, les points de fidélité, les relances. Chacun charge le fichier dans la base et compte les destinataires en SQL.
 4. `moteur.py` garde le journal, même si le traitement plante.
 5. `diagnostic.py` donne ce journal au LLM, qui explique et choisit une correction dans la liste de `catalogue.py`.
 6. `serveur.py` relie la page à Airflow, à Kafka et au LLM.
@@ -42,6 +44,12 @@ docker compose kill suivi
 ```bash
 docker compose up -d suivi
 ```
+
+## Un mois d'historique
+
+`historique/` garde chaque exécution, réussie ou non, dans quatre tables : les marques, les traitements, les causes et les exécutions. Une requête SQL retrouve pour chaque panne la prochaine réussite, donc le temps de réparation, et fait ressortir les marques chez qui la même panne revient.
+
+Les 30 premiers jours sont inventés au démarrage. Les essais faits ensuite s'y ajoutent.
 
 ## La version en ligne
 
