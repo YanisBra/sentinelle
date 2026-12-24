@@ -3,6 +3,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -13,12 +14,14 @@ from diagnostic import expliquer
 ICI = Path(__file__).parent
 PORT = 4174
 AIRFLOW = "http://127.0.0.1:8088"
-ENVOI = "http://127.0.0.1:8089"
+INTERNE = "http://127.0.0.1:8089"
 PAR_ID = {t["id"]: t for t in TRAITEMENTS}
 
 explications = {}  # une par exécution en panne : le LLM n'est interrogé qu'une fois
+resultats = {}  # une exécution finie ne change plus : on ne la relit pas
 verrou = threading.Lock()
 jeton = None
+guichets = ThreadPoolExecutor(5)  # cinq questions à la fois à Airflow
 
 
 # --- Parler à Airflow ---
@@ -57,6 +60,8 @@ def derniere_execution(identifiant):
 
 
 def resultat(identifiant, execution):
+    if execution in resultats:
+        return resultats[execution]
     chemin = f"/dags/{identifiant}/dagRuns/{quote(execution, safe='')}/taskInstances/preparer_destinataires/xcomEntries/resultat"
     try:
         valeur = airflow(chemin)["value"]
@@ -64,14 +69,15 @@ def resultat(identifiant, execution):
         if erreur.code != 404:
             raise
         return {"destinataires": None, "journal": ["Airflow n'a pas gardé de journal pour cette exécution."]}
-    return json.loads(valeur) if isinstance(valeur, str) else valeur
+    resultats[execution] = json.loads(valeur) if isinstance(valeur, str) else valeur
+    return resultats[execution]
 
 
-# --- Suivre l'envoi de la campagne, message par message (Kafka) ---
+# --- Lire PostgreSQL et piloter l'envoi, par le service interne ---
 
-def envoi(chemin="", corps=None):
+def interne(chemin, corps=None):
     demande = urllib.request.Request(
-        f"{ENVOI}/{chemin}",
+        f"{INTERNE}/{chemin}",
         data=None if corps is None else json.dumps(corps).encode(),
         headers={"Content-Type": "application/json"},
     )
@@ -85,7 +91,7 @@ def commencer_envoi(incident):
     if execution is None or execution["state"] != "success":
         raise ValueError("La liste des destinataires n'est pas prête")
     total = resultat("orane", execution["dag_run_id"])["destinataires"]
-    envoi("commencer", {"total": total, "incident": incident})
+    interne("commencer", {"total": total, "incident": incident})
 
 
 # --- Demander une explication au LLM, sans bloquer la page ---
@@ -128,12 +134,27 @@ def etat(traitement):
     if direct["etat"] == "panne":
         demander_explication(traitement, numero, lu["journal"])
         direct["diagnostic"] = explications[numero]
+        direct["deja_vue"] = deja_vue(traitement["id"], explications[numero].get("correction"))
     return {**vue, "direct": direct}
 
 
+def deja_vue(identifiant, correction):
+    """Combien de fois cette panne a déjà été réparée chez cette marque, d'après l'historique."""
+    try:
+        recidives = interne("historique")["recidives"]
+    except OSError:
+        return None
+    return next((r["fois"] for r in recidives if (r["id"], r["correction"]) == (identifiant, correction)), None)
+
+
 def remettre_au_debut():
+    """Ne relance que ce qui n'est pas déjà dans l'état voulu."""
     for t in TRAITEMENTS:
-        lancer(t["id"], panne=t["id"] != "boreal")
+        panne = t["depart"] == "panne"
+        execution = derniere_execution(t["id"])
+        normal = execution and execution["state"] == "success" and not (execution.get("conf") or {}).get("correction")
+        if panne or not normal:
+            lancer(t["id"], panne=panne)
 
 
 def agir(action, demande):
@@ -142,7 +163,7 @@ def agir(action, demande):
     if action == "envoyer":
         return commencer_envoi(incident=demande.get("incident") is True)
     if action == "arreter":
-        return envoi("arreter", {})
+        return interne("arreter", {})
     t = PAR_ID[demande["id"]]
     if action == "panne":
         return lancer(t["id"], panne=True)
@@ -163,7 +184,9 @@ def page_complete():
         return fichier.read_text(encoding="utf-8") if fichier.exists() else ""
 
     page = lire("modele.html").replace("const DIRECT = false", "const DIRECT = true")
-    return page.replace("<!--LOGO-->", lire("prive/numberly.svg")).replace("<!--ENVOI-->", lire("envoi.html"))
+    return page.replace("<!--LOGO-->", lire("prive/logo.svg")).replace(
+        "<!--ENVOI-->", lire("envoi.html") + lire("historique.html")
+    )
 
 
 class Page(BaseHTTPRequestHandler):
@@ -187,13 +210,13 @@ class Page(BaseHTTPRequestHandler):
             return self.repondre(403, {})
         if self.path == "/api/etat":
             try:
-                return self.repondre(200, [etat(t) for t in TRAITEMENTS])
+                return self.repondre(200, list(guichets.map(etat, TRAITEMENTS)))
             except Exception as erreur:
                 print("Airflow ne répond pas :", erreur)
                 return self.repondre(503, {})
-        if self.path == "/api/envoi":
+        if self.path in ("/api/envoi", "/api/historique"):
             try:
-                return self.repondre(200, envoi())
+                return self.repondre(200, interne(self.path[5:]))
             except Exception:
                 return self.repondre(503, {})
         if self.path == "/":

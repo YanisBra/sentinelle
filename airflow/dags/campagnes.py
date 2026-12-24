@@ -11,6 +11,7 @@ from airflow.sdk import Param, dag, get_current_context, task
 
 sys.path.insert(0, "/opt/projet")
 from catalogue import TRAITEMENTS  # noqa: E402
+from historique.base import noter  # noqa: E402
 from moteur import BasePostgres, executer  # noqa: E402
 
 
@@ -45,6 +46,7 @@ def creer(traitement):
                 base=BasePostgres(os.environ["ENTREPOT"], traitement["id"]),
             )
             print("\n".join(resultat["journal"]))
+            noter(traitement["id"], resultat, contexte["params"]["correction"])
             # La page lit ce résultat, même quand le traitement a échoué.
             contexte["ti"].xcom_push(key="resultat", value=resultat)
             if not resultat["ok"]:

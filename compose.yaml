@@ -28,6 +28,7 @@ services:
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       AIRFLOW__API__WORKERS: "1"
       ENTREPOT: postgresql://demo:demo@postgres/entrepot
+      DOSSIER: /opt/projet/donnees/airflow
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - .:/opt/projet:ro
@@ -58,10 +59,10 @@ services:
       interval: 5s
       timeout: 10s
       retries: 30
-  envoi:
+  interne:
     image: point-du-matin-envoi
     build: envoi
-    command: python -u -m envoi.envoyer
+    command: python -u -m interne
     init: true
     depends_on: &base_et_kafka
       postgres:
@@ -72,9 +73,13 @@ services:
       ENTREPOT: postgresql://demo:demo@postgres/entrepot
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
-      - ./envoi:/projet/envoi:ro
+      - .:/projet:ro
     ports:
       - 127.0.0.1:8089:8000
+    healthcheck:
+      test: python -c "import urllib.request as u; u.urlopen('http://localhost:8000/historique')"
+      interval: 5s
+      retries: 20
   suivi:
     image: point-du-matin-envoi
     command: python -u -m envoi.suivre
@@ -83,6 +88,6 @@ services:
     depends_on: *base_et_kafka
     environment: *entrepot
     volumes:
-      - ./envoi:/projet/envoi:ro
+      - .:/projet:ro
 volumes:
   base:

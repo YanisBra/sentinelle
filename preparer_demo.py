@@ -19,8 +19,8 @@ ENREGISTRES = ICI / "diagnostics.json"
 def main():
     avec_llm = "--llm" in sys.argv
     if avec_llm:
-        # Les trois questions partent en même temps : on attend la plus longue, pas la somme.
-        with ThreadPoolExecutor() as groupe:
+        # Les questions partent par cinq.
+        with ThreadPoolExecutor(5) as groupe:
             reponses = groupe.map(lambda t: expliquer(t, executer(t, panne=True)["journal"]), TRAITEMENTS)
             diagnostics = {t["id"]: r for t, r in zip(TRAITEMENTS, reponses)}
     else:
@@ -34,7 +34,7 @@ def main():
         corrige = executer(t, panne=True, correction=d["correction"])
         resultats.append(
             {
-                **{k: t[k] for k in ("id", "nom", "marque", "heure", "campagne", "canal")},
+                **{k: t[k] for k in ("id", "nom", "marque", "heure", "campagne", "canal", "depart")},
                 "envoi": t["envoi"].isoformat(),
                 "urgent": urgent(t),
                 "normal": normal,

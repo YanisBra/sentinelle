@@ -19,11 +19,11 @@ class Envoi(unittest.TestCase):
         evenements = list(imaginer(1, 5000, False))
         self.assertGreater(len(evenements), len(uniques(evenements)))
 
-    def test_l_incident_ne_touche_que_courrielo_apres_3000_emails(self):
+    def test_l_incident_ne_touche_que_courrielo_apres_un_cinquieme(self):
         refus = [e for e in imaginer(1, 5000, True) if e["genre"] == "refuse"]
-        apres = [e for e in refus if e["client"] > 3000]
+        apres = [e for e in refus if e["client"] > 1000]
         self.assertGreater(sum(e["messagerie"] == "Courrielo" for e in apres) / len(apres), 0.9)
-        self.assertLess(len(refus) - len(apres), 60)
+        self.assertLess(len(refus) - len(apres), 30)
 
 
 if __name__ == "__main__":

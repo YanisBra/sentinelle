@@ -40,7 +40,7 @@ addEventListener('DOMContentLoaded', () => {
       : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>Lancer l'envoi</button>
          <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>Lancer avec un incident</button>`;
     boite.innerHTML = `<h2>${titre}</h2><p>«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p>${suivi}${avis}
-      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">Corrige d'abord l'import des clients : sans liste, rien ne part.</span>`}</div>`;
+      <div class="actions">${boutons}${prete || enCours ? '' : `<span class="note">Il faut d'abord corriger l'import des clients : sans liste, rien ne part.</span>`}</div>`;
     const agirEnvoi = (id, action, corps) => { const b = document.getElementById(id); if (b) b.onclick = async () => {
       occupe = true; dessinerEnvoi(e);
       try { await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); }
