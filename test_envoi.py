@@ -11,7 +11,7 @@ def uniques(evenements):
 
 class Envoi(unittest.TestCase):
     def test_chaque_client_recoit_une_seule_reponse(self):
-        clients = Counter(c for c, genre, _ in uniques(imaginer(1, 5000, True)) if genre != "ouvert")
+        clients = Counter(c for c, genre, _ in uniques(imaginer(1, 5000, True)) if genre in ("envoye", "refuse"))
         self.assertEqual(len(clients), 5000)
         self.assertEqual(max(clients.values()), 1)
 

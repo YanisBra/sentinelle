@@ -2,6 +2,8 @@
 import csv
 from datetime import date, datetime
 
+from traitements.contacts import charger_contacts, compter, garder_les_accords, voisin
+
 LIMITE = date(2026, 6, 28)
 
 
@@ -11,7 +13,7 @@ def lire_date(texte, correction):
     return datetime.strptime(texte, "%Y-%m-%d").date()
 
 
-def lancer(fichier, base, journal, correction=None):
+def lancer(marque, fichier, base, journal, correction=None):
     base.execute("CREATE TABLE visites (client INTEGER PRIMARY KEY, derniere_visite DATE NOT NULL)")
     if correction == "lire_dates_jour_mois_annee":
         journal("Correction : les dates écrites jour/mois/année sont acceptées")
@@ -21,9 +23,10 @@ def lancer(fichier, base, journal, correction=None):
             "visites",
             ((l["client"], lire_date(l["derniere_visite"], correction).isoformat()) for l in csv.DictReader(f)),
         )
+    journal(f"{compter(base, 'SELECT COUNT(*) FROM visites')} dernières visites chargées")
 
-    recus = base.execute("SELECT COUNT(*) FROM visites").fetchone()[0]
-    journal(f"{recus} clients chargés")
-    return base.execute(
-        "SELECT COUNT(*) FROM visites WHERE derniere_visite < ?", (LIMITE.isoformat(),)
-    ).fetchone()[0]
+    charger_contacts(marque, voisin(fichier, marque, "contacts"), base, journal, correction)
+    return garder_les_accords(
+        marque, base, journal, correction,
+        "SELECT client FROM visites WHERE derniere_visite < ?", (LIMITE.isoformat(),),
+    )

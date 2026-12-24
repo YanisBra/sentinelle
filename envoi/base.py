@@ -40,15 +40,16 @@ def lire(connexion):
         c.execute(
             """SELECT COUNT(*) FILTER (WHERE genre = 'envoye'),
                       COUNT(*) FILTER (WHERE genre = 'refuse'),
-                      COUNT(*) FILTER (WHERE genre = 'ouvert')
+                      COUNT(*) FILTER (WHERE genre = 'ouvert'),
+                      COUNT(*) FILTER (WHERE genre = 'clic')
                FROM evenements WHERE envoi = %s""",
             (numero,),
         )
-        envoyes, refuses, ouverts = c.fetchone()
+        envoyes, refuses, ouverts, clics = c.fetchone()
         c.execute(
             """WITH derniers AS (
                    SELECT genre, messagerie FROM evenements
-                   WHERE envoi = %s AND genre <> 'ouvert' ORDER BY client DESC LIMIT 1000
+                   WHERE envoi = %s AND genre IN ('envoye', 'refuse') ORDER BY client DESC LIMIT 1000
                )
                SELECT messagerie, COUNT(*), (SELECT COUNT(*) FROM derniers)
                FROM derniers WHERE genre = 'refuse' GROUP BY messagerie ORDER BY COUNT(*) DESC""",
@@ -62,4 +63,4 @@ def lire(connexion):
             alerte = {"taux": round(100 * nombre / lus), "messagerie": refus[0][0],
                       "part": round(100 * refus[0][1] / nombre)}
     return {"numero": numero, "total": total, "statut": statut, "envoyes": envoyes,
-            "refuses": refuses, "ouverts": ouverts, "alerte": alerte}
+            "refuses": refuses, "ouverts": ouverts, "clics": clics, "alerte": alerte}

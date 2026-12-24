@@ -17,5 +17,8 @@ def imaginer(numero, total, incident):
         yield evenement
         if hasard.random() < 0.02:
             yield evenement  # dans la vraie vie, un même message peut arriver deux fois
-        if not refuse and hasard.random() < 0.2:
+        # Taux plausibles pour des clients réguliers : 24 % d'ouvertures, dont un sur dix clique.
+        if not refuse and hasard.random() < 0.24:
             yield {**base, "genre": "ouvert"}
+            if hasard.random() < 0.1:
+                yield {**base, "genre": "clic"}

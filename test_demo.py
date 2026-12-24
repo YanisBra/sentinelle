@@ -43,9 +43,13 @@ class Demo(unittest.TestCase):
 
     def test_une_personne_desabonnee_ne_recoit_rien(self):
         with tempfile.TemporaryDirectory() as dossier:
-            fichier = Path(dossier) / "essai_clients.csv"
-            fichier.write_text("id,email,accord_email\n" + "".join(f"{i},c{i}@exemple.fr,oui\n" for i in range(1, 201)))
-            (Path(dossier) / "essai_desabonnes.csv").write_text("client\n7\n")
+            fichier = Path(dossier) / "verdane_contacts.csv"
+            fichier.write_text(
+                "client,email,telephone,segment,accord_email,accord_sms,accord_push\n"
+                + "".join(f"{i},c{i}@exemple.fr,0639980000,fidele,oui,oui,oui\n" for i in range(1, 201))
+            )
+            # Le client 7 ne veut plus d'emails. Le client 8 ne veut plus de SMS, mais accepte les emails.
+            (Path(dossier) / "verdane_desabonnes.csv").write_text("client,canal\n7,email\n8,sms\n")
             resultat = executer(TRAITEMENTS[0], fichier=fichier)
         self.assertEqual(resultat["destinataires"], 199)
 

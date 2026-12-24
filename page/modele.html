@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentinelle</title>
 <meta name="description" content="Les pannes de la nuit expliquées simplement, avant l'envoi des campagnes.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sentinelle, un projet de Yanis Brahimi">
+<meta property="og:description" content="Les pannes de la nuit expliquées simplement, avant l'envoi des campagnes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23008099'/%3E%3Cpath d='M5 16c5-9 17-9 22 0-5 9-17 9-22 0z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +83,11 @@ strong{font-weight:700}
 .alerte:empty{display:none}
 /* Accueil */
 .accueil{padding-top:56px;text-align:center}
+.pour{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin-bottom:28px}
+.pour span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pour span:empty{display:none}
+.pour svg{height:22px;width:auto}
+.pour svg g{fill:var(--encre);stroke:var(--encre)}
 .moment{font-size:44px;line-height:1;margin-bottom:2px;transform:rotate(-3deg) translateX(-24px)}
 h1{font-weight:400;font-size:46px;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
 h1 strong{color:var(--titre)}
@@ -204,6 +213,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
 <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
 <symbol id="i-date" viewBox="0 0 24 24"><path d="M4.5 5.500h15v14h-15zM4.5 9.500h15M8 3.500v3M16 3.500v3M8 13h3v3H8z"/></symbol>
 <symbol id="i-email" viewBox="0 0 24 24"><path d="M3.5 6h17v12.500h-17zM4 6.500l8 6.5 8-6.5"/></symbol>
+<symbol id="i-push" viewBox="0 0 24 24"><path d="M7 3.5h10v17H7zM10.500 17.500h3M10 7.500h4M10 10.500h4"/></symbol>
 <symbol id="i-SMS" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.500V16H4zM8 10.500h.01M12 10.500h.01M16 10.500h.01"/></symbol>
 </svg>
 
@@ -225,6 +235,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
 
 <main id="haut">
   <section class="accueil cadre">
+    <p class="pour en-ligne">Un projet de Yanis Brahimi<span><!--POUR--></span></p>
     <p class="moment script" aria-hidden="true">ce matin,</p>
     <header aria-live="polite"><h1 id="titre"></h1><p class="resume" id="resume"></p></header>
     <p class="alerte" id="alerte" role="status"></p>
@@ -245,7 +256,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,SFMon
     </div>
     <ul class="etapes">
       <li><h3>La nuit</h3><p>Des programmes préparent les listes de destinataires des campagnes.</p></li>
-      <li><h3>La panne</h3><p>Un fichier arrive abîmé. Le traitement s'arrête et garde son journal.</p></li>
+      <li><h3>La panne</h3><p>Un fichier arrive abîmé, en double ou trop ancien. Le traitement s'arrête et garde son journal.</p></li>
       <li><h3>L'explication</h3><p>Une IA lit le journal et choisit une correction dans une liste écrite et testée à l'avance.</p></li>
       <li><h3>La décision</h3><p>Rien n'est relancé sans l'accord d'une personne.</p></li>
     </ul>
@@ -325,7 +336,7 @@ function dessiner() {
       <span class="etat ${e}">${{ cours: 'En cours', panne: u ? 'En panne, urgent' : 'En panne, on a le temps', reussi: 'Réussi' }[e]}</span>
       <span class="marque">${ICONE(DESSIN(t), 'dessin')}${t.marque}</span>
       <span class="sujet">${t.nom}</span>
-      <span class="infos"><span>${ICONE('i-' + t.canal)}«\u00a0${t.campagne}\u00a0»</span><span>${ICONE('i-date')}${t.canal === 'SMS' ? 'SMS' : 'Email'} ${quand(t)}</span></span>
+      <span class="infos"><span>${ICONE('i-' + t.canal)}«\u00a0${t.campagne}\u00a0»</span><span>${ICONE('i-date')}${{ SMS: 'SMS', push: 'Notification' }[t.canal] || 'Email'} ${quand(t)}</span></span>
       <span class="fleche">${p ? "Voir l'explication" : 'Voir le détail'} ${ICONE('i-fleche')}</span>
     </button></li>`; }).join('')
     + (autres.length ? `<li class="${['trois', 'deux', ''][enCarte.length % 3]}"><div class="carte reste-nuit">

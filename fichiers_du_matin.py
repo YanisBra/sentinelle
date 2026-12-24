@@ -13,13 +13,26 @@ DOSSIER = Path(os.environ.get("DOSSIER", Path(__file__).parent / "donnees"))
 AUJOURDHUI = date(2026, 12, 28)
 ECHELLE = float(os.environ.get("ECHELLE", 1))  # 0.01 pour des tests rapides
 
+PRENOMS = "camille lea manon chloe ines sarah julie emma lucas hugo karim thomas nicolas mehdi antoine paul".split()
+NOMS = "martin bernard petit durand leroy moreau simon laurent garcia roux fournier girard benali nguyen faure blanc".split()
 
-def _hasard(marque):
-    return random.Random(marque["id"])
+# Part des clients dans chaque segment, puis part de ceux qui ont donné leur accord, par canal.
+SEGMENTS = {"nouveau": 0.12, "regulier": 0.38, "fidele": 0.22, "inactif": 0.28}
+ACCORDS = {
+    "nouveau": {"email": 0.70, "sms": 0.42, "push": 0.34},
+    "regulier": {"email": 0.68, "sms": 0.40, "push": 0.27},
+    "fidele": {"email": 0.81, "sms": 0.56, "push": 0.41},
+    "inactif": {"email": 0.52, "sms": 0.27, "push": 0.09},
+}
+CANAUX = ("email", "sms", "push")
 
 
-def _volume(marque):
-    return max(200, int(marque["volume"] * ECHELLE))
+def _hasard(marque, sujet):
+    return random.Random(f"{marque['id']} {sujet}")
+
+
+def _nombre(volume):
+    return max(200, int(volume * ECHELLE))
 
 
 def _ecrire(nom, colonnes, lignes):
@@ -35,49 +48,72 @@ def _ecrire(nom, colonnes, lignes):
     return chemin
 
 
-def clients(marque, panne=False):
-    """Deux pannes possibles, selon la marque :
+def contacts(marque, panne=False):
+    """Les clients de la marque, avec un accord par canal. Deux pannes possibles, selon la marque :
 
     - la colonne « email » a été renommée en « adresse_email » ;
     - la marque a renvoyé un ancien fichier, où les désabonnés ont encore leur accord.
     """
     defaut = marque["defaut"] if panne else None
-    hasard = _hasard(marque)
-    accords = ["oui" if hasard.random() < 0.72 else "non" for _ in range(_volume(marque))]
+    hasard = _hasard(marque, "contacts")
+    segments = hasard.choices(list(SEGMENTS), list(SEGMENTS.values()), k=_nombre(marque["contacts"]))
+    lignes, desabonnes = [], []
+    for client, segment in enumerate(segments, 1):
+        accords = []
+        for canal in CANAUX:
+            accord = hasard.random() < ACCORDS[segment][canal]
+            if accord and hasard.random() < 0.06:
+                desabonnes.append((client, canal))
+                # Un matin normal, la marque a déjà noté presque tous ces désabonnements.
+                deja_note = hasard.random() < 0.95
+                accord = defaut == "retirer_les_desabonnes" or not deja_note
+            accords.append("oui" if accord else "non")
+        email = f"{hasard.choice(PRENOMS)}.{hasard.choice(NOMS)}{client}@exemple.fr"
+        # 06 39 98 : numéros réservés à la fiction, ils n'appartiennent à personne.
+        lignes.append((client, email, f"063998{hasard.randrange(10_000):04d}", segment, *accords))
 
     # Les désabonnements arrivent par l'outil d'envoi, dans un fichier à part.
-    desabonnes = [i for i, accord in enumerate(accords, 1) if accord == "oui" and hasard.random() < 0.06]
-    _ecrire(f"{marque['id']}_desabonnes.csv", ["client"], ([i] for i in desabonnes))
-    if defaut != "retirer_les_desabonnes":
-        # Un matin normal, la marque a déjà noté presque tous ces désabonnements.
-        for i in desabonnes:
-            if hasard.random() < 0.95:
-                accords[i - 1] = "non"
-
-    lignes = ((i, f"client{i}@exemple.fr", accord) for i, accord in enumerate(accords, 1))
+    _ecrire(f"{marque['id']}_desabonnes.csv", ["client", "canal"], desabonnes)
     colonne = "adresse_email" if defaut == "accepter_nouveau_nom_colonne" else "email"
-    return _ecrire(f"{marque['id']}_clients.csv", ["id", colonne, "accord_email"], lignes)
+    return _ecrire(
+        f"{marque['id']}_contacts.csv",
+        ["client", colonne, "telephone", "segment", "accord_email", "accord_sms", "accord_push"],
+        lignes,
+    )
 
 
 def achats(marque, panne=False):
-    """Panne : la caisse a envoyé deux fois une partie des tickets."""
-    hasard, volume = _hasard(marque), _volume(marque)
+    """Les tickets de caisse des 30 derniers jours. Panne : la caisse a envoyé deux fois une partie des tickets."""
+    contacts(marque)
+    hasard, nombre = _hasard(marque, "achats"), _nombre(marque["tickets"])
+    jours = [AUJOURDHUI - timedelta(days=recul) for recul in range(30, 0, -1)]
+    # Plus de monde le samedi, peu le dimanche, magasins fermés à Noël.
+    affluence = [0 if (j.month, j.day) == (12, 25) else {5: 1.8, 6: 0.4}.get(j.weekday(), 1) for j in jours]
+    petit, moyen, grand = marque["panier"]
     lignes = [
-        (f"T{i:06d}", hasard.randint(1, volume // 3), f"{hasard.uniform(2, 18):.2f}")
-        for i in range(1, volume + 1)
+        (
+            f"T{i:06d}",
+            jour.isoformat(),
+            hasard.randint(1, _nombre(marque["contacts"])),
+            f"{hasard.triangular(petit, grand, moyen):.2f}",
+        )
+        for i, jour in enumerate(sorted(hasard.choices(jours, affluence, k=nombre)), 1)
     ]
     if panne:
-        lignes += lignes[-(volume // 14):]
-    return _ecrire(f"{marque['id']}_achats.csv", ["ticket", "client", "montant"], lignes)
+        lignes += lignes[-(nombre // 14):]
+    return _ecrire(f"{marque['id']}_achats.csv", ["ticket", "jour", "client", "montant"], lignes)
 
 
 def visites(marque, panne=False):
-    """Panne : les dates passent de 2026-12-28 à 28/12/2026."""
-    hasard = _hasard(marque)
+    """La dernière visite de chaque client. Panne : les dates passent de 2026-12-27 à 27/12/2026."""
+    contacts(marque)
+    hasard = _hasard(marque, "visites")
 
     def lignes():
-        for i in range(1, _volume(marque) + 1):
-            jour = AUJOURDHUI - timedelta(days=hasard.randint(1, 500))
-            yield i, jour.strftime("%d/%m/%Y") if panne else jour.isoformat()
+        for client in range(1, _nombre(marque["contacts"]) + 1):
+            # Beaucoup de visites récentes, de moins en moins en remontant le temps, sur trois ans au plus.
+            recul = 1 + min(1094, int(hasard.expovariate(1 / 240)))
+            jour = AUJOURDHUI - timedelta(days=recul)
+            yield client, jour.strftime("%d/%m/%Y") if panne else jour.isoformat()
 
     return _ecrire(f"{marque['id']}_visites.csv", ["client", "derniere_visite"], lignes())
