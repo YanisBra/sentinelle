@@ -86,6 +86,7 @@ python3 -m fiabilite.mesurer
 ## Les règles
 
 - Le LLM n'écrit pas de code et ne relance rien : une personne valide.
+- Le LLM ne reçoit que le journal, jamais les fichiers. Les emails et les téléphones cités dans une erreur sont masqués avant.
 - L'urgence est une règle, pas un avis du LLM : moins de 4 heures avant l'envoi.
 - Tout le chargement tient dans une transaction. Si le traitement plante, PostgreSQL garde les dernières bonnes données. Relancer ne crée pas de doublon.
 

@@ -19,26 +19,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier clients reçu a une colonne nommée « adresse_email » alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste de clients n'est pas mise à jour, donc la campagne « Vente privée d'hiver » prévue à 10:00 ne peut pas partir tant que l'import n'est pas relancé et réussi.",
+    "cause": "Le fichier des clients a changé : la colonne qui s'appelait « email » s'appelle maintenant « adresse_email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été mise à jour. Tant que l'import n'est pas relancé, la campagne « Vente privée d'hiver » prévue à 10:00 risque de partir avec une liste ancienne, ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients et que le nombre de clients importés est cohérent avec le fichier reçu.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients et que les accords d'envoi (email, SMS, notifications) sont toujours bien pris en compte.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier clients reçu a une colonne nommée « adresse_email » alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté dès le début.",
-    "consequence": "Les clients n'ont pas été importés, donc la liste d'envoi de la « Vente privée d'hiver » n'est pas à jour. L'email prévu aujourd'hui à 10:00 risque de ne pas partir si on ne relance pas l'import avant.",
+    "cause": "Le fichier des clients a changé : la colonne qui s'appelait « email » s'appelle maintenant « adresse_email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été mise à jour. Si elle reste ainsi, l'email « Vente privée d'hiver » prévu aujourd'hui à 10:00 risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients importés et que les colonnes d'accord (email, sms, push) sont bien lues.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients et que le nombre de clients importés est cohérent avec le fichier d'origine.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "Les clients n'ont pas été importés, donc la liste d'envoi de la « Vente privée d'hiver » n'est pas à jour. Tant que ce n'est pas réglé, l'envoi prévu à 10:00 est menacé.",
+    "cause": "Le fichier des clients a changé : la colonne qui contenait les adresses email s'appelle maintenant « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été importée, donc l'envoi de l'email « Vente privée d'hiver » prévu à 10:00 n'a pas de liste à jour. Sans nouvel import, l'envoi risque d'être retardé ou de partir avec d'anciennes données.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies et que les colonnes d'accord (email, SMS, notifications) sont correctement lues avant de valider l'envoi.",
+    "a_verifier": "Après la relance, contrôlez que les adresses email sont bien remplies et que les colonnes d'accord (email, SMS, push) sont toujours bien prises en compte avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -64,26 +64,26 @@
   ],
   "essais": [
    {
-    "cause": "La colonne des adresses s'appelle désormais « adresse_email » dans le fichier reçu, alors que le traitement cherchait une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté dès la première ligne.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Tant que le traitement n'est pas relancé, la campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier reçu contient maintenant une colonne nommée « adresse_email » alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans liste à jour, ou de ne pas partir, si le problème reste en place.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôlez que le traitement va jusqu'au bout et que les adresses de la liste sont bien remplies. Je suppose que ce changement de nom est le seul problème, car le journal n'en montre pas d'autre.",
+    "a_verifier": "Contrôlez, une fois le traitement relancé, que la colonne « adresse_email » contient bien des adresses email et que la liste importée est complète avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été importée. Tant que ce n'est pas réglé, la campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, n'a pas de liste à jour pour partir.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email » alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été chargée. Tant que ce n'est pas réglé, la campagne « Préparer le printemps » prévue le 29/12/2026 à 14:00 risque de partir sans liste à jour, ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôler que le traitement va au bout et que les adresses de la liste importée sont bien remplies. Je suppose que ce changement de nom est le seul problème, car le journal ne montre que la première erreur.",
+    "a_verifier": "Contrôler que la colonne « adresse_email » contient bien les adresses de courriel des clients (je le suppose d'après son nom), puis que la liste chargée après la relance est complète.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email » alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté dès cette ligne.",
-    "consequence": "La liste de clients n'a pas été importée, donc la campagne « Préparer le printemps » n'a pas de liste à jour pour l'envoi prévu demain à 14:00. Je suppose qu'elle ne partirait pas, ou partirait avec une ancienne liste, si rien n'est corrigé.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email » alors que le traitement cherche une colonne « email ». Il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "Les clients ne sont pas importés, donc la liste d'envoi de la campagne « Préparer le printemps » n'est pas à jour. Si rien n'est fait, l'envoi du 29/12/2026 à 14:00 est à risque.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôlez que la colonne « adresse_email » contient bien des adresses email et que le nombre de clients importés semble normal avant de valider l'envoi.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien présentes et correctes pour les clients importés, avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -109,26 +109,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier des clients reçu contient maintenant une colonne nommée « adresse_email », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été mise à jour. Si on ne la relance pas avant l'envoi prévu demain à 10:00, la campagne « Vos lectures reprennent » risque de partir sans données à jour, ou de ne pas partir.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "Les clients ne sont pas importés, donc la liste d'envoi de la campagne « Vos lectures reprennent » n'est pas à jour. Si rien n'est corrigé, l'email prévu le 29/12/2026 à 10:00 risque de partir avec une liste incomplète ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôler que la colonne « adresse_email » contient bien les adresses des clients et que la liste chargée a un nombre de clients cohérent avec d'habitude.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients importés et que les colonnes d'accord (email, SMS, push) sont toujours respectées.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier clients reçu a changé : la colonne qui s'appelait « email » s'appelle maintenant « adresse_email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "Les clients n'ont pas été importés, donc la liste d'envoi n'est pas à jour. Si ce n'est pas réglé avant l'envoi prévu le 29/12/2026 à 10:00, la campagne « Vos lectures reprennent » risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier clients reçu contient maintenant une colonne nommée « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "Les clients ne sont pas importés, donc la liste d'envoi de la campagne « Vos lectures reprennent » n'est pas à jour. Si l'import n'est pas relancé avant l'envoi prévu demain à 10:00, l'email risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients importés, et que les accords d'envoi (accord_email) sont bien pris en compte.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies pour les clients importés et que les colonnes d'accord (email, SMS, push) sont toujours bien lues.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients a changé : la colonne qui s'appelait « email » s'appelle maintenant « adresse_email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été mise à jour. Si on ne corrige pas, la campagne « Vos lectures reprennent » prévue le 29/12/2026 à 10:00 risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "La colonne qui contient les adresses email s'appelle maintenant « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été mise à jour. Si ce n'est pas réglé, la campagne « Vos lectures reprennent » prévue le 29/12/2026 à 10:00 risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler que « adresse_email » contient bien les adresses email des clients, et que les colonnes d'accord (email, SMS, push) sont bien reprises après la relance.",
+    "a_verifier": "Contrôler que, après la relance, les adresses email sont bien remplies pour les clients et que les accords d'envoi d'email (accord_email) sont toujours bien pris en compte.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -154,26 +154,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier d'achats contient des tickets en double : 361 lignes sont des copies exactes d'un ticket déjà présent. Le traitement s'est arrêté au ticket T003240, car il refuse d'enregistrer deux fois le même ticket.",
-    "consequence": "Les points de fidélité de Café Lunaire n'ont pas été calculés. La campagne « Un café offert » (envoi prévu demain à 09:00) risque de partir sans ces points, ou d'être retardée, si rien n'est corrigé avant.",
+    "cause": "Le fichier d'achats contient 361 tickets copiés à l'identique. Le traitement s'est arrêté quand il a rencontré le ticket T003240 une seconde fois, car chaque ticket ne doit apparaître qu'une fois.",
+    "consequence": "Les points de fidélité ne sont pas calculés. La campagne « Un café offert » dépend de ce calcul, donc son envoi prévu demain à 09:00 est menacé tant que le traitement n'est pas relancé.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que le ticket T003240 et tous les autres doublons sont bien des copies identiques, et que le nombre de tickets conservés (3961 moins 361) paraît juste avant de valider.",
+    "a_verifier": "Contrôler que les copies écartées sont bien identiques en tout point au ticket gardé, pour ne pas perdre un vrai achat, et que le nombre de tickets restants est cohérent avec le fichier reçu.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier d'achats contient des tickets en double. Sur 3961 lignes, 361 sont des copies exactes d'un ticket déjà présent. Le traitement s'est arrêté sur le ticket T003240, car chaque ticket ne doit apparaître qu'une fois.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas corrigé, la campagne « Un café offert » prévue demain à 09:00 risque de partir sans les points à jour, ou de ne pas partir.",
+    "cause": "Le fichier d'achats contient des tickets en double : 361 lignes sont des copies exactes d'un ticket déjà présent. Le traitement s'est arrêté quand il a rencontré le ticket T003240 une deuxième fois, car un même numéro de ticket ne peut être enregistré qu'une seule fois.",
+    "consequence": "Les points de fidélité de Café Lunaire n'ont pas été calculés. Tant que ce n'est pas réglé, la campagne « Un café offert » (envoi prévu le 29/12/2026 à 09:00) risque de s'appuyer sur des points absents ou pas à jour, ou d'être retardée.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que le ticket T003240 est bien une copie exacte et que, après la relance, le nombre de lignes retenues correspond à celui du fichier moins les 361 copies.",
+    "a_verifier": "Contrôler qu'après la relance il ne reste aucun numéro de ticket en double avec un contenu différent, et que le nombre de tickets conservés correspond bien aux lignes reçues moins les 361 copies.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier d'achats contient 361 tickets recopiés à l'identique. Le calcul s'est arrêté à la ligne 3601, sur le ticket T003240, parce qu'il existait déjà et que le système refuse deux fois le même ticket.",
-    "consequence": "Les points de fidélité de Café Lunaire n'ont pas été calculés. La campagne « Un café offert », prévue le 29/12/2026 à 09:00, risque de partir sans ces points ou d'être retardée si le calcul n'est pas refait avant.",
+    "cause": "Le fichier d'achats contient des tickets en double : 361 lignes sont des copies exactes de tickets déjà présents. Le traitement s'est arrêté au ticket T003240, car il refuse d'enregistrer deux fois le même ticket.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. La campagne « Un café offert », prévue demain à 09:00, risque de partir sans ces points ou d'être retardée si le calcul n'est pas relancé à temps.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Vérifier après la relance que chaque ticket n'est compté qu'une fois, soit 3600 tickets d'après le journal (3961 moins 361 copies), et que le calcul est terminé avant l'envoi de la campagne.",
+    "a_verifier": "Contrôler qu'après le retrait des copies il reste bien un exemplaire de chaque ticket (environ 3600 lignes, si les 361 copies sont toutes identiques) et qu'aucun achat réel n'a disparu.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -199,26 +199,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier d'achats contient deux fois le même ticket, T000040, à l'identique. Le calcul n'accepte pas qu'un ticket apparaisse deux fois, donc il s'est arrêté à la dernière ligne (1201).",
+    "cause": "Le fichier contient un ticket (T000040) présent deux fois à l'identique. Le traitement refuse d'enregistrer deux fois le même ticket, donc il s'est arrêté à la dernière ligne (1201).",
+    "consequence": "Les points de fidélité ne sont pas calculés pour l'instant. Si rien n'est corrigé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 risque de partir sans ces points ou d'être retardé.",
+    "correction": "garder_un_seul_exemplaire",
+    "a_verifier": "Contrôler que la ligne en double est bien une copie exacte du ticket T000040 et que ce ticket n'est plus compté qu'une seule fois après la relance.",
+    "avis": "juste",
+    "nombres_inventes": []
+   },
+   {
+    "cause": "Le fichier reçu contient deux fois le même ticket d'achat (T000040), à l'identique. Le calcul n'accepte qu'une seule fois chaque ticket, donc il s'est arrêté à la dernière ligne (1201).",
+    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 ne pourra pas s'appuyer sur ces points.",
+    "correction": "garder_un_seul_exemplaire",
+    "a_verifier": "Contrôler que la copie du ticket T000040 est bien identique à l'original, et que ce ticket n'est ensuite compté qu'une seule fois dans les points.",
+    "avis": "juste",
+    "nombres_inventes": []
+   },
+   {
+    "cause": "Le fichier contient un ticket (T000040) présent deux fois, en copie exacte. Le traitement refuse d'enregistrer deux fois le même ticket, donc il s'est arrêté à la dernière ligne (1201).",
     "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 risque de partir sans ces points, ou de ne pas partir.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que le ticket T000040 n'est bien compté qu'une seule fois et que la copie était vraiment identique à l'original.",
-    "avis": "juste",
-    "nombres_inventes": []
-   },
-   {
-    "cause": "Le fichier contient deux fois le même ticket, T000040, copié à l'identique (1201 lignes reçues, dont 1 copie exacte). Le traitement n'accepte pas qu'un même ticket soit enregistré deux fois, donc il s'est arrêté à la dernière ligne.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 risque de partir sans ces points, ou d'être retardé.",
-    "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que le ticket T000040 n'est compté qu'une fois et que les points des autres clients sont inchangés, avant de valider.",
-    "avis": "juste",
-    "nombres_inventes": []
-   },
-   {
-    "cause": "Le fichier d'achats contient deux fois le même ticket, T000040, à l'identique. Le système refuse d'enregistrer deux fois le même numéro de ticket, donc le calcul des points s'est arrêté à la dernière ligne (1201).",
-    "consequence": "Les points de fidélité ne sont pas calculés. Si rien n'est corrigé, la campagne « Un livre offert » prévue le 29/12/2026 à 11:00 risque de partir sans ces points, ou d'être retardée.",
-    "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que le ticket T000040 n'apparaît plus qu'une seule fois et que les points de ce client ne sont pas comptés en double.",
+    "a_verifier": "Contrôler que la ligne en double du ticket T000040 est bien identique à l'autre, et qu'après relance il reste 1200 achats comptés, sans autre erreur.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -244,26 +244,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu contient 5600 lignes, dont 2800 sont des copies exactes de tickets déjà présents. Le traitement s'est arrêté dès le premier ticket en double (T000001), car chaque ticket ne peut être enregistré qu'une seule fois.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Tant que ce n'est pas corrigé, la campagne « Points doublés » prévue par SMS aujourd'hui à 18:00 n'a pas de points à utiliser et risque de ne pas partir à l'heure.",
+    "cause": "Le fichier contient 2800 tickets en double, copiés à l'identique sur 5600 lignes. Le traitement s'est arrêté dès qu'il a rencontré le ticket T000001 une deuxième fois, car chaque ticket ne peut être enregistré qu'une seule fois.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Sans ce calcul, la campagne « Points doublés » prévue par SMS aujourd'hui à 18:00 ne peut pas partir avec des données justes.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler après la relance qu'il reste bien un seul exemplaire de chaque ticket et que les points ne sont pas comptés en double.",
+    "a_verifier": "Contrôler que les 2800 lignes en double sont bien des copies exactes et qu'il reste 2800 tickets, chacun compté une seule fois, avant de valider les points.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier d'achats contient 2800 tickets en double, copiés à l'identique. Le traitement s'est arrêté dès le premier ticket répété (T000001), car la base refuse d'enregistrer deux fois le même numéro de ticket.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Si le traitement n'est pas relancé avec succès avant 18:00, le SMS « Points doublés » prévu aujourd'hui risque de partir sans points à jour ou d'être retardé.",
+    "cause": "Le fichier reçu contient 2800 tickets en double, copiés à l'identique. Le traitement a buté sur le ticket T000001, déjà présent, et s'est arrêté, car un même ticket ne peut être enregistré qu'une fois.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Sans ce calcul, la campagne « Points doublés » (SMS prévu aujourd'hui à 18:00) risque de partir en retard ou sans les bons points.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler après la relance que chaque ticket n'est compté qu'une seule fois (donc pas 5600 achats) et que les points affichés pour quelques clients ne sont pas gonflés.",
+    "a_verifier": "Contrôler après la relance que chaque ticket n'est compté qu'une fois et que les points de quelques clients correspondent bien à leurs achats, avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier d'achats contient 2800 tickets en double, copiés à l'identique. Le traitement s'est arrêté dès le premier doublon (le ticket T000001), car chaque ticket ne peut apparaître qu'une seule fois.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » n'a pas de points à annoncer et son envoi de SMS prévu aujourd'hui à 18:00 est en danger.",
+    "cause": "Le fichier d'achats contient 2800 tickets en double, copiés à l'identique sur 5600 lignes. Le traitement s'est arrêté à la 2801e ligne, car le ticket T000001 existait déjà et chaque ticket ne peut apparaître qu'une fois.",
+    "consequence": "Les points de fidélité de Maison Salvine n'ont pas été calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » prévue ce soir à 18:00 risque de partir sans points à jour, ou de ne pas partir.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôlez que les tickets en double sont bien des copies exactes, puis que les points recalculés ne sont comptés qu'une fois par ticket avant de valider l'envoi.",
+    "a_verifier": "Contrôler qu'après la relance, chaque ticket n'est compté qu'une seule fois et que les points obtenus ne sont pas deux fois trop élevés, avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -288,26 +288,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 10/04/2025 », écrit autrement. Il ne savait pas lire cette date et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de destinataires à qui écrire.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2025-04-10), mais il a trouvé « 10/04/2025 », écrite jour/mois/année. Il ne savait pas la lire et s'est arrêté dès cette date.",
+    "consequence": "La liste « Clients à relancer » pour Vélo Boréal n'a pas été produite. Sans elle, le SMS de la campagne « Révision d'hiver », prévu le 31/12/2026 à 11:00, n'a pas de destinataires.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que « 10/04/2025 » est bien lu comme le 10 avril et non le 4 octobre (je suppose que le fichier écrit le jour en premier), puis que la liste obtenue semble complète.",
+    "a_verifier": "Contrôler que « 10/04/2025 » est bien lue comme le 10 avril (je suppose que c'est jour/mois) et non le 4 octobre, et que les autres dates du fichier suivent le même format.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites « année-mois-jour », mais il a trouvé « 10/04/2025 », écrite « jour/mois/année ». Il ne l'a pas comprise et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » pour Vélo Boréal n'a pas été produite. Tant qu'elle manque, le SMS « Révision d'hiver » prévu le 31/12/2026 à 11:00 ne peut pas partir avec les bons destinataires.",
+    "cause": "Le fichier contient maintenant des dates écrites jour/mois/année, comme 10/04/2025. Le traitement n'attendait que des dates écrites année-mois-jour. Il ne les a pas reconnues et s'est arrêté dès cette date.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de liste à utiliser.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates sont lues dans le bon sens (par exemple, que « 10/04/2025 » donne bien le 10 avril et non le 4 octobre) et que la liste obtenue est complète.",
+    "a_verifier": "Après la relance, contrôler que des dates comme 10/04/2025 sont bien lues comme le 10 avril (et non le 4 octobre) et que la liste obtenue est complète.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites en année-mois-jour, mais il a trouvé une date écrite en jour/mois/année (« 10/04/2025 »). Il ne a pas su la lire et s'est arrêté dès le début.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de destinataires et risque de ne pas partir.",
+    "cause": "Le traitement a rencontré une date écrite jour/mois/année (« 10/04/2025 »), alors qu'il attendait l'ordre année-mois-jour. Il n'a pas su la lire et s'est arrêté dès cette date.",
+    "consequence": "La liste « Clients à relancer » pour Vélo Boréal n'a pas été produite. Tant qu'elle manque, la campagne « Révision d'hiver » (SMS du 31/12/2026 à 11:00) n'a pas de destinataires à jour.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates sont lues dans le bon sens (par exemple « 10/04/2025 » doit donner le 10 avril et non le 4 octobre) et que la liste obtenue semble complète.",
+    "a_verifier": "Contrôler que des dates comme « 10/04/2025 » sont bien lues comme le 10 avril et non le 4 octobre, et que la liste obtenue est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -332,26 +332,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 03/10/2026 », écrite jour/mois/année. Il ne l'a pas reconnue et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'email « Partir en février », prévu le 31/12/2026 à 09:00, risque de partir incomplet ou de ne pas partir.",
+    "cause": "Le traitement attendait des dates écrites en année-mois-jour (comme 2026-10-03). Il a trouvé « 03/10/2026 », écrite en jour/mois/année, et il s'est arrêté, car il ne sait pas lire ce format.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, l'email « Partir en février », prévu le 31/12/2026 à 09:00, n'a pas de destinataires et risque de ne pas partir à l'heure.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates ambiguës comme 03/10/2026 sont bien lues comme le 3 octobre (je suppose que le fichier utilise partout jour/mois/année), et que la liste obtenue est complète avant l'envoi.",
+    "a_verifier": "Contrôler que « 03/10/2026 » est bien lue comme le 3 octobre et non le 10 mars, et que la liste obtenue contient bien tous les clients attendus.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites « année-mois-jour », mais il a trouvé une date écrite « jour/mois/année » (03/10/2026). Il ne l'a pas comprise et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne « Partir en février », prévue le 31/12/2026 à 09:00, ne peut pas partir avec les bons destinataires.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2026-10-03). Il a trouvé « 03/10/2026 », écrite jour/mois/année, ne l'a pas reconnue et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a pas de destinataires à jour.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que 03/10/2026 est bien lu comme le 3 octobre et non le 10 mars, et que la liste obtenue est complète avant de valider l'envoi.",
+    "a_verifier": "Vérifier que « 03/10/2026 » est bien lue comme le 3 octobre (et non le 10 mars), et que la liste obtenue contient les clients attendus.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé une date écrite jour/mois/année (03/10/2026). Il ne a pas su la lire et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février » (envoi prévu le 31/12/2026 à 09:00) n'a donc pas de liste à jour et risque de partir en retard ou sans ces clients.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, comme 2026-10-03. Il a trouvé « 03/10/2026 », écrite autrement, et il s'est arrêté. Je suppose que cette date se lit 3 octobre, car le journal ne le précise pas.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne « Partir en février » ne peut pas partir comme prévu le 31/12/2026 à 09:00.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates sont bien lues dans le sens jour/mois/année (03/10/2026 doit être le 3 octobre, et non le 10 mars) et que la liste produite est complète.",
+    "a_verifier": "Après la relance, contrôlez que les dates comme 03/10/2026 sont bien lues comme jour/mois/année (3 octobre, pas 10 mars) et que la liste obtenue est complète.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -376,26 +376,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2025-08-27). Il a trouvé une date écrite jour/mois/année, « 27/08/2025 », ne l'a pas comprise et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, n'a pas de destinataires et risque de ne pas partir.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2025-08-27). Il a trouvé une date écrite jour/mois/année, « 27/08/2025 », et s'est arrêté, car il ne sait pas lire ce format.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas corrigé, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, n'a pas de liste de destinataires et risque de ne pas partir.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Après le nouveau lancement, contrôlez que les dates jour/mois/année sont lues dans le bon sens (par exemple 27/08/2025 pour le 27 août) et que la liste obtenue n'est pas vide ni anormalement courte.",
+    "a_verifier": "Après la relance, contrôlez que les dates sont bien lues dans le sens jour/mois/année (par exemple « 27/08/2025 » = 27 août 2025) et que la liste de clients obtenue est complète et plausible.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2025-08-27). Il a rencontré une date écrite jour/mois/année (27/08/2025) et s'est arrêté, car il ne sait pas la lire.",
-    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, la campagne « Votre salon vous attend » risque de ne pas partir le 31/12/2026 à 10:00.",
+    "cause": "Le traitement s'attendait à des dates écrites année-mois-jour, mais il a trouvé une date écrite jour/mois/année (27/08/2025). Il ne l'a pas comprise et s'est arrêté. Je suppose que le fichier de départ a changé de façon d'écrire les dates.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, risque de partir sans destinataires à jour, ou de ne pas partir.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates lues après la relance sont correctes, par exemple que 27/08/2025 est bien comprise comme le 27 août 2025, et que la liste obtenue est complète.",
+    "a_verifier": "Contrôler que les dates sont bien lues dans le bon sens (27/08/2025 = 27 août 2025) et que la liste obtenue est complète avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a rencontré une date écrite « 27/08/2025 » (jour/mois/année), alors qu'il n'attendait que des dates écrites année-mois-jour. Il ne savait pas la lire et s'est arrêté.",
-    "consequence": "La liste des clients à relancer n'a pas été produite. Tant qu'elle manque, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, risque de partir sans cette liste ou de ne pas partir.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé une date écrite jour/mois/année (27/08/2025). Il ne l'a pas comprise et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'envoi de « Votre salon vous attend », prévu le 31/12/2026 à 10:00, ne peut pas partir tel quel.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Après le nouveau lancement, contrôlez sur quelques clients que les dates sont bien lues dans le bon sens (jour puis mois), par exemple une date comme 03/04, et que la liste obtenue n'est pas vide.",
+    "a_verifier": "Contrôler après la relance que toutes les dates de la liste sont bien lues dans le sens jour/mois/année, surtout celles où jour et mois pourraient être confondus (par exemple 03/04/2026), et que la liste n'est pas vide.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -422,26 +422,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu contient 127 personnes désabonnées qui ont encore leur accord pour les courriels, soit 5,9 % des accords, alors que la limite est de 1 %. Le traitement s'est arrêté par sécurité. Le journal n'explique pas pourquoi ces accords sont restés dans le fichier.",
-    "consequence": "Les clients n'ont pas été chargés. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, ne peut pas partir tant que le chargement n'est pas relancé avec succès. Si elle partait quand même, elle risquerait de toucher des personnes désabonnées (supposition).",
+    "cause": "Le fichier de clients reçu contient 127 personnes qui se sont désabonnées mais dont l'accord d'envoi est resté coché. Cela fait 5,9 % des accords, alors que la limite est de 1 %, donc le traitement s'est arrêté par sécurité.",
+    "consequence": "Les clients n'ont pas été importés, donc la liste de la campagne « Tout pour la neige » n'est pas à jour. L'envoi prévu aujourd'hui à 12:00 risque d'être retardé ou de partir avec une ancienne liste (c'est une supposition).",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler après la relance que les 127 personnes désabonnées ont bien disparu de la liste et que le nombre de contacts avec accord courriel (2144 avant) reste cohérent, avant de valider l'envoi de 12:00.",
+    "a_verifier": "Contrôler que les personnes retirées sont bien toutes désabonnées et que la liste restante est encore correcte pour l'envoi avant de valider.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier de clients reçu contient 127 personnes désabonnées qui ont pourtant encore leur accord pour les emails. Cela représente 5,9 % des accords, alors que la limite est de 1 %. Le traitement s'est donc arrêté par sécurité.",
-    "consequence": "La liste des clients n'a pas été mise à jour. Je suppose que, sans relance avant l'envoi de « Tout pour la neige » prévu aujourd'hui à 12:00, la campagne risque de partir avec une ancienne liste ou de ne pas partir.",
+    "cause": "Le fichier reçu contient 127 personnes désabonnées qui ont pourtant encore leur accord pour les emails. Cela représente 5,9 % des accords, alors que la limite est de 1 %, donc le traitement s'est arrêté pour éviter d'écrire à des gens qui ont refusé.",
+    "consequence": "Les clients ne sont pas importés, donc la campagne « Tout pour la neige » n'a pas sa liste à jour. Si le problème n'est pas réglé avant l'envoi prévu à 12:00, l'email ne peut pas partir sans risque.",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler que les 127 personnes retirées sont bien désabonnées, puis que le nombre de contacts avec accord email reste cohérent après la relance.",
+    "a_verifier": "Contrôler après la relance que les 127 personnes désabonnées ne figurent plus dans la liste et que le nombre de contacts avec accord email reste cohérent avec les 2144 de départ, moins ces personnes.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier reçu contient 127 personnes désabonnées qui ont pourtant encore leur accord pour l'email. Cela représente 5,9 % des accords, alors que la limite est de 1 %. Le traitement s'est donc arrêté pour éviter d'écrire à des gens qui ne le veulent plus.",
-    "consequence": "Les 3200 contacts n'ont pas été importés, donc la campagne « Tout pour la neige » n'a pas de liste à jour. Si l'import n'est pas refait avant l'envoi prévu aujourd'hui à 12:00, l'envoi risque de ne pas partir ou de partir sans cette liste.",
+    "cause": "Le fichier reçu contient 127 personnes désabonnées qui ont pourtant encore leur accord pour recevoir des emails. Cela représente 5,9 % des accords, alors que la limite est de 1 %. Le traitement s'est donc arrêté par sécurité.",
+    "consequence": "Les clients n'ont pas été importés. Tant que le traitement n'est pas relancé avec succès, la campagne « Tout pour la neige » n'a pas de liste à jour et son envoi prévu aujourd'hui à 12:00 est menacé.",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler après la relance que les 127 personnes désabonnées ont bien disparu de la liste et que les personnes toujours abonnées y sont encore.",
+    "a_verifier": "Contrôler après la relance que les personnes désabonnées ne figurent plus dans la liste et que le nombre de contacts avec accord email reste cohérent avec les 2144 d'origine, moins les 127 retirés.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -468,26 +468,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu contient 75 personnes désabonnées qui ont pourtant encore un accord email. C'est 2,4 % des accords, et la limite est de 1 %. Le traitement s'est arrêté par précaution. Le journal n'explique pas pourquoi ces désabonnements n'ont pas été pris en compte dans le fichier.",
-    "consequence": "Les 4800 contacts n'ont pas été importés. Tant que ce n'est pas réglé, la campagne « Vente privée d'hiver » n'a pas de liste à jour et son envoi prévu à 10:00 est menacé. Il serait aussi risqué d'écrire à des personnes désabonnées.",
+    "cause": "Le fichier reçu contient 75 personnes désabonnées qui ont pourtant encore leur accord pour les emails. Cela représente 2,4 % des accords, au-delà de la limite de 1 %, donc le traitement s'est arrêté par sécurité.",
+    "consequence": "La liste de clients n'a pas été mise à jour. Je suppose que la campagne « Vente privée d'hiver » de 10:00 ne peut pas partir avec une liste à jour tant que l'import n'est pas refait. Elle risque aussi d'écrire à des personnes désabonnées.",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler après la relance que l'import est bien réussi, que plus aucune personne désabonnée ne reste dans la liste d'envoi et que le nombre de contacts avec accord email reste cohérent avant l'envoi de 10:00.",
+    "a_verifier": "Contrôler après la relance que l'import se termine sans erreur et que les 75 personnes désabonnées ne figurent plus parmi les contacts avec accord email, avant de valider l'envoi de 10:00.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier de clients reçu contient 75 personnes qui se sont désabonnées mais qui ont encore leur accord pour les emails. Cela représente 2,4 % des accords, alors que la limite est de 1 %, donc le traitement s'est arrêté par sécurité. Le journal n'explique pas pourquoi ces désabonnements n'ont pas été pris en compte dans le fichier.",
-    "consequence": "Les 4 800 contacts n'ont pas été importés, donc la liste d'envoi de la « Vente privée d'hiver » n'est pas à jour. Sans nouvelle tentative réussie, l'envoi prévu aujourd'hui à 10:00 risque d'être retardé ou de partir sans liste à jour.",
+    "cause": "Le fichier de clients reçu contient 75 personnes désabonnées qui ont pourtant encore leur accord pour les emails, soit 2,4 % des accords, alors que la limite est de 1 %. Le traitement s'est arrêté par sécurité et n'a pas terminé l'import.",
+    "consequence": "La liste de clients n'est pas mise à jour pour la campagne « Vente privée d'hiver », prévue ce jour à 10:00. Je suppose que l'envoi ne peut pas partir avec une liste fiable tant que l'import n'est pas relancé et réussi.",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler après la relance que les 75 personnes désabonnées ne sont plus dans la liste et que le nombre de contacts avec accord email est cohérent avant de valider l'envoi.",
+    "a_verifier": "Contrôler que le nouvel import se termine sans erreur avant 10:00 et que les 75 personnes désabonnées ne figurent plus dans la liste des accords email.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier de clients reçu contient 75 personnes désabonnées qui y figurent encore comme ayant donné leur accord pour les emails. Cela représente 2,4 % des accords, alors que la limite est de 1 %, donc le traitement s'est arrêté par sécurité.",
-    "consequence": "Les 4800 contacts n'ont pas été mis à jour. Tant que le problème n'est pas réglé, la campagne « Vente privée d'hiver » prévue aujourd'hui à 10:00 risque de ne pas partir à l'heure. Elle ne doit pas partir avec des personnes désabonnées.",
+    "cause": "Le fichier de clients reçu contient 75 personnes désabonnées qui ont pourtant encore leur accord pour recevoir des emails. Cela représente 2,4 % des accords, alors que la limite est de 1 %, donc le traitement s'est arrêté par sécurité.",
+    "consequence": "La liste de clients n'a pas été mise à jour pour la campagne « Vente privée d'hiver », prévue aujourd'hui à 10:00. Je suppose que, sans nouveau traitement réussi, l'envoi sera retardé ou partira avec une liste non à jour.",
     "correction": "retirer_les_desabonnes",
-    "a_verifier": "Contrôler, après la relance, que le traitement se termine sans erreur et que plus aucune personne désabonnée ne reste dans la liste des accords email avant de valider l'envoi.",
+    "a_verifier": "Contrôler après la relance que le traitement a bien réussi et qu'aucune personne désabonnée ne reste dans la liste des accords email avant l'envoi de 10:00.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -513,26 +513,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu ne contient plus de colonne avec les adresses email : il y a seulement client, telephone, segment et les accords email, SMS et push. Le traitement cherchait cette colonne, ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste de clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, ne peut pas s'appuyer sur cette liste. Je suppose que l'envoi sera retardé ou bloqué tant que le fichier n'est pas corrigé.",
+    "cause": "Le fichier reçu ne contient plus de colonne avec les adresses email. Il a seulement les colonnes client, telephone, segment et les trois accords. Le traitement cherchait une colonne « email », ne l'a pas trouvée et s'est arrêté. Je suppose que la colonne a été retirée ou renommée à la source.",
+    "consequence": "La liste de clients n'a pas été importée. La campagne email « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans liste à jour, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer si les adresses email ont été retirées du fichier de Verdane Jardins ou seulement oubliées à l'export, avant de relancer.",
+    "a_verifier": "Demander à un data engineer si le fichier d'origine contient bien les adresses email, et sous quel nom de colonne, avant de relancer l'import.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne « email » dans le fichier clients, mais elle n'y est plus. Le fichier reçu contient seulement : client, telephone, segment, accord_email, accord_sms et accord_push. Le traitement s'est donc arrêté.",
-    "consequence": "Les clients n'ont pas été importés. La campagne email « Préparer le printemps », prévue le 29/12/2026 à 14:00, n'a pas de liste d'adresses à jour. Elle risque de ne pas partir ou de partir avec une liste incomplète.",
+    "cause": "Le fichier reçu ne contient plus de colonne avec les adresses électroniques. On y trouve seulement le client, le téléphone, le segment et les accords de contact. Le traitement cherchait cette colonne, ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de ne pas partir ou de partir sans données à jour.",
     "correction": "aucune",
-    "a_verifier": "Demandez à un data engineer si le fichier de Verdane Jardins a été envoyé sans les adresses email, ou si ces adresses sont sous un autre nom de colonne, avant de valider l'envoi.",
+    "a_verifier": "Contrôler auprès de la personne qui a produit le fichier si les adresses y figurent encore, sous quel nom, car « adresse_email » n'apparaît pas dans les colonnes reçues, puis prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier reçu ne contient aucune colonne avec les adresses email : on y trouve seulement client, telephone, segment et les trois colonnes d'accord. Le traitement cherchait une colonne « email », ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste de clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans liste à jour ou de ne pas partir.",
+    "cause": "Le fichier reçu ne contient plus de colonne avec les adresses email des clients : on y trouve seulement client, telephone, segment et les trois accords. Le traitement cherchait cette colonne, ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Préparer le printemps », prévue par email le 29/12/2026 à 14:00, risque de partir en retard ou de ne pas partir si le fichier n'est pas corrigé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec la source du fichier si les adresses email ont été retirées de l'export ou si elles sont sous un autre nom, car la colonne « adresse_email » n'apparaît pas non plus dans le journal.",
+    "a_verifier": "Contrôler auprès de Verdane Jardins si le fichier contient bien les adresses email sous un autre nom, car le journal n'en montre aucune, puis prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -558,26 +558,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu ne contient plus la colonne « accord_email » que le traitement attend. Il a seulement « optin », « accord_sms » et « accord_push ». Le traitement s'est donc arrêté dès qu'il a cherché cette colonne. Je suppose que « optin » remplace « accord_email », mais le journal ne le confirme pas.",
-    "consequence": "La liste de clients n'est pas à jour, donc la campagne « Vente privée d'hiver » ne peut pas partir à 10:00 tant que le problème n'est pas réglé. Sans l'accord email, on ne sait pas qui peut recevoir le message.",
+    "cause": "Le fichier reçu ne contient plus la colonne « accord_email », que le traitement cherche pour savoir qui accepte les emails. Il y a seulement « optin », « accord_sms » et « accord_push ». Le traitement s'est donc arrêté. Je suppose que « optin » remplace l'ancienne colonne, mais le journal ne le dit pas.",
+    "consequence": "La liste de clients n'est pas mise à jour. Si le problème n'est pas réglé avant 10:00, l'envoi de « Vente privée d'hiver » risque d'utiliser une liste ancienne ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par la personne qui gère le fichier si la colonne « optin » correspond bien à l'accord pour recevoir des emails, puis prévenir un data engineer.",
+    "a_verifier": "Faire confirmer par la personne qui gère le fichier si la colonne « optin » correspond bien à l'accord pour les emails, avant de prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier reçu contient une colonne « optin », alors que le traitement attend une colonne « accord_email ». Il n'a pas trouvé cette colonne et s'est arrêté. Je suppose que « optin » est le nouveau nom de « accord_email », mais le journal ne le confirme pas.",
-    "consequence": "Les clients ne sont pas importés. La campagne « Vente privée d'hiver » ne peut pas partir à 10:00 avec une liste à jour tant que ce n'est pas réglé.",
+    "cause": "Le traitement cherchait une colonne « accord_email », mais le fichier reçu ne la contient pas. Il contient « optin », « accord_sms » et « accord_push ». Le traitement s'est donc arrêté. Je suppose que « optin » correspond à l'accord pour les emails, mais le journal ne le confirme pas.",
+    "consequence": "La liste de clients n'a pas été importée. La campagne « Vente privée d'hiver » n'a donc pas de liste à jour pour l'envoi prévu à 10:00 aujourd'hui. Cet envoi est en danger.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer que la colonne « optin » correspond bien à l'accord pour les emails, avant de relancer l'import et de valider l'envoi.",
+    "a_verifier": "Contrôler avec la personne qui a préparé le fichier si la colonne « optin » correspond bien à l'accord pour les emails, puis faire corriger le traitement par un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne « accord_email », mais le fichier reçu ne l'a pas. Il contient « optin » à la place, qui a peut-être changé de nom. Le traitement s'est donc arrêté.",
-    "consequence": "La liste de clients n'est pas à jour. Tant que le traitement n'a pas abouti, l'envoi de « Vente privée d'hiver » prévu à 10:00 risque de ne pas partir ou de partir sans liste fiable.",
+    "cause": "Le fichier clients reçu ne contient plus la colonne « accord_email », que le traitement cherche pour savoir qui accepte les emails. Elle est absente (il y a « optin » à la place), donc le traitement s'est arrêté dès cette ligne.",
+    "consequence": "Sans la liste clients à jour, la campagne « Vente privée d'hiver » ne peut pas partir à 10:00 comme prévu, sauf si le fichier est corrigé avant.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec la personne qui fournit le fichier si « optin » correspond bien à l'accord pour les emails, avant de prévenir un data engineer.",
+    "a_verifier": "Contrôler avec la personne qui fournit le fichier si la colonne « optin » correspond bien à l'accord pour les emails, avant de prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -603,26 +603,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « id_client », alors que le traitement cherche une colonne nommée « client ». Il ne la trouve pas et s'arrête dès la lecture.",
-    "consequence": "La liste des clients n'a pas été mise à jour. La campagne « Vos lectures reprennent » prévue le 29/12/2026 à 10:00 risque de partir avec une liste ancienne, ou de ne pas partir. Je suppose qu'elle utilise cette liste.",
+    "cause": "Le fichier reçu appelle maintenant la colonne des clients « id_client », alors que le traitement cherche une colonne nommée « client ». Il ne l'a pas trouvée et s'est arrêté dès le début.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Vos lectures reprennent » du 29/12/2026 à 10:00 risque de partir avec une liste ancienne, ou de ne pas partir, si rien n'est corrigé (je suppose ici qu'elle utilise cette liste).",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que l'import relancé a bien repris tous les clients, avant de valider l'envoi de la campagne.",
+    "a_verifier": "Contrôler avec un data engineer que « id_client » correspond bien à l'ancienne colonne « client », avant de relancer l'import et de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne nommée « client », mais le fichier reçu contient maintenant « id_client ». Il n'a pas trouvé la colonne attendue et s'est arrêté.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Je suppose que la campagne « Vos lectures reprennent » (envoi prévu le 29/12/2026 à 10:00) utiliserait une liste ancienne ou incomplète, voire ne partirait pas, tant que ce n'est pas réglé.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « id_client », alors que le traitement cherche une colonne nommée « client ». Il ne la trouve pas et s'arrête dès la première ligne.",
+    "consequence": "La liste des clients n'a pas été mise à jour. L'email « Vos lectures reprennent », prévu le 29/12/2026 à 10:00, risque de partir avec une liste ancienne ou de ne pas partir, tant que le problème n'est pas réglé.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer que « id_client » correspond bien à l'ancienne colonne « client », puis contrôler que la liste importée est complète avant l'envoi.",
+    "a_verifier": "Faire confirmer par un data engineer que « id_client » remplace bien l'ancienne colonne « client » (je le suppose, le journal ne le dit pas), puis contrôler que la liste importée est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « id_client », alors que le traitement cherche une colonne nommée « client ». Il ne la trouve pas et s'est arrêté dès la première ligne.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Je suppose que la campagne « Vos lectures reprennent », prévue le 29/12/2026 à 10:00, risque de partir avec une ancienne liste ou de ne pas partir tant que l'import n'est pas refait.",
+    "cause": "Le traitement cherche une colonne nommée « client », mais le fichier reçu contient « id_client ». Il ne retrouve pas la colonne attendue et s'arrête. Je suppose que le nom a changé dans le fichier envoyé.",
+    "consequence": "La liste des clients n'a pas été importée. Sans correction, la campagne « Vos lectures reprennent », prévue le 29/12/2026 à 10:00, risque de partir sans liste à jour ou d'être retardée.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer que « id_client » correspond bien à l'ancienne colonne « client », puis contrôler que l'import relancé a réussi avant l'envoi.",
+    "a_verifier": "Faire confirmer par un data engineer si la colonne « id_client » remplace bien l'ancienne colonne « client », avant de relancer l'import et de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -648,26 +648,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement cherchait une colonne nommée « client » dans le fichier reçu, mais il ne l'a pas trouvée, alors il s'est arrêté. Le journal liste pourtant « client » parmi les colonnes reçues : je suppose donc que le nom contient une différence invisible (espace, caractère caché), mais le journal ne permet pas de le confirmer.",
-    "consequence": "La liste de clients n'est pas importée, donc la campagne « Tout pour la neige » n'a pas de destinataires à jour pour l'envoi prévu aujourd'hui à 12:00. Elle risque de partir en retard ou de ne pas partir.",
+    "cause": "Le traitement cherche la colonne « client » et ne la trouve pas, alors que le journal l'affiche bien dans la liste reçue. Je suppose que son nom diffère de façon invisible (un caractère caché en début de fichier, par exemple), mais le journal ne le confirme pas.",
+    "consequence": "La liste des clients n'a pas été importée. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, n'a donc pas de liste à jour et risque de ne pas partir à l'heure.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer le nom exact de la première colonne du fichier, avant de relancer l'import et de valider l'envoi.",
+    "a_verifier": "Contrôler avec un data engineer le nom exact de la première colonne du fichier reçu, puis relancer l'import avant l'envoi de 12:00.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne nommée « client », mais il ne la trouve pas, alors qu'elle apparaît dans la liste des colonnes reçues. Je suppose qu'il y a une différence invisible dans le nom de cette colonne (un caractère caché, par exemple). Le journal ne le confirme pas.",
-    "consequence": "La liste des clients n'a pas été importée. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, risque de partir avec une liste non mise à jour, ou de ne pas partir.",
+    "cause": "Le traitement cherchait une colonne nommée « client » et ne l'a pas trouvée, alors que le journal la montre dans la liste reçue. Je suppose que le fichier est écrit un peu différemment de d'habitude (par exemple le séparateur ou un caractère invisible dans le titre), mais le journal ne permet pas de le confirmer.",
+    "consequence": "Les clients de Cimora Sport n'ont pas été importés. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, n'a donc pas de liste à jour et risque de ne pas partir à l'heure si rien n'est fait.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer le nom exact de la première colonne du fichier reçu, avant de valider l'envoi de 12:00.",
+    "a_verifier": "Faire contrôler par un data engineer le titre exact de la première colonne et le séparateur du fichier reçu, avant de relancer l'import.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a cherché la colonne « client » et ne l'a pas trouvée, alors que le journal l'affiche bien dans la liste reçue, donc il s'est arrêté dès la première ligne. Je suppose qu'un détail invisible dans le fichier (un caractère caché ou un nom légèrement différent) l'explique, mais le journal ne le dit pas.",
-    "consequence": "Les clients de Cimora Sport n'ont pas été importés. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, risque de partir sans liste à jour, ou de ne pas partir.",
+    "cause": "Le fichier reçu ne contient plus de colonne appelée « client » : la première colonne porte maintenant un autre nom ou n'est plus là. Le traitement la cherchait et s'est arrêté dès la première ligne.",
+    "consequence": "La liste de clients n'est pas à jour, donc la campagne « Tout pour la neige » ne peut pas partir à 12:00 tant que l'import n'est pas réparé.",
     "correction": "aucune",
-    "a_verifier": "Faire examiner le fichier reçu par un data engineer avant 12:00, pour confirmer le vrai nom de la première colonne et décider si l'envoi doit être retardé.",
+    "a_verifier": "Contrôler avec la personne qui fournit le fichier si la colonne « client » a été renommée ou supprimée, puis prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -693,26 +693,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement s'est arrêté parce que le fichier des contacts reçu ne contient aucun client. Le journal indique que la liste des colonnes reçues est vide, donc le fichier est peut-être vide ou mal transmis (je suppose, le journal ne le précise pas).",
-    "consequence": "Aucun client n'a été importé pour Verdane Jardins. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, n'a donc pas de liste à qui écrire et risque de ne pas partir.",
+    "cause": "Le traitement s'est arrêté parce que le fichier reçu ne contenait aucun client. Le journal indique que la liste des colonnes reçues est vide, donc le fichier est peut-être vide ou mal transmis (c'est une supposition).",
+    "consequence": "Sans liste de clients à jour, la campagne « Préparer le printemps » n'a personne à qui écrire. Son envoi prévu le 29/12/2026 à 14:00 est menacé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler que le fichier de contacts envoyé contient bien des clients et des colonnes, puis prévenir un data engineer si le problème persiste.",
+    "a_verifier": "Contrôler que le fichier des contacts envoyé par Verdane Jardins n'est pas vide, puis prévenir un data engineer si le problème persiste.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté parce que le fichier des contacts reçu ne contenait aucun client. Le journal indique que la liste des colonnes reçues est vide, donc le fichier est peut-être vide ou mal transmis (je suppose, le journal ne le précise pas).",
-    "consequence": "Aucun client n'a été importé pour Verdane Jardins. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, n'aura pas de liste de destinataires à jour tant que l'import n'est pas réussi.",
+    "cause": "Le traitement s'est arrêté parce que le fichier des contacts reçu ne contenait aucun client. Le journal indique « Colonnes reçues » sans rien derrière, donc le fichier semble vide ou mal lu. Je suppose qu'il y a eu un problème à l'envoi ou à la création du fichier, mais le journal ne le confirme pas.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste absente ou ancienne, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler que le fichier de contacts envoyé contient bien des clients et des colonnes, puis prévenir un data engineer si le problème vient de l'envoi du fichier.",
+    "a_verifier": "Contrôler que le fichier de contacts envoyé par Verdane Jardins contient bien des clients, puis prévenir un data engineer s'il est correct.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté parce que le fichier des contacts reçu ne contenait aucun client. Le journal indique que la liste des colonnes reçues est vide, donc le fichier était peut-être vide ou mal lu, mais le journal ne le dit pas.",
-    "consequence": "Aucun client n'a été importé. La campagne « Préparer le printemps » n'a donc personne à qui écrire et risque de ne pas partir le 29/12/2026 à 14:00.",
+    "cause": "Le traitement s'est arrêté parce que le fichier des contacts reçu ne contenait aucun client. Le journal indique que la liste des colonnes reçues est vide, donc le fichier est peut-être vide ou mal transmis (je suppose, le journal ne le dit pas).",
+    "consequence": "Aucun client n'a été importé. La campagne « Préparer le printemps » n'a donc pas de liste de destinataires et son envoi prévu le 29/12/2026 à 14:00 est menacé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler que le fichier des contacts envoyé par Verdane Jardins contient bien des clients et des colonnes, avant de prévenir un data engineer.",
+    "a_verifier": "Contrôler que le fichier de contacts envoyé par Verdane Jardins contient bien des clients, puis prévenir un data engineer si le problème persiste.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -737,26 +737,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement cherchait le fichier de contacts « orane_contacts.csv » à l'endroit prévu et ne l'a pas trouvé. Il s'est donc arrêté dès le début. Je suppose que le fichier a été déplacé, renommé ou n'a pas été déposé, mais le journal ne le dit pas.",
-    "consequence": "Les clients n'ont pas été importés, donc la liste de contacts pour la « Vente privée d'hiver » n'est pas à jour. L'envoi de l'email prévu à 10:00 est en danger si le problème n'est pas réglé avant.",
+    "cause": "Le traitement n'a pas trouvé le fichier de contacts « orane_contacts.csv » à l'endroit prévu, donc il s'est arrêté dès le début. Le journal ne dit pas si le fichier a été déplacé, renommé ou n'a jamais été déposé.",
+    "consequence": "La liste de clients n'a pas été importée. Sans elle, l'email de la « Vente privée d'hiver » prévu aujourd'hui à 10:00 risque de partir avec des données anciennes, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler si le fichier « orane_contacts.csv » existe et se trouve bien dans le dossier attendu, et prévenir un data engineer si ce n'est pas le cas.",
+    "a_verifier": "Contrôler si le fichier « orane_contacts.csv » existe bien, avec ce nom exact, dans le dossier de données, et prévenir un data engineer s'il manque.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherchait le fichier de contacts « orane_contacts.csv » à l'endroit prévu et ne l'a pas trouvé. Il s'est donc arrêté dès le début, avant de lire le moindre client. On ne sait pas si le fichier a été déplacé, renommé ou n'a jamais été déposé.",
-    "consequence": "La liste des clients n'est pas mise à jour. L'envoi de l'email « Vente privée d'hiver », prévu à 10:00 aujourd'hui, risque d'être retardé ou de partir avec une liste ancienne.",
+    "cause": "Le traitement s'est arrêté car il n'a pas trouvé le fichier des contacts « orane_contacts.csv » à l'endroit prévu. Le fichier est absent, déplacé ou renommé (je suppose, le journal ne le dit pas).",
+    "consequence": "La liste de clients n'a pas été importée. Sans elle, la campagne « Vente privée d'hiver » ne peut pas partir à 10:00 avec des données à jour, et l'envoi risque d'être retardé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler si le fichier « orane_contacts.csv » existe bien et où il se trouve, puis prévenir un data engineer pour qu'il le remette au bon endroit avant l'envoi.",
+    "a_verifier": "Contrôler si le fichier « orane_contacts.csv » existe et se trouve bien dans le dossier prévu, sinon prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherchait le fichier des contacts de Maison Orane (orane_contacts.csv) à l'endroit prévu, et il ne l'a pas trouvé. Le fichier a sans doute été déplacé, renommé ou n'a pas été déposé, mais le journal ne le dit pas.",
-    "consequence": "La liste des clients n'a pas été mise à jour. La campagne « Vente privée d'hiver », prévue aujourd'hui à 10:00, risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le traitement a cherché le fichier de contacts « orane_contacts.csv » à l'endroit prévu et ne l'a pas trouvé. Le fichier a sans doute été déplacé, renommé ou n'a pas été déposé (c'est une supposition). Le traitement s'est donc arrêté dès le début.",
+    "consequence": "La liste de clients n'a pas été importée. Sans elle, l'envoi de « Vente privée d'hiver » prévu à 10:00 aujourd'hui risque de ne pas partir ou de partir avec des contacts non à jour.",
     "correction": "aucune",
-    "a_verifier": "Contrôler que le fichier des contacts existe bien, avec le bon nom et au bon endroit, avant de relancer le traitement ou de valider l'envoi.",
+    "a_verifier": "Contrôler que le fichier des contacts existe bien, avec le bon nom et au bon endroit, et prévenir un data engineer s'il reste introuvable.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -782,26 +782,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement s'est arrêté parce qu'il n'a pas trouvé le fichier des personnes désabonnées de Cimora Sport (cimora_desabonnes.csv) à l'endroit prévu. Je suppose que le fichier est absent, déplacé ou renommé, car le journal ne le précise pas.",
-    "consequence": "La liste des clients n'est pas importée. Sans elle, la campagne « Tout pour la neige » ne peut pas partir à 12:00 aujourd'hui, ou elle risquerait de contacter des personnes désabonnées.",
+    "cause": "Le traitement a cherché le fichier des personnes désabonnées de Cimora (cimora_desabonnes.csv) et ne l'a pas trouvé. Il s'est donc arrêté dès le début, avant d'avoir importé les clients.",
+    "consequence": "La liste des clients n'est pas à jour et l'envoi de l'email « Tout pour la neige », prévu aujourd'hui à 12:00, est menacé. Sans ce fichier, on ne peut pas exclure les désabonnés.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que le fichier des désabonnés existe, qu'il est au bon endroit et à jour, avant de relancer l'import et d'autoriser l'envoi.",
+    "a_verifier": "Faire vérifier par un data engineer si le fichier des désabonnés existe, s'il a été déplacé ou renommé, et ne pas envoyer la campagne avant que la liste soit bien filtrée.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherchait le fichier des personnes désabonnées de Cimora Sport (cimora_desabonnes.csv) et ne l'a pas trouvé à l'endroit prévu. Il s'est donc arrêté avant la fin de l'import. Le journal n'explique pas pourquoi le fichier est absent (supposition : il n'a pas été déposé ou a été déplacé).",
-    "consequence": "La liste des clients n'est pas importée. Sans elle, la campagne « Tout pour la neige » ne peut pas partir à 12:00 comme prévu, sauf si le problème est réglé avant.",
+    "cause": "Le traitement s'est arrêté car il n'a pas trouvé le fichier des personnes désabonnées de Cimora Sport (cimora_desabonnes.csv). Il en a besoin pour finir l'import, et ce fichier est absent ou introuvable à l'endroit prévu. On ne sait pas s'il a été déplacé, renommé ou jamais déposé.",
+    "consequence": "La liste des clients n'est pas importée. Sans elle, la campagne « Tout pour la neige » ne peut pas partir à 12:00 comme prévu.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que le fichier des désabonnés existe, qu'il est à jour et au bon endroit, avant de relancer l'import et de valider l'envoi.",
+    "a_verifier": "Contrôler que le fichier des désabonnés existe, qu'il est à jour et qu'il est au bon endroit, avant de relancer l'import et de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté parce qu'il n'a pas trouvé le fichier des personnes désabonnées de Cimora Sport (cimora_desabonnes.csv), qu'il cherchait à l'endroit prévu. Je suppose que le fichier est absent, déplacé ou renommé, car le journal ne le dit pas.",
-    "consequence": "La liste des clients n'a pas été importée. Sans elle, l'email « Tout pour la neige » ne peut pas partir à 12:00 comme prévu, ou il risquerait d'être envoyé à des personnes désabonnées.",
+    "cause": "Le traitement s'est arrêté parce qu'il n'a pas trouvé le fichier des personnes désabonnées de Cimora (cimora_desabonnes.csv) à l'endroit prévu. Le journal ne dit pas si le fichier a été déplacé, renommé ou s'il n'a jamais été créé.",
+    "consequence": "La liste des clients n'est pas importée. Tant que ce n'est pas réglé, la campagne « Tout pour la neige » ne peut pas partir à 12:00 avec une liste à jour.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que le fichier des désabonnés existe bien, qu'il est au bon endroit et à jour, avant de relancer l'import et de valider l'envoi.",
+    "a_verifier": "Contrôler avec un data engineer que le fichier des désabonnés existe et est à jour avant de relancer l'import, pour ne pas écrire à des personnes qui ont refusé les emails.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -827,26 +827,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement s'est arrêté à la ligne 965 du fichier : la fiche de lea.roux965@exemple.fr n'a aucune valeur dans les trois colonnes d'accord (email, SMS, push). Or la base exige que l'accord email soit toujours renseigné.",
-    "consequence": "Les clients ne sont pas importés, donc la liste de contacts n'est pas mise à jour. Si ce n'est pas résolu avant l'envoi prévu demain à 10:00, la campagne « Vos lectures reprennent » risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier des clients contient une ligne (la 965) où les trois accords de contact (email, SMS, notifications) sont vides. La base exige une valeur pour l'accord email, donc le traitement s'est arrêté à cette ligne.",
+    "consequence": "La liste des clients n'est pas mise à jour. Si le problème n'est pas réglé avant l'envoi prévu le 29/12/2026 à 10:00, l'email « Vos lectures reprennent » risque de partir avec une liste incomplète ou ancienne, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler dans le fichier d'origine si d'autres lignes ont les accords vides, et décider avec un data engineer comment les traiter, sans présumer qu'ils acceptent les emails.",
+    "a_verifier": "Faire vérifier par un data engineer d'où viennent les accords vides de la ligne 965, et s'il en existe d'autres, avant de décider si ces personnes peuvent recevoir l'email.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient une ligne (la 965, celle de lea.roux965@exemple.fr) où les trois accords (email, SMS, notifications) sont vides. La base exige une valeur pour l'accord email, donc le traitement s'est arrêté à cette ligne.",
-    "consequence": "La liste des clients n'est pas mise à jour. Sans elle, l'envoi de l'email « Vos lectures reprennent », prévu demain à 10:00, risque de partir avec des données incomplètes ou d'être retardé.",
+    "cause": "Le traitement s'est arrêté à la ligne 965 du fichier clients. Les trois champs d'accord (courriel, SMS, notification) y sont vides, alors que la base exige une valeur pour l'accord courriel. Le journal n'explique pas pourquoi ils sont vides.",
+    "consequence": "La liste de clients n'est pas mise à jour. La campagne « Vos lectures reprennent », prévue demain à 10:00, risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer si les accords vides sont une erreur isolée ou touchent d'autres lignes, et ne jamais les traiter comme un accord donné tant que ce n'est pas confirmé.",
+    "a_verifier": "Faites contrôler la ligne 965 du fichier par un data engineer, pour savoir si les accords manquants sont une erreur d'export, et ne lancez l'envoi qu'une fois la liste importée.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient une ligne (la 965, celle de lea.roux965@exemple.fr) où les trois accords (email, SMS, notifications) sont vides. La base exige une valeur pour l'accord email, donc le traitement s'est arrêté à cette ligne.",
-    "consequence": "Les clients ne sont pas mis à jour dans la base. La campagne « Vos lectures reprennent » prévue demain à 10:00 risque de partir avec une liste incomplète ou ancienne, ou d'être retardée.",
+    "cause": "Le traitement s'est arrêté à la ligne 965 du fichier clients : les trois champs d'accord (email, SMS, notifications) sont vides, alors que la base exige une valeur pour l'accord email. Les colonnes reçues sont bien les attendues, le problème vient de cette ligne.",
+    "consequence": "La liste de clients n'a pas été mise à jour. Si le problème n'est pas réglé avant demain 10:00, l'email « Vos lectures reprennent » risque de partir avec une liste incomplète ou ancienne, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec l'équipe qui fournit le fichier si les accords vides sont une erreur d'export ou un oubli, et ce qu'il faut en faire, avant de relancer l'import.",
+    "a_verifier": "Faire vérifier par un data engineer si la ligne 965 (et d'éventuelles lignes semblables) doit être complétée ou écartée, car on ne sait pas si ce client a donné son accord pour recevoir des emails.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -871,26 +871,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier des clients contient un caractère accentué (un « é », sans doute) écrit dans un format que le traitement ne sait pas lire. Il s'est arrêté en lisant la liste des colonnes, avant d'importer les clients.",
-    "consequence": "Les clients de Verdane Jardins ne sont pas importés. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier des clients contient un caractère accentué (probablement un « é ») écrit dans un autre codage que celui attendu. Le traitement n'a pas réussi à lire le fichier et s'est arrêté dès la lecture de la première ligne, celle des noms de colonnes.",
+    "consequence": "La liste des clients n'a pas été mise à jour. Si le problème n'est pas réglé, la campagne « Préparer le printemps » risque de partir le 29/12/2026 à 14:00 avec une liste ancienne, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer comment le fichier a été enregistré (codage des accents), puis contrôler que l'import relancé contient bien tous les clients avant l'envoi.",
+    "a_verifier": "Contrôler avec un data engineer que le fichier est bien relu avec le bon codage, et que les noms accentués s'affichent correctement avant l'envoi de la campagne.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier de clients contient un caractère accentué (un « é ») écrit dans un format que le traitement ne sait pas lire. Il s'est arrêté dès la lecture de la première ligne, avant même de traiter les clients. Je suppose que le fichier a été enregistré avec un autre format d'écriture que d'habitude.",
-    "consequence": "La liste de clients n'est pas mise à jour. Tant que le problème dure, la campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier des clients contient un caractère accentué (un « é ») écrit dans un codage différent de celui attendu. Le programme n'a pas su le lire et s'est arrêté dès la lecture de la liste des colonnes. Je suppose que le fichier a été enregistré avec un autre codage que d'habitude.",
+    "consequence": "La liste des clients n'a pas été mise à jour. Sans correction, la campagne « Préparer le printemps » risque de partir demain à 14:00 avec des données anciennes, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec la personne qui a préparé le fichier comment il a été enregistré, et prévenir un data engineer pour qu'il le fasse lire correctement avant l'envoi.",
+    "a_verifier": "Contrôler avec la personne qui a fourni le fichier comment il a été enregistré, et vérifier que la liste est bien à jour avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient un caractère accentué (comme un « é ») écrit dans un format que le traitement ne sait pas lire. Il s'est arrêté dès la lecture des noms de colonnes, avant d'importer quoi que ce soit. Je suppose que le fichier a été enregistré avec un autre format d'écriture que d'habitude.",
-    "consequence": "La liste de clients n'est pas mise à jour. Tant que le problème n'est pas réglé, la campagne « Préparer le printemps » risque de partir avec une liste ancienne, ou de ne pas partir.",
+    "cause": "Le fichier de clients contient un caractère accentué (un « é », sans doute) écrit dans un codage différent de celui attendu. Le traitement n'a pas pu le lire et s'est arrêté dès la lecture de la première ligne, celle des noms de colonnes.",
+    "consequence": "Aucun client n'a été importé. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Demander à un data engineer de contrôler comment le fichier a été enregistré et de le relire correctement, puis vérifier que les accents des noms et des adresses s'affichent bien avant l'envoi.",
+    "a_verifier": "Contrôler avec un data engineer comment le fichier a été enregistré, puis vérifier que les noms accentués s'affichent bien après un nouvel import.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -916,26 +916,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement s'est arrêté à la ligne 50 du fichier : le contact numéro 50 n'a pas d'adresse email (la case est vide), et la base refuse d'enregistrer un contact sans adresse email. La colonne « email » est bien présente, donc ce n'est pas un problème de nom de colonne.",
-    "consequence": "Les clients ne sont pas mis à jour dans la base. Tant que ce n'est pas réglé, la campagne par email « Vente privée d'hiver », prévue aujourd'hui à 10:00, risque de partir avec une liste incomplète ou ancienne, ou de ne pas partir.",
+    "cause": "Le traitement s'est arrêté à la ligne 50 du fichier : le client n° 50 n'a pas d'adresse email (la case est vide), et la base refuse d'enregistrer un contact sans adresse email. Les colonnes reçues sont les mêmes que d'habitude, le nom n'a pas changé.",
+    "consequence": "La liste de clients n'est pas mise à jour, donc l'envoi de « Vente privée d'hiver » prévu aujourd'hui à 10:00 risque de partir avec une liste incomplète ou d'être retardé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler combien de lignes du fichier n'ont pas d'adresse email et décider avec un data engineer s'il faut les corriger ou les écarter avant de relancer.",
+    "a_verifier": "Contrôler dans le fichier d'origine la ligne 50 (client sans email) et vérifier s'il y a d'autres lignes sans email, puis prévenir un data engineer avant de relancer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté à la ligne 50 du fichier : un client (numéro 50) n'a pas d'adresse email, et la base refuse d'enregistrer un contact sans adresse. Les colonnes reçues sont les attendues, rien n'indique un changement de nom ou de format.",
-    "consequence": "Les clients ne sont pas importés, donc la liste de la campagne « Vente privée d'hiver » n'est pas à jour. L'envoi prévu aujourd'hui à 10:00 risque de ne pas partir, ou de partir avec une ancienne liste.",
+    "cause": "Le traitement s'est arrêté à la ligne 50 du fichier : le client n° 50 n'a pas d'adresse email (case vide), et la base refuse d'enregistrer un contact sans adresse email. Les colonnes reçues sont les bonnes, rien n'indique un changement de nom ou de format.",
+    "consequence": "La liste de clients n'est pas à jour, donc l'envoi de l'email « Vente privée d'hiver », prévu aujourd'hui à 10:00, risque de partir avec d'anciennes données ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer la ligne 50 du fichier (client 50, sans email) et s'il y a d'autres lignes sans adresse, avant de relancer l'import et de confirmer l'envoi.",
+    "a_verifier": "Contrôler dans le fichier d'origine pourquoi la ligne 50 n'a pas d'adresse email, et si d'autres lignes sont dans le même cas, avant de prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier de clients contient une ligne (la ligne 50) sans adresse email. La base exige une adresse email pour chaque contact, donc le traitement s'est arrêté à cette ligne. Les colonnes reçues sont les mêmes que d'habitude côté nom : la colonne « email » est bien présente, mais elle est vide pour ce client.",
-    "consequence": "Les clients ne sont pas importés, donc la liste d'envoi de la campagne « Vente privée d'hiver » n'est pas à jour. L'envoi prévu à 10:00 aujourd'hui risque de partir avec une liste incomplète ou de ne pas partir.",
+    "cause": "Le traitement s'est arrêté à la ligne 50 du fichier : le client n° 50 n'a pas d'adresse email (la case est vide), et la base refuse d'enregistrer un contact sans adresse email. Le journal ne montre aucun changement de nom de colonne : la colonne « email » est bien présente.",
+    "consequence": "Les clients ne sont pas importés, donc la liste de la campagne « Vente privée d'hiver » n'est pas à jour. L'envoi prévu aujourd'hui à 10:00 risque de ne pas partir ou de partir avec une liste incomplète.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer si la ligne 50 (client inactif sans email) doit être corrigée ou écartée, et s'il y a d'autres lignes sans email dans le fichier, avant de relancer l'import.",
+    "a_verifier": "Contrôler dans le fichier d'origine la ligne du client 50 (et d'éventuelles autres lignes sans email), puis demander à un data engineer de décider quoi faire de ces lignes avant de relancer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -961,26 +961,26 @@
   ],
   "essais": [
    {
-    "cause": "L'import s'est arrêté car le client numéro 5 existe déjà dans la liste : le fichier contient une ligne en double, vers la ligne 3201. Le système refuse d'enregistrer deux fois le même numéro de client.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Si on ne la répare pas avant 12:00, l'email « Tout pour la neige » risque de partir avec une liste incomplète ou ancienne, ou de ne pas partir.",
+    "cause": "Le traitement s'est arrêté parce que le même numéro de client (le 5) apparaît deux fois dans le fichier, vers la ligne 3201. La base refuse d'enregistrer deux fois le même client.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Tout pour la neige » prévue à 12:00 risque de partir avec une liste ancienne ou incomplète, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire contrôler par un data engineer d'où vient le doublon du client 5 (même ligne copiée ou deux clients différents avec le même numéro) avant de relancer.",
+    "a_verifier": "Faire vérifier par un data engineer pourquoi le client 5 est en double (même personne copiée ou deux personnes avec le même numéro) avant de relancer l'import.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "L'import s'est arrêté à la ligne 3201 du fichier, car le client numéro 5 existe déjà dans la base et elle refuse d'enregistrer deux fois le même numéro. Le journal ne dit pas si ce numéro est en double dans le fichier ou s'il était déjà présent avant l'import.",
-    "consequence": "Les clients n'ont pas été importés, donc la liste de la campagne « Tout pour la neige » n'est pas à jour. Je suppose que l'envoi de 12:00 risque de partir avec d'anciennes données ou d'être retardé.",
+    "cause": "L'import s'est arrêté à la ligne 3201, car le client numéro 5 existe déjà et la base refuse d'enregistrer deux fois le même numéro de client. Le journal ne dit pas si ce numéro est en double dans le fichier ou s'il était déjà dans la base (je suppose l'un des deux).",
+    "consequence": "La liste de clients n'est pas à jour, donc la campagne « Tout pour la neige », prévue aujourd'hui à 12:00, risque de partir avec une liste incomplète ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un spécialiste des données d'où vient le doublon du client numéro 5 avant toute nouvelle tentative d'import.",
+    "a_verifier": "Contrôler avec un data engineer d'où vient le doublon du client 5 avant de relancer l'import, car la seule correction proposée concerne des tickets copiés, pas des clients.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté à la ligne 3201 du fichier, car le client numéro 5 y apparaît une seconde fois alors qu'il est déjà enregistré. Chaque client doit avoir un numéro unique, donc le chargement a été refusé.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Si ce n'est pas réglé avant 12:00 aujourd'hui, la campagne « Tout pour la neige » risque de partir sans les données à jour, ou de ne pas partir.",
+    "cause": "L'import s'est arrêté à la ligne 3201, car le client numéro 5 existe déjà dans la base et le même numéro ne peut pas y figurer deux fois. Le journal n'explique pas pourquoi ce numéro revient.",
+    "consequence": "La liste de clients n'a pas été mise à jour. La campagne « Tout pour la neige », prévue aujourd'hui à 12:00, risque de partir avec une liste incomplète ou ancienne, ou de ne pas partir (je suppose, le journal ne le dit pas).",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer pourquoi le client numéro 5 est en double dans le fichier, puis contrôler que la liste est complète avant de valider l'envoi.",
+    "a_verifier": "Faire vérifier par un data engineer pourquoi le client 5 apparaît en double, puis contrôler que la liste est bien à jour avant l'envoi de 12:00.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1006,26 +1006,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait un nombre dans la première colonne « client », mais il a reçu un identifiant écrit « C-1 » avec une lettre et un tiret. Il s'est donc arrêté dès la première ligne, sans rien importer. Je suppose que le format des identifiants a changé dans le fichier reçu.",
-    "consequence": "La liste de clients n'est pas à jour. Si le problème n'est pas réglé avant l'envoi prévu le 29/12/2026 à 10:00, la campagne « Vos lectures reprennent » risque de partir avec une ancienne liste, ou de ne pas partir.",
+    "cause": "Le traitement s'est arrêté dès la première ligne. La colonne « client » contient des identifiants comme « C-1 », avec une lettre et un tiret. Le système attendait un nombre entier. Je suppose que le format des identifiants clients a changé, car le journal ne le confirme pas.",
+    "consequence": "Aucun client n'a été importé. La liste de la campagne « Vos lectures reprennent » n'est donc pas à jour. L'envoi prévu demain à 10:00 est menacé si rien n'est fait.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec l'équipe qui fournit le fichier si les identifiants clients sont bien censés s'écrire « C-1 », puis demander à un data engineer d'adapter l'import.",
+    "a_verifier": "Contrôler avec un data engineer si les identifiants clients du type « C-1 » sont voulus, avant de relancer l'import ou de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté dès la première ligne. Dans la colonne « client », il a trouvé « C-1 », alors qu'il attendait un nombre entier. Le journal ne dit pas pourquoi le format des identifiants clients a changé.",
-    "consequence": "Aucun client n'a été importé. La liste de la campagne « Vos lectures reprennent » n'est donc pas à jour, et l'envoi prévu demain à 10:00 risque de ne pas partir ou de partir avec une liste ancienne.",
+    "cause": "Le fichier reçu contient une colonne « client » dont les valeurs ressemblent à « C-1 ». Le traitement attendait des nombres entiers pour cette colonne, il a donc refusé la toute première ligne et s'est arrêté. Je suppose que le format des identifiants clients a changé, mais le journal ne le dit pas.",
+    "consequence": "La liste de clients n'a pas été mise à jour. Si le problème n'est pas réglé avant l'envoi prévu le 29/12/2026 à 10:00, l'email « Vos lectures reprennent » risque de partir avec une liste ancienne ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer si les identifiants clients du type « C-1 » sont voulus, et comment la base doit les accepter, avant de relancer l'import.",
+    "a_verifier": "Contrôler avec un data engineer si les identifiants clients de la forme « C-1 » sont voulus, et comment la base doit les accepter, avant de relancer l'import.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait un nombre dans la première colonne « client », mais il a trouvé « C-1 », qui contient une lettre et un tiret. Il s'est arrêté dès la toute première ligne du fichier. Je suppose que les identifiants clients ont changé de forme, car le journal ne le dit pas.",
-    "consequence": "Aucun client n'a été importé. Si rien n'est corrigé, la liste de la campagne « Vos lectures reprennent » ne sera pas à jour pour l'envoi prévu demain à 10:00.",
+    "cause": "Le traitement s'est arrêté dès la première ligne. Il attendait un nombre dans la colonne « client », mais il a trouvé « C-1 », un identifiant avec une lettre et un tiret. Les colonnes reçues sont les bonnes, donc le problème semble venir du format des identifiants clients.",
+    "consequence": "Aucun client n'a été importé. La liste de la campagne « Vos lectures reprennent » n'est donc pas à jour, et l'envoi prévu demain à 10:00 est en danger si rien n'est réglé.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer que les identifiants du type « C-1 » sont voulus, puis contrôler que l'import passe avant l'envoi.",
+    "a_verifier": "Faire vérifier par un data engineer si les identifiants clients du type « C-1 » sont voulus, et comment les enregistrer, avant de relancer l'import.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1052,26 +1052,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Le traitement s'est arrêté dès le premier doublon rencontré (le ticket T000001), car chaque numéro doit être unique.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Si rien n'est corrigé avant demain 09:00, la campagne « Un café offert » risque de partir sans ces points, ou de ne pas partir.",
+    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Le traitement a voulu enregistrer le ticket T000001 une deuxième fois, alors que ce numéro doit être unique. Il s'est donc arrêté.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Si le problème n'est pas réglé avant l'envoi prévu le 29/12/2026 à 09:00, la campagne « Un café offert » risque de partir sans les bons points, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer pourquoi ces 59 numéros de ticket sont réutilisés pour des achats différents, car ce ne sont pas des copies exactes et aucune correction proposée ne convient.",
+    "a_verifier": "Faire vérifier par un data engineer pourquoi ces 59 numéros de ticket sont réutilisés pour des achats différents, avant de relancer le calcul.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Le traitement s'est arrêté quand il a trouvé le ticket T000001 une deuxième fois, car chaque numéro doit être unique.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Si rien n'est corrigé avant l'envoi prévu demain à 09:00, la campagne « Un café offert » risque de partir sans ces points, ou de ne pas partir.",
+    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Chaque numéro doit être unique, donc le traitement s'est arrêté au premier doublon (T000001), vers la ligne 3601. Il n'y a aucune copie exacte d'un ticket dans le fichier.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Si rien n'est réglé avant l'envoi prévu demain à 09:00, la campagne « Un café offert » risque de partir sans ces points, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer pourquoi 59 numéros de ticket correspondent à des achats différents, et lequel de ces achats est le bon, avant de relancer.",
+    "a_verifier": "Faire vérifier par un data engineer pourquoi 59 numéros de ticket sont partagés par des achats différents, et quels achats sont les bons, avant de relancer le calcul.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Le premier cas est le ticket T000001. Le traitement s'est arrêté, car il refuse d'enregistrer deux achats sous le même numéro.",
-    "consequence": "Les points de fidélité de Café Lunaire ne sont pas calculés. Tant que ce n'est pas réglé, la campagne « Un café offert » prévue le 29/12/2026 à 09:00 risque de partir sans ces points, ou de ne pas partir.",
+    "cause": "Le fichier contient 59 numéros de ticket utilisés pour des achats différents. Chaque numéro doit être unique, donc le chargement s'est arrêté dès le premier doublon (T000001). Ce ne sont pas des copies exactes.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Sans eux, la campagne « Un café offert » ne peut pas partir à l'heure prévue, demain à 09:00, tant que le problème n'est pas réglé.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un ingénieur des données d'où viennent ces 59 numéros en double, car garder un seul exemplaire ne convient pas : il ne s'agit pas de copies identiques.",
+    "a_verifier": "Faire vérifier par un data engineer pourquoi ces 59 numéros de ticket correspondent à des achats différents, puis décider avec lui quels achats garder avant de relancer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1097,26 +1097,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu écrit les montants avec une virgule (« 33,13 ») au lieu d'un point. Le traitement ne reconnaît pas ce format comme un nombre et s'est arrêté dès la première ligne.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Sans eux, la campagne « Un livre offert » prévue le 29/12/2026 à 11:00 risque de partir en retard ou sans données à jour (je suppose que la campagne en a besoin pour son envoi).",
+    "cause": "Le fichier de la Librairie Tillac contient des montants écrits avec une virgule, comme « 33,13 ». Le traitement attend un point à la place de la virgule. Il s'est donc arrêté dès la première ligne.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. La campagne « Un livre offert » risque de partir sans ces points, ou de ne pas partir, si le problème n'est pas réglé avant l'envoi prévu demain à 11:00.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer comment les montants sont écrits dans tout le fichier, puis contrôler que les points calculés correspondent aux achats avant de valider l'envoi.",
+    "a_verifier": "Faire prévenir un data engineer pour qu'il fasse lire les montants avec une virgule, puis vérifier que les montants calculés sont justes avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier reçu écrit les montants avec une virgule (par exemple « 33,13 ») au lieu d'un point. Le traitement ne sait pas lire ce format, il s'est arrêté dès la première ligne.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Si rien n'est corrigé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 risque de partir sans ces points, ou de ne pas partir.",
+    "cause": "Le fichier contient un montant écrit avec une virgule (« 33,13 ») au lieu d'un point. Le traitement ne sait pas lire ce format pour un montant et s'est arrêté dès la première ligne.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Si ce n'est pas réglé avant l'envoi prévu le 29/12/2026 à 11:00, la campagne « Un livre offert » risque de partir sans ces points ou d'être retardée.",
     "correction": "aucune",
-    "a_verifier": "Faire prévenir un data engineer et contrôler que tous les montants du fichier utilisent bien la virgule, pas seulement la première ligne.",
+    "a_verifier": "Faire contrôler par un data engineer comment les montants sont écrits dans le fichier (virgule ou point), car aucune des corrections proposées ne traite ce problème.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'est arrêté dès la première ligne : le montant « 33,13 » est écrit avec une virgule, alors que le système attend un point pour les nombres décimaux. Il ne sait donc pas lire ce montant.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne « Un livre offert » prévue le 29/12/2026 à 11:00 risque de partir en retard ou sans ces points.",
+    "cause": "Le fichier reçu écrit les montants avec une virgule, par exemple « 33,13 ». Le traitement attend un point, il n'a pas compris cette valeur dès la première ligne et s'est arrêté.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Tant que ce n'est pas réglé, l'email « Un livre offert » prévu le 29/12/2026 à 11:00 risque de partir sans ces points, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire corriger par un data engineer la lecture des montants avec virgule, puis contrôler que les montants et les points calculés sont corrects avant de valider l'envoi.",
+    "a_verifier": "Prévenir un data engineer pour qu'il fasse lire les montants avec virgule, puis contrôler que les points calculés sont corrects avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1141,26 +1141,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement cherchait une colonne « montant » dans le fichier des tickets et ne l'a pas trouvée, donc il s'est arrêté. Le fichier a sans doute changé (colonne renommée ou absente), mais le journal ne le dit pas.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne SMS « Points doublés » prévue aujourd'hui à 18:00 ne peut pas partir avec des points à jour.",
+    "cause": "Le traitement cherchait une colonne « montant » dans le fichier des tickets et ne l'a pas trouvée. Il s'est arrêté dès la première lecture. Je suppose que la colonne a été renommée ou supprimée, mais le journal ne le dit pas.",
+    "consequence": "Les points de fidélité ne sont pas calculés. La campagne « Points doublés » prévue ce soir à 18:00 ne peut pas partir tant que le calcul n'est pas fait.",
     "correction": "aucune",
-    "a_verifier": "Contrôler le fichier des tickets pour voir si la colonne « montant » existe encore sous un autre nom, puis prévenir un data engineer.",
+    "a_verifier": "Demandez à un data engineer de vérifier le fichier des tickets : la colonne des montants a-t-elle changé de nom ou disparu ?",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherchait une colonne « montant » dans le fichier des tickets et ne l'a pas trouvée, donc il s'est arrêté. Le fichier a sans doute changé (colonne renommée ou absente), mais le journal ne le dit pas.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne SMS « Points doublés » prévue aujourd'hui à 18:00 risque de partir sans points à jour, ou de ne pas partir.",
+    "cause": "Le traitement cherchait une colonne « montant » dans le fichier des tickets et ne l'a pas trouvée, donc il s'est arrêté. Le fichier a sans doute changé (colonne renommée ou absente), mais le journal ne le précise pas.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Sans eux, la campagne « Points doublés » prévue aujourd'hui à 18:00 ne peut pas partir correctement.",
     "correction": "aucune",
-    "a_verifier": "Contrôler dans le fichier des tickets si la colonne des montants existe sous un autre nom, puis prévenir un data engineer.",
+    "a_verifier": "Contrôler dans le fichier des tickets si la colonne « montant » existe sous un autre nom ou a disparu, et prévenir un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le programme cherche une colonne nommée « montant » dans le fichier des tickets, et il ne la trouve pas. Le fichier a sans doute changé (colonne renommée ou absente), donc le calcul s'est arrêté dès le début.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » prévue ce soir à 18:00 ne peut pas partir avec des points justes.",
+    "cause": "Le traitement cherchait une colonne « montant » dans le fichier des tickets et ne l'a pas trouvée. Le fichier a sans doute changé (colonne renommée ou absente), ce qui est une supposition, car le journal ne le dit pas. Le calcul s'est donc arrêté dès le début.",
+    "consequence": "Les points de fidélité ne sont pas calculés. La campagne « Points doublés » prévue aujourd'hui à 18:00 ne peut pas partir tant que ce calcul n'est pas fait.",
     "correction": "aucune",
-    "a_verifier": "Contrôler dans le fichier des tickets si la colonne des montants existe encore sous un autre nom, puis prévenir un data engineer.",
+    "a_verifier": "Contrôler dans le fichier des tickets si la colonne des montants existe sous un autre nom, puis prévenir un data engineer pour qu'il corrige le traitement avant 18:00.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1185,26 +1185,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour (par exemple 2026-09-25). Il a trouvé « 09/25/2026 », écrite mois/jour/année, et il s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, l'envoi de la campagne « Partir en février », prévu le 31/12/2026 à 09:00, est menacé.",
+    "cause": "Le traitement attendait des dates écrites « 2026-09-25 » (année-mois-jour), mais il a trouvé « 09/25/2026 » et s'est arrêté. Cette date semble écrite mois/jour/année, car 25 ne peut pas être un mois (c'est une supposition).",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, ne peut pas partir avec cette liste tant que le problème n'est pas réglé.",
     "correction": "aucune",
-    "a_verifier": "Demandez au data engineer de contrôler comment les dates sont écrites dans le fichier, car la date 09/25/2026 est écrite mois/jour/année et la correction jour/mois/année proposée ne la lirait pas.",
+    "a_verifier": "Faire vérifier par un data engineer dans quel ordre (mois/jour ou jour/mois) sont écrites les dates du fichier, car la correction « jour/mois/année » ne convient pas à « 09/25/2026 ».",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a rencontré une date écrite « 09/25/2026 », alors qu'il attend les dates sous la forme « 2026-09-25 ». Il ne l'a pas comprise et s'est arrêté. Cette date semble écrite mois/jour/année, car il n'existe pas de 25e mois.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, risque de partir sans cette liste ou de ne pas partir.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2026-09-25), mais il a trouvé « 09/25/2026 », écrite mois/jour/année. Il s'est arrêté sur cette date. Je suppose que le fichier de départ a changé de façon d'écrire les dates, le journal ne le dit pas.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Tant que ce n'est pas réglé, la campagne « Partir en février » prévue le 31/12/2026 à 09:00 risque de partir sans cette liste, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faites confirmer par l'équipe technique dans quel ordre sont écrites les dates du fichier (mois/jour/année ou jour/mois/année) avant toute relance, car la correction jour/mois/année proposée ne lirait pas « 09/25/2026 ».",
+    "a_verifier": "Faire vérifier par un data engineer dans quel ordre sont écrites les dates du fichier (ici le 25 ne peut être qu'un jour, donc mois/jour/année), car la correction jour/mois/année proposée ne conviendrait pas à « 09/25/2026 ».",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 09/25/2026 », écrite dans un autre ordre (mois, jour, année). Il ne savait pas la lire et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle n'est pas corrigée, la campagne « Partir en février », prévue le 31/12/2026 à 09:00, risque de partir sans cette liste ou de ne pas partir.",
+    "cause": "Le traitement attend des dates écrites année-mois-jour, mais il a trouvé « 09/25/2026 », écrite dans un autre ordre. Il s'est arrêté sur cette date. Je suppose qu'elle est écrite mois/jour/année, car 25 ne peut pas être un mois.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a donc pas de liste à jour pour partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer dans quel ordre sont écrites les dates du fichier, car « 09/25/2026 » est mois/jour/année et la correction jour/mois/année ne saurait pas la lire.",
+    "a_verifier": "Faire vérifier par un data engineer dans quel ordre sont écrites les dates du fichier, car la correction jour/mois/année ne convient pas à une date comme 09/25/2026.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1229,26 +1229,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2025-04-10), mais il a trouvé « 10-04-2025 », écrite dans un autre ordre. Il s'est arrêté sur cette date.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne « Révision d'hiver » prévue le 31/12/2026 à 11:00 n'a pas de liste à jour et risque de ne pas partir.",
+    "cause": "Le traitement a rencontré une date écrite « 10-04-2025 », alors qu'il attend l'ordre année-mois-jour (comme 2025-04-10). Il ne savait pas la lire et s'est arrêté. Je suppose que cette date est écrite jour-mois-année, mais le journal ne le confirme pas.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, ne peut pas s'appuyer sur cette liste tant que le problème n'est pas réglé.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer si « 10-04-2025 » veut dire 10 avril ou 4 octobre, car la correction proposée ne lit que les dates avec des barres obliques (27/12/2026), pas celles avec des tirets comme dans le journal.",
+    "a_verifier": "Contrôler dans le fichier comment les dates sont vraiment écrites (tirets ou barres obliques, jour avant mois ou l'inverse), puis demander à un data engineer d'adapter le traitement.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 10-04-2025 », écrit dans un autre ordre. Il s'est arrêté sur cette date, car il ne savait pas la lire.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Révision d'hiver » prévue le 31/12/2026 à 11:00 n'a donc pas de liste à jour, et son envoi est à risque tant que ce n'est pas réglé.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 10-04-2025 », où l'année est à la fin. Il s'est arrêté à cette date, qu'il ne sait pas lire.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, le SMS « Révision d'hiver » prévu le 31/12/2026 à 11:00 ne peut pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par l'équipe technique si « 10-04-2025 » veut dire le 10 avril ou le 4 octobre. La correction proposée parle de dates avec des barres obliques, alors que celle-ci est écrite avec des tirets, et je suppose que le jour vient en premier.",
+    "a_verifier": "Contrôler avec l'équipe des données si « 10-04-2025 » veut dire le 10 avril ou le 4 octobre, car la correction proposée lit les dates avec des barres obliques (27/12/2026), pas avec des tirets comme ici.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier contient maintenant une date écrite « 10-04-2025 », alors que le traitement attend l'année en premier (comme 2025-04-10). Il n'a pas su lire cette date et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a donc pas de liste à utiliser tant que ce n'est pas réglé.",
+    "cause": "Le traitement a rencontré une date écrite « 10-04-2025 », alors qu'il attend l'année en premier (année-mois-jour). Il s'est arrêté dès cette première date au format inattendu.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de liste à utiliser.",
     "correction": "aucune",
-    "a_verifier": "Demander à un data engineer de confirmer si « 10-04-2025 » veut dire 10 avril ou 4 octobre, car la correction proposée lit des dates avec des barres obliques (27/12/2026), pas des tirets comme ici.",
+    "a_verifier": "Faire confirmer par un data engineer si « 10-04-2025 » veut dire le 10 avril ou le 4 octobre, car la correction proposée lit des dates avec des barres obliques (27/12/2026), pas avec des tirets.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1273,26 +1273,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites sous la forme année-mois-jour, mais il a trouvé « 29/12/23 ». Il ne l'a pas reconnue et s'est arrêté, donc la liste « Clients à relancer » n'a pas été produite.",
-    "consequence": "Sans cette liste, la campagne « Votre salon vous attend » n'a pas de destinataires à jour. Si rien n'est fait, son envoi prévu le 31/12/2026 à 10:00 est menacé.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2026-12-29). Il a trouvé « 29/12/23 », écrite autrement et avec seulement deux chiffres pour l'année, et il s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'email « Votre salon vous attend », prévu le 31/12/2026 à 10:00, ne peut pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un data engineer comment se lit « 29/12/23 » (année sur deux chiffres, ordre jour/mois/année supposé), car la correction proposée ne mentionne que des années sur quatre chiffres comme 27/12/2026.",
+    "a_verifier": "Faites confirmer par un data engineer ce que veut dire « 29/12/23 » (29 décembre 2023 ou autre date), car la correction proposée parle d'années à quatre chiffres et ne couvre peut-être pas ce cas.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a rencontré une date écrite « 29/12/23 » (jour/mois/année sur deux chiffres), alors qu'il attend des dates écrites année-mois-jour, comme 2026-12-29. Il s'est donc arrêté net.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne « Votre salon vous attend » ne peut pas partir à la date prévue, le 31/12/2026 à 10:00.",
+    "cause": "Le traitement a rencontré une date écrite « 29/12/23 » (jour/mois/année sur deux chiffres), alors qu'il attend des dates écrites année-mois-jour, comme 2026-12-29. Il s'est arrêté dès cette première date inattendue.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, n'a donc pas de liste à jour et son envoi risque d'être retardé.",
     "correction": "aucune",
-    "a_verifier": "Demander à un data engineer de confirmer comment lire « 29/12/23 » (année sur deux chiffres, donc 2023 ou 2026 ?), car la correction proposée ne parle que d'années sur quatre chiffres.",
+    "a_verifier": "Faire confirmer par un data engineer si « 29/12/23 » veut bien dire le 29 décembre 2023 (je le suppose), car la correction proposée ne parle que d'années à quatre chiffres et pourrait mal lire cette date.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a trouvé une date écrite « 29/12/23 » (jour/mois/année avec l'année sur deux chiffres). Il attendait le format « 2026-12-29 » (année-mois-jour), alors il s'est arrêté. Je suppose que la source a changé sa façon d'écrire les dates, car le journal ne le dit pas.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'email « Votre salon vous attend », prévu le 31/12/2026 à 10:00, risque de ne pas partir ou de partir sans cette liste.",
+    "cause": "Une date du fichier est écrite « 29/12/23 » (jour/mois/année sur deux chiffres). Le traitement attend des dates écrites « année-mois-jour » et s'est arrêté dès qu'il a rencontré cette date.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Tant qu'elle n'existe pas, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, n'a personne à qui s'adresser et risque de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faites confirmer par un data engineer si « 29/12/23 » veut bien dire le 29 décembre 2023 ou une autre date, car la correction sur les dates prévoit une année à quatre chiffres.",
+    "a_verifier": "Faire confirmer par un data engineer que l'année sur deux chiffres (« 23 ») sera bien lue comme 2023, car la correction proposée ne mentionne que des années sur quatre chiffres, et vérifier que les autres dates du fichier suivent le même format.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1317,26 +1317,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement a lu une date et n'a rien trouvé : une case de date est vide, alors qu'il attend une date écrite sous la forme année-mois-jour. Il s'est donc arrêté avant de finir la liste. Le journal ne dit pas quelle ligne ou quelle colonne est vide.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de liste à utiliser.",
+    "cause": "Le traitement a rencontré une date vide là où il attendait une date écrite année-mois-jour, et il s'est arrêté. Le journal ne dit pas quelle ligne ou quelle colonne est vide.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Révision d'hiver » (SMS, prévue le 31/12/2026 à 11:00) ne peut pas partir tant que la liste manque.",
     "correction": "aucune",
-    "a_verifier": "Faites chercher par un data engineer quelle ligne du fichier a une date vide, puis contrôlez que la liste obtenue est complète avant de valider l'envoi.",
+    "a_verifier": "Faire vérifier par un data engineer d'où vient la date vide dans les données de Vélo Boréal, puis contrôler que la liste obtenue est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a rencontré une date vide là où il attendait une date écrite année-mois-jour (par exemple 2026-12-27), et il s'est arrêté. Le journal ne dit pas quelle ligne ni quelle colonne est vide. Je suppose qu'une information manque dans les données reçues.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Révision d'hiver » (SMS, prévue le 31/12/2026 à 11:00) n'a donc pas de liste à utiliser pour l'instant.",
+    "cause": "Le traitement a trouvé une date vide à un endroit où il attendait une date écrite année-mois-jour (par exemple 2026-12-27), et il s'est arrêté. Le journal ne dit pas quelle ligne est concernée, ni pourquoi la case est vide (je suppose qu'une date manque dans les données).",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de destinataires et ne peut pas partir comme prévu.",
     "correction": "aucune",
-    "a_verifier": "Faites vérifier par un data engineer quelle colonne contient une date vide et pourquoi, avant de relancer le traitement et de valider l'envoi.",
+    "a_verifier": "Faites chercher par un data engineer quelle ligne a une date vide et pourquoi, puis contrôlez que la liste corrigée est complète avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a rencontré une date vide là où il attendait une date écrite année-mois-jour (par exemple 2026-12-27), et il s'est arrêté. Le journal ne dit pas quelle ligne ou quelle colonne contient ce vide.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a donc pas de liste à jour et risque de partir en retard ou de ne pas partir.",
+    "cause": "Le traitement a trouvé une date vide à un endroit où il attendait une date écrite année-mois-jour (comme 2026-12-27). Il ne savait pas la lire et s'est arrêté. Le journal ne dit pas quelle ligne des données est concernée.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 risque de partir sans liste ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Contrôlez dans les données de Vélo Boréal quelles fiches ont une date vide, puis prévenez un data engineer, car aucune correction proposée ne règle ce cas.",
+    "a_verifier": "Demandez à un data engineer de retrouver la ligne dont la date est vide dans les données de Vélo Boréal, pour dire si elle doit être complétée ou ignorée, avant de relancer.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1362,26 +1362,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier des clients a changé : la colonne qui contenait les adresses email s'appelle maintenant « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été importée. Sans elle, la campagne « Tout pour la neige » ne peut pas partir à 12:00 comme prévu.",
+    "cause": "Le fichier des clients reçu appelle maintenant la colonne des adresses « adresse_email », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été chargée. Tant que ce n'est pas réglé, la campagne « Tout pour la neige » ne peut pas s'appuyer sur une liste à jour, et son envoi de 12:00 est en danger.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôler que les adresses email sont bien lues et que le nombre de clients importés est cohérent avec le fichier d'origine.",
+    "a_verifier": "Après la relance, contrôlez que le traitement va jusqu'au bout et que les adresses et les accords d'envoi (courriel, SMS, notifications) sont bien remplis pour les clients.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients reçu contient maintenant une colonne appelée « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été mise à jour. Si ce n'est pas réglé avant l'envoi prévu à 12:00, la campagne « Tout pour la neige » risque de partir avec une liste ancienne ou de ne pas partir.",
+    "cause": "Le fichier des clients a changé : la colonne qui contenait l'adresse email s'appelle maintenant « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "La liste des clients n'a pas été importée. Sans elle, la campagne « Tout pour la neige » ne peut pas partir à l'heure prévue (12:00) tant que l'import n'est pas refait.",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Après la relance, contrôlez que la colonne « adresse_email » contient bien des adresses de courriel et que le nombre de clients importés est cohérent avec le fichier reçu.",
+    "a_verifier": "Contrôler après la relance que les adresses email sont bien remplies et que les accords d'envoi d'email (colonne accord_email) sont bien pris en compte avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients reçu appelle maintenant la colonne des adresses « adresse_email » au lieu de « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
-    "consequence": "La liste des clients n'est pas à jour. Si l'import n'est pas relancé avant l'envoi prévu aujourd'hui à 12:00, la campagne « Tout pour la neige » risque de partir sans cette liste, ou de ne pas partir.",
+    "cause": "Le fichier des clients a changé : la colonne des adresses s'appelle maintenant « adresse_email » et non plus « email ». Le traitement cherchait l'ancien nom, ne l'a pas trouvé et s'est arrêté.",
+    "consequence": "Les clients n'ont pas été importés, donc la liste n'est pas à jour pour la campagne « Tout pour la neige », prévue aujourd'hui à 12:00. Sans correction, l'envoi risque de ne pas partir ou de partir avec une liste incomplète (je suppose ici que la campagne utilise cette liste).",
     "correction": "accepter_nouveau_nom_colonne",
-    "a_verifier": "Contrôler après la relance que la colonne « adresse_email » contient bien des adresses email et que le nombre de clients importés est cohérent avec le fichier reçu.",
+    "a_verifier": "Contrôler que la colonne « adresse_email » contient bien des adresses email, puis que l'import relancé se termine et que le nombre de clients importés est cohérent avant l'envoi de 12:00.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1407,26 +1407,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier reçu contient 100 tickets copiés à l'identique, donc présents deux fois. Le traitement s'est arrêté au ticket T000900, car chaque ticket ne peut être enregistré qu'une seule fois.",
-    "consequence": "Les points de fidélité ne sont pas calculés. Sans ce calcul, la campagne « Points doublés » prévue par SMS aujourd'hui à 18:00 ne peut pas partir comme prévu.",
+    "cause": "Le fichier contient 100 lignes qui sont des copies exactes de tickets déjà présents. Le traitement s'est arrêté au premier doublon rencontré (ticket T000900), car un même ticket ne peut pas être enregistré deux fois.",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Sans ce calcul, la campagne « Points doublés » risque de ne pas pouvoir partir à 18:00 comme prévu (hypothèse, le journal ne le dit pas).",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que les 100 lignes retirées sont bien de vraies copies exactes et que chaque ticket n'est compté qu'une fois dans les points.",
+    "a_verifier": "Contrôler que les lignes écartées sont bien des copies identiques, et qu'aucun achat différent n'a été supprimé par erreur.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier contient 100 tickets recopiés à l'identique, par exemple le ticket T000900 qui apparaît deux fois. La base refuse d'enregistrer deux fois le même ticket, donc le traitement s'est arrêté à la ligne 2801.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » prévue ce jour à 18:00 ne peut pas partir avec des points à jour.",
+    "cause": "Le fichier contient 100 lignes qui sont des copies exactes de tickets déjà présents. Chaque ticket doit être unique, donc le traitement s'est arrêté dès qu'il a rencontré un ticket en double (le ticket T000900).",
+    "consequence": "Les points de fidélité n'ont pas été calculés. Sans ce calcul, la campagne SMS « Points doublés », prévue aujourd'hui à 18:00, risque de ne pas partir à l'heure.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que les 100 lignes retirées sont bien des copies exactes, et que chaque ticket n'est compté qu'une seule fois dans les points calculés.",
+    "a_verifier": "Contrôler que les 100 lignes retirées sont bien de vraies copies identiques et que chaque ticket n'est compté qu'une seule fois dans les points.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier contient 100 lignes qui sont des copies exactes de tickets déjà présents (par exemple le ticket T000900). Chaque ticket doit être unique, donc le traitement s'est arrêté dès qu'il a rencontré un doublon.",
-    "consequence": "Les points de fidélité n'ont pas été calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » prévue aujourd'hui à 18:00 ne peut pas partir avec des points à jour.",
+    "cause": "Le fichier contient 100 tickets recopiés à l'identique, par exemple le ticket T000900. La base n'accepte pas deux fois le même ticket, donc le calcul s'est arrêté au chargement des achats.",
+    "consequence": "Les points de fidélité ne sont pas calculés. Tant que ce n'est pas réglé, la campagne « Points doublés » prévue ce jour à 18:00 ne peut pas partir avec des points à jour.",
     "correction": "garder_un_seul_exemplaire",
-    "a_verifier": "Contrôler que les 100 lignes retirées sont bien des copies exactes et qu'il reste 2800 tickets, chacun compté une seule fois, avant de valider l'envoi.",
+    "a_verifier": "Contrôler que les 100 copies sont bien identiques aux tickets d'origine, et qu'après la relance il reste 2800 tickets, chacun compté une seule fois.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1451,26 +1451,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 11/06/2026 », écrite jour/mois/année. Il ne l'a pas reconnue et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a donc pas de liste à utiliser tant que le traitement n'est pas relancé.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 11/06/2026 », écrit jour/mois/année. Il ne savait pas lire cette forme et s'est arrêté dès cette date.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne « Partir en février » ne peut pas partir à l'heure prévue, le 31/12/2026 à 09:00.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que « 11/06/2026 » est bien lue comme le 11 juin et non le 6 novembre, et que la liste obtenue après relance est complète.",
+    "a_verifier": "Contrôler que « 11/06/2026 » est bien le 11 juin (et non le 6 novembre), puis que les dates de la liste relancée sont correctes et que la liste est complète.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites « année-mois-jour », mais il a trouvé « 11/06/2026 », écrite avec des barres obliques. Il ne l'a pas comprise et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant qu'elle manque, la campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a pas de liste à qui écrire.",
+    "cause": "Le traitement attendait des dates écrites en année-mois-jour (par exemple 2026-06-11). Il a trouvé « 11/06/2026 », écrite en jour/mois/année, ne l'a pas comprise et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne « Partir en février » ne peut pas partir le 31/12/2026 à 09:00.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Contrôler que les dates lues jour/mois/année sont bien comprises, par exemple que « 11/06/2026 » est le 11 juin et non le 6 novembre (je suppose le 11 juin), et que la liste obtenue est complète.",
+    "a_verifier": "Contrôler que « 11/06/2026 » est bien lue comme le 11 juin et non le 6 novembre, puis que la liste obtenue est complète avant de valider l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement a trouvé une date écrite « 11/06/2026 » (jour/mois/année), alors qu'il attendait le format « année-mois-jour ». Il ne l'a pas comprise et s'est arrêté.",
-    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, la campagne « Partir en février » ne peut pas partir à la date prévue, le 31/12/2026 à 09:00.",
+    "cause": "Le traitement a rencontré une date écrite « 11/06/2026 », c'est-à-dire jour/mois/année, alors qu'il attend l'ordre année-mois-jour. Il ne l'a pas reconnue et s'est arrêté dès cette ligne.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a donc pas sa liste tant que le traitement n'est pas relancé avec succès.",
     "correction": "lire_dates_jour_mois_annee",
-    "a_verifier": "Après le nouveau lancement, contrôlez que des dates comme 11/06/2026 sont bien lues comme le 11 juin (et non le 6 novembre) et que la liste obtenue est complète.",
+    "a_verifier": "Contrôler que « 11/06/2026 » est bien lue comme le 11 juin (et non le 6 novembre), puis que le traitement relancé va jusqu'au bout et donne une liste complète.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1496,26 +1496,26 @@
   ],
   "essais": [
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « mail » au lieu de « email ». Le traitement cherchait « email », ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste des clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans liste à jour, ou de ne pas partir, tant que ce n'est pas réglé.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « mail », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté. Je suppose que « mail » contient bien les adresses email, le journal ne le montre pas.",
+    "consequence": "La liste des clients n'est pas importée. Sans elle, la campagne « Préparer le printemps » n'a pas de destinataires à jour et son envoi du 29/12/2026 à 14:00 est menacé.",
     "correction": "aucune",
-    "a_verifier": "Contrôler que la colonne « mail » contient bien les adresses email, puis prévenir un data engineer, car la seule correction proche concerne « adresse_email », pas « mail ».",
+    "a_verifier": "Contrôler avec un data engineer que la colonne « mail » contient bien les adresses email, car la seule correction proposée concerne une colonne « adresse_email », qui n'apparaît pas dans le fichier.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « mail » à la place de « email ». Le traitement cherchait « email », ne l'a pas trouvée et s'est arrêté.",
-    "consequence": "La liste de clients n'a pas été mise à jour. Tant que ce n'est pas réglé, la campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans données à jour ou de ne pas partir.",
+    "cause": "Le fichier reçu appelle la colonne des adresses « mail », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté dès le début.",
+    "consequence": "La liste de clients n'a pas été importée. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir sans liste à jour ou de ne pas partir (je suppose ici que la campagne a besoin de cet import).",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que la colonne « mail » contient bien les adresses électroniques, car la seule correction proposée parle d'une colonne « adresse_email », qui n'existe pas dans ce fichier.",
+    "a_verifier": "Contrôler que la colonne « mail » contient bien les adresses email, puis prévenir un data engineer pour qu'il adapte le traitement avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le fichier des clients contient maintenant une colonne nommée « mail ». Le traitement cherchait une colonne nommée « email », il ne l'a pas trouvée et il s'est arrêté.",
-    "consequence": "La liste de clients n'est pas mise à jour. La campagne « Préparer le printemps », prévue le 29/12/2026 à 14:00, risque de partir avec une liste ancienne, ou de ne pas partir.",
+    "cause": "Le fichier des clients contient maintenant une colonne nommée « mail », alors que le traitement cherche une colonne nommée « email ». Il ne l'a pas trouvée et s'est arrêté.",
+    "consequence": "La liste de clients n'a pas été importée. Sans elle, l'email « Préparer le printemps », prévu le 29/12/2026 à 14:00, risque de ne pas partir ou de partir avec une liste non à jour.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec l'équipe technique que la colonne « mail » contient bien les adresses de courriel, puis faire corriger le nom attendu avant l'envoi.",
+    "a_verifier": "Contrôler avec un data engineer que la colonne « mail » contient bien les adresses email, car la correction proposée parle d'« adresse_email », un autre nom que celui reçu.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1542,26 +1542,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement cherchait la colonne « accord_sms », mais le fichier reçu contient maintenant « sms_ok ». Il s'est arrêté, car il ne trouvait plus cette information. Je suppose que « sms_ok » est le nouveau nom de « accord_sms », mais le journal ne le confirme pas.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a donc pas de liste à jour pour partir.",
+    "cause": "Le fichier reçu ne contient plus la colonne « accord_sms ». À la place, il y a une colonne « sms_ok ». Le traitement cherche l'ancien nom, ne le trouve pas et s'arrête.",
+    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 ne pourra pas partir à l'heure.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par un spécialiste des données que « sms_ok » correspond bien à l'accord pour recevoir des SMS, avant de relancer le traitement.",
+    "a_verifier": "Contrôler avec l'équipe qui fournit le fichier que « sms_ok » correspond bien à l'accord de recevoir des SMS, avant de demander à un data engineer d'adapter le traitement.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne « accord_sms », mais le fichier reçu ne la contient plus. Il contient une colonne « sms_ok » à la place, sans doute le même contenu sous un autre nom (je le suppose). Le traitement s'est donc arrêté.",
-    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 ne peut pas partir.",
+    "cause": "Le traitement cherchait une colonne « accord_sms », mais elle n'existe plus dans le fichier reçu. Il y a à la place une colonne « sms_ok ». Le traitement s'est donc arrêté.",
+    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, le SMS « Révision d'hiver » prévu le 31/12/2026 à 11:00 risque de ne pas partir ou de partir sans liste fiable.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par la personne qui gère le fichier que « sms_ok » correspond bien à l'accord pour les SMS, puis demander à un data engineer d'adapter le traitement.",
+    "a_verifier": "Contrôler avec l'équipe qui fournit le fichier que « sms_ok » correspond bien à l'accord de recevoir des SMS, avant de demander l'ajustement à un data engineer.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement cherche une colonne « accord_sms », mais elle n'est plus dans le fichier reçu. À la place, il y a une colonne « sms_ok ». Le traitement s'est arrêté, faute de trouver la colonne attendue.",
-    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, le SMS « Révision d'hiver » prévu le 31/12/2026 à 11:00 ne peut pas partir tant que le problème n'est pas réglé.",
+    "cause": "Le traitement cherchait une colonne « accord_sms », mais le fichier reçu ne la contient plus. Il contient à la place une colonne « sms_ok ». Le traitement s'est donc arrêté.",
+    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 risque de partir en retard ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire confirmer par la personne qui gère le fichier que « sms_ok » correspond bien à l'accord pour les SMS (c'est une supposition), puis prévenir un data engineer.",
+    "a_verifier": "Contrôler avec l'équipe qui fournit le fichier que « sms_ok » correspond bien à l'accord pour recevoir des SMS, puis prévenir un data engineer pour adapter le traitement.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1586,26 +1586,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement a trouvé une date écrite avec des points (29.12.2023), alors qu'il attend le format année-mois-jour (comme 2023-12-29). Il ne savait pas la lire et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'envoi de l'email « Votre salon vous attend », prévu le 31/12/2026 à 10:00, risque de ne pas pouvoir partir.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 29.12.2023 », écrite jour.mois.année avec des points. Il ne savait pas la lire et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne « Votre salon vous attend » prévue le 31/12/2026 à 10:00 n'a pas de liste à jour (je suppose que la campagne en a besoin pour partir).",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer que la correction proposée, qui lit les dates avec des barres obliques (27/12/2026), ne couvre pas les dates avec des points comme 29.12.2023, et vérifier si d'autres dates de la liste sont écrites ainsi.",
+    "a_verifier": "Faites confirmer par un data engineer comment lire les dates écrites avec des points, car la correction proposée ne parle que des dates avec des barres obliques, comme 27/12/2026.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement s'attendait à des dates écrites année-mois-jour, comme 2023-12-29. Il a trouvé « 29.12.2023 », avec des points, et il s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, risque de ne pas partir ou de partir sans liste à jour.",
+    "cause": "Le traitement attendait des dates écrites année-mois-jour, mais il a trouvé « 29.12.2023 », écrite jour.mois.année avec des points. Il ne savait pas lire ce format et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, l'email « Votre salon vous attend », prévu le 31/12/2026 à 10:00, n'a pas de liste à jour pour partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer comment les dates avec des points, comme 29.12.2023, entrent dans le fichier, car la correction proposée ne lit que les dates avec des barres obliques, comme 27/12/2026.",
+    "a_verifier": "Contrôler avec un data engineer d'où viennent les dates écrites avec des points, car la correction proposée ne couvre que les dates avec des barres obliques (comme 27/12/2026), puis vérifier que la liste est bien produite avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites année-mois-jour (comme 2023-12-29), mais il a trouvé « 29.12.2023 », avec des points et le jour en premier. Il ne l'a pas reconnue et s'est arrêté.",
-    "consequence": "La liste des clients à relancer n'a pas été produite. Tant que ce n'est pas réglé, la campagne « Votre salon vous attend », prévue le 31/12/2026 à 10:00, n'a pas de liste à jour pour partir.",
+    "cause": "Le traitement s'attendait à des dates écrites « année-mois-jour », mais il a trouvé « 29.12.2023 », avec des points et le jour en premier. Il ne savait pas lire cette écriture et s'est arrêté.",
+    "consequence": "La liste des clients à relancer n'a pas été produite. Tant que ce n'est pas réglé, l'email « Votre salon vous attend » prévu le 31/12/2026 à 10:00 risque de partir sans cette liste, ou de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer si les dates avec des points (29.12.2023) sont bien écrites jour.mois.année, car la correction proposée ne parle que des dates avec des barres obliques (27/12/2026).",
+    "a_verifier": "Faites confirmer par un data engineer comment lire les dates écrites avec des points, comme 29.12.2023, car la correction proposée ne couvre que les dates écrites avec des barres obliques.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1630,26 +1630,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites seulement avec le jour (année-mois-jour). Il a trouvé une date suivie d'une heure (« 14:30 »), ce qu'il ne sait pas lire, et il s'est arrêté.",
-    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, la campagne « Révision d'hiver » prévue le 31/12/2026 à 11:00 risque de ne pas partir, ou de partir sans la bonne liste.",
+    "cause": "Le traitement attendait des dates écrites seulement avec l'année, le mois et le jour. Il a trouvé une heure en plus (« 14:30 ») après la date, il ne savait pas la lire et s'est arrêté. Je suppose que le fichier de départ a changé, car le journal ne le dit pas.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas de liste à jour et risque de ne pas partir.",
     "correction": "aucune",
-    "a_verifier": "Faire corriger la lecture des dates avec une heure par un data engineer, puis contrôler que la liste relancée est complète avant l'envoi.",
+    "a_verifier": "Faites contrôler par un spécialiste des données quelle colonne de dates contient maintenant une heure, et vérifiez que la liste obtenue après réparation est complète avant d'envoyer les SMS.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Une date du fichier est maintenant écrite avec une heure (« 14:30 ») derrière le jour. Le traitement n'attend que le jour seul, il ne sait pas lire le reste et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Tant que ce n'est pas réglé, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, n'a pas sa liste de destinataires.",
+    "cause": "Le traitement attendait des dates écrites seulement avec le jour (année-mois-jour). Il a trouvé une date suivie d'une heure (14:30), il ne savait pas la lire et il s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, la campagne SMS « Révision d'hiver », prévue le 31/12/2026 à 11:00, risque de ne pas partir à l'heure si rien n'est fait.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer d'où viennent les dates avec une heure (je suppose un changement dans le fichier source) avant de relancer le traitement.",
+    "a_verifier": "Faire vérifier par un data engineer d'où vient la date avec l'heure, puis contrôler que la liste est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites seulement avec le jour, comme 2026-12-27. Il a trouvé une date suivie d'une heure (« 14:30 »), ne l'a pas comprise et s'est arrêté. Je suppose que ce changement vient du fichier reçu, le journal ne le dit pas.",
-    "consequence": "La liste des clients à relancer n'a pas été produite. Sans elle, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 risque de ne pas partir ou de partir sans cette liste.",
+    "cause": "Le traitement attendait des dates écrites seulement avec le jour (comme 2026-12-27), mais il a trouvé une date suivie d'une heure (« 14:30 »). Il n'a pas su la lire et s'est arrêté.",
+    "consequence": "La liste des clients à relancer n'est pas produite. Sans elle, la campagne SMS « Révision d'hiver » prévue le 31/12/2026 à 11:00 risque de ne pas partir ou de partir sans la bonne liste.",
     "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer comment les dates avec une heure sont arrivées dans le fichier, car aucune correction proposée ne traite ce cas (la lecture jour/mois/année est un autre format).",
+    "a_verifier": "Faire vérifier par un data engineer d'où vient la date avec l'heure dans les données, puis contrôler que la liste obtenue est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    }
@@ -1674,26 +1674,26 @@
   ],
   "essais": [
    {
-    "cause": "Le traitement attendait des dates écrites sous la forme 2026-03-25. Il a trouvé « 25 mars 2026 », avec le mois en toutes lettres, et il s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février » n'a donc pas de liste à jour, et son envoi prévu le 31/12/2026 à 09:00 est en danger.",
+    "cause": "Le traitement a rencontré une date écrite en toutes lettres, « 25 mars 2026 », alors qu'il attend une date sous la forme « 2026-03-25 ». Il ne l'a pas comprise et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, ne peut pas s'appuyer sur cette liste tant que le problème n'est pas réglé.",
     "correction": "aucune",
-    "a_verifier": "Faire vérifier par un data engineer comment lire les dates écrites avec le mois en lettres, puis contrôler que la liste est bien produite avant l'envoi.",
+    "a_verifier": "Demandez à un spécialiste des données de lire les dates écrites avec le mois en lettres, puis de contrôler que la liste obtenue est complète avant l'envoi.",
     "avis": "juste",
     "nombres_inventes": []
    },
    {
-    "cause": "Le traitement attendait des dates écrites sous la forme « 2026-03-25 », mais il a trouvé « 25 mars 2026 », avec le mois en lettres. Il ne savait pas lire cette date et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'email « Partir en février » prévu le 31/12/2026 à 09:00 risque de ne pas pouvoir partir.",
-    "correction": "aucune",
-    "a_verifier": "Contrôler avec un data engineer d'où vient la date « 25 mars 2026 » et si d'autres dates du fichier sont écrites avec le mois en lettres, car la correction proposée ne lit que les dates comme 27/12/2026.",
-    "avis": "juste",
-    "nombres_inventes": []
-   },
-   {
-    "cause": "Le traitement attendait des dates écrites sous la forme 2026-03-25, mais il a trouvé « 25 mars 2026 », avec le mois en toutes lettres. Il ne savait pas lire cette date et s'est arrêté.",
-    "consequence": "La liste « Clients à relancer » n'a pas été produite. Sans elle, l'email « Partir en février » prévu le 31/12/2026 à 09:00 risque de ne pas partir, ou de partir sans cette liste.",
+    "cause": "Le traitement attendait des dates écrites comme 2026-03-25, mais il a trouvé « 25 mars 2026 », avec le mois en toutes lettres. Il ne savait pas lire cette écriture, alors il s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a donc pas de liste à jour pour partir (je suppose que l'envoi en dépend).",
     "correction": "aucune",
     "a_verifier": "Contrôler avec un data engineer d'où vient cette date écrite en toutes lettres, et si d'autres lignes du fichier sont écrites de la même façon, avant de relancer le traitement.",
+    "avis": "juste",
+    "nombres_inventes": []
+   },
+   {
+    "cause": "Une date est écrite « 25 mars 2026 », avec le mois en lettres, alors que le traitement attend une date écrite comme 2026-03-25. Il ne la comprend pas et s'est arrêté.",
+    "consequence": "La liste « Clients à relancer » n'a pas été produite. La campagne « Partir en février », prévue le 31/12/2026 à 09:00, n'a donc pas de liste à jour et son envoi est menacé si rien n'est fait.",
+    "correction": "aucune",
+    "a_verifier": "Contrôler avec un data engineer d'où viennent les dates écrites avec le mois en lettres, et s'il y en a d'autres dans le fichier, avant de relancer le traitement.",
     "avis": "juste",
     "nombres_inventes": []
    }

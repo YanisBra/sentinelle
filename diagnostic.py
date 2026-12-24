@@ -1,5 +1,6 @@
 """Demande à un LLM d'expliquer une panne à partir du vrai journal d'erreur."""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -41,6 +42,12 @@ def verifier(reponse):
     return {c: reponse[c] for c in CHAMPS}
 
 
+def masquer(ligne):
+    """Une erreur PostgreSQL peut citer la ligne d'un client : son email et son téléphone ne partent pas au LLM."""
+    ligne = re.sub(r"[\w.+-]+@[\w.-]+\w", "[email]", ligne)
+    return re.sub(r"(?<!\d)0\d{9}(?!\d)", "[téléphone]", ligne)
+
+
 def preparer_question(traitement, journal):
     return "\n".join(
         [
@@ -50,7 +57,7 @@ def preparer_question(traitement, journal):
             "Nous sommes le 28/12/2026 à 08:30.",
             "",
             "Journal :",
-            *journal,
+            *map(masquer, journal),
             "",
             "Corrections possibles :",
             *[f"- {cle} : {texte}" for cle, texte in CORRECTIONS.items()],
