@@ -28,7 +28,15 @@ MARQUES = [
     ("boreal", "Vélo Boréal", "relance", 90_000, "07:05", "Révision d'hiver", "email", (31, 11)),
 ]
 
-EN_PANNE_AU_DEPART = ("orane", "lunaire")
+EN_PANNE_AU_DEPART = ("orane", "cimora", "lunaire")
+
+# Le défaut que contient le fichier abîmé de chaque marque, désigné par la correction qui le répare.
+DEFAUTS = {
+    "clients": "accepter_nouveau_nom_colonne",
+    "points": "garder_un_seul_exemplaire",
+    "relance": "lire_dates_jour_mois_annee",
+}
+DEFAUTS_PARTICULIERS = {"cimora": "retirer_les_desabonnes"}
 
 
 def _traitement(identifiant, marque, sorte, volume, heure, campagne, canal, envoi):
@@ -44,6 +52,7 @@ def _traitement(identifiant, marque, sorte, volume, heure, campagne, canal, envo
         "canal": canal,
         "envoi": datetime(2026, 12, *envoi),
         "depart": "panne" if identifiant in EN_PANNE_AU_DEPART else "normal",
+        "defaut": DEFAUTS_PARTICULIERS.get(identifiant, DEFAUTS[sorte]),
         "lancer": lancer,
     }
     infos["fichier"] = partial(fabriquer, infos)
@@ -57,6 +66,7 @@ CORRECTIONS = {
     "accepter_nouveau_nom_colonne": "Accepter le nouveau nom de la colonne des emails, puis relancer",
     "garder_un_seul_exemplaire": "Compter une seule fois chaque ticket répété, puis relancer",
     "lire_dates_jour_mois_annee": "Accepter les dates écrites jour/mois/année, puis relancer",
+    "retirer_les_desabonnes": "Retirer de la liste toutes les personnes désabonnées, puis relancer",
     "aucune": "Aucune correction prévue : prévenir un data engineer",
 }
 
@@ -65,6 +75,7 @@ CAUSES = {
     "accepter_nouveau_nom_colonne": "Colonne renommée",
     "garder_un_seul_exemplaire": "Tickets en double",
     "lire_dates_jour_mois_annee": "Format de date changé",
+    "retirer_les_desabonnes": "Ancien fichier renvoyé",
 }
 
 

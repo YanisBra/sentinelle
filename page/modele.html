@@ -295,7 +295,7 @@ const propre = d => JSON.parse(JSON.stringify(d).replace(/« /g, '«\u00a0').rep
 let T = propre(/*DONNEES*/[]);
 const ICONE = (nom, classe = 'icone') => `<svg class="${classe}" aria-hidden="true"><use href="#${nom}"/></svg>`;
 const DESSIN = t => 'd-' + ($('d-' + t.id) ? t.id : 'lettre');
-const depart = { orane: 'panne', lunaire: 'panne', boreal: 'normal' };
+const depart = { orane: 'panne', cimora: 'panne', lunaire: 'panne', boreal: 'normal' };
 let etat = {}, choisi = 'orane', enCours = null, journalOuvert = false, recu = '', vu = '', enVue = [];
 const $ = id => document.getElementById(id);
 const texte = s => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };

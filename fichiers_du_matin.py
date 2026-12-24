@@ -36,13 +36,26 @@ def _ecrire(nom, colonnes, lignes):
 
 
 def clients(marque, panne=False):
-    """Panne : la marque a renommé la colonne « email » en « adresse_email »."""
+    """Deux pannes possibles, selon la marque :
+
+    - la colonne « email » a été renommée en « adresse_email » ;
+    - la marque a renvoyé un ancien fichier, où les désabonnés ont encore leur accord.
+    """
+    defaut = marque["defaut"] if panne else None
     hasard = _hasard(marque)
-    lignes = (
-        (i, f"client{i}@exemple.fr", "oui" if hasard.random() < 0.72 else "non")
-        for i in range(1, _volume(marque) + 1)
-    )
-    colonne = "adresse_email" if panne else "email"
+    accords = ["oui" if hasard.random() < 0.72 else "non" for _ in range(_volume(marque))]
+
+    # Les désabonnements arrivent par l'outil d'envoi, dans un fichier à part.
+    desabonnes = [i for i, accord in enumerate(accords, 1) if accord == "oui" and hasard.random() < 0.06]
+    _ecrire(f"{marque['id']}_desabonnes.csv", ["client"], ([i] for i in desabonnes))
+    if defaut != "retirer_les_desabonnes":
+        # Un matin normal, la marque a déjà noté presque tous ces désabonnements.
+        for i in desabonnes:
+            if hasard.random() < 0.95:
+                accords[i - 1] = "non"
+
+    lignes = ((i, f"client{i}@exemple.fr", accord) for i, accord in enumerate(accords, 1))
+    colonne = "adresse_email" if defaut == "accepter_nouveau_nom_colonne" else "email"
     return _ecrire(f"{marque['id']}_clients.csv", ["id", colonne, "accord_email"], lignes)
 
 

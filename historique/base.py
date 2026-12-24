@@ -10,7 +10,6 @@ from psycopg2.extras import RealDictCursor, execute_values
 from catalogue import CAUSES, CORRECTIONS, TRAITEMENTS
 
 JOURS = 30
-CAUSE_DE = {"clients": "accepter_nouveau_nom_colonne", "points": "garder_un_seul_exemplaire", "relance": "lire_dates_jour_mois_annee"}
 # Certaines marques changent souvent leurs fichiers : c'est ce que l'historique doit faire ressortir.
 RISQUE = {"boreal": 0.24, "lunaire": 0.16}
 
@@ -34,7 +33,7 @@ def inventer(aujourdhui):
             if hasard.random() < RISQUE.get(t["id"], 0.05):
                 lignes.append((t["id"], fin, False, None, None, True))
                 fin += timedelta(minutes=hasard.randint(15, 140))
-                lignes.append((t["id"], fin, True, destinataires, CAUSE_DE[t["sorte"]], True))
+                lignes.append((t["id"], fin, True, destinataires, t["defaut"], True))
             else:
                 lignes.append((t["id"], fin, True, destinataires, None, True))
     return lignes
