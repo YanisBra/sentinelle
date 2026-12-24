@@ -12,7 +12,8 @@ CONSIGNE = """Tu aides une équipe marketing à comprendre pourquoi un traitemen
 Écris en français simple, pour quelqu'un qui ne code pas. Pas de jargon, pas de mot anglais.
 - cause : une ou deux phrases, ce qui a changé et pourquoi le traitement s'est arrêté.
 - consequence : une ou deux phrases, l'effet sur la campagne.
-- correction : choisis un identifiant dans la liste. Si aucun ne répond clairement à la cause, choisis « aucune ».
+- correction : choisis un identifiant dans la liste. Chaque correction fait exactement ce que dit son texte, rien de plus.
+  Compare-la au journal, au nom et au format près. Si elle ne suffit pas à elle seule, choisis « aucune ».
 - a_verifier : une phrase, ce qu'une personne doit contrôler avant de valider.
 Appuie-toi seulement sur le journal. N'invente ni chiffre ni explication.
 Ne calcule et n'écris aucune durée restante : la page l'affiche déjà. Si tu supposes, dis-le une seule fois."""
@@ -40,8 +41,8 @@ def verifier(reponse):
     return {c: reponse[c] for c in CHAMPS}
 
 
-def expliquer(traitement, journal):
-    question = "\n".join(
+def preparer_question(traitement, journal):
+    return "\n".join(
         [
             f"Traitement : {traitement['nom']} pour {traitement['marque']}",
             f"Campagne qui en dépend : « {traitement['campagne']} », {traitement['canal']}, "
@@ -55,6 +56,10 @@ def expliquer(traitement, journal):
             *[f"- {cle} : {texte}" for cle, texte in CORRECTIONS.items()],
         ]
     )
+
+
+def expliquer(traitement, journal):
+    question = preparer_question(traitement, journal)
     demande = json.dumps({"consigne": CONSIGNE, "question": question, "format": FORMAT})
     sortie = subprocess.run([str(PROGRAMME)], input=demande, capture_output=True, text=True, timeout=180)
     if sortie.returncode:
