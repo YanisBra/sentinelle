@@ -1,0 +1,7 @@
+__pycache__/
+donnees/
+.DS_Store
+# Propre à chaque ordinateur
+llm.local
+page/prive/
+.env*
