@@ -1,4 +1,4 @@
-"""Relie la page à Airflow et au LLM. À lancer sur le Mac, après « docker compose up »."""
+"""Relie la page à Airflow, à Kafka et au LLM. À lancer sur le Mac, après « docker compose up »."""
 import json
 import threading
 import urllib.error
@@ -13,6 +13,7 @@ from diagnostic import expliquer
 ICI = Path(__file__).parent
 PORT = 4174
 AIRFLOW = "http://127.0.0.1:8088"
+ENVOI = "http://127.0.0.1:8089"
 PAR_ID = {t["id"]: t for t in TRAITEMENTS}
 
 explications = {}  # une par exécution en panne : le LLM n'est interrogé qu'une fois
@@ -66,6 +67,27 @@ def resultat(identifiant, execution):
     return json.loads(valeur) if isinstance(valeur, str) else valeur
 
 
+# --- Suivre l'envoi de la campagne, message par message (Kafka) ---
+
+def envoi(chemin="", corps=None):
+    demande = urllib.request.Request(
+        f"{ENVOI}/{chemin}",
+        data=None if corps is None else json.dumps(corps).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(demande, timeout=10) as r:
+        return json.load(r)
+
+
+def commencer_envoi(incident):
+    """L'envoi ne part que si la liste des destinataires est prête."""
+    execution = derniere_execution("orane")
+    if execution is None or execution["state"] != "success":
+        raise ValueError("La liste des destinataires n'est pas prête")
+    total = resultat("orane", execution["dag_run_id"])["destinataires"]
+    envoi("commencer", {"total": total, "incident": incident})
+
+
 # --- Demander une explication au LLM, sans bloquer la page ---
 
 def demander_explication(traitement, execution, journal):
@@ -117,6 +139,10 @@ def remettre_au_debut():
 def agir(action, demande):
     if action == "debut":
         return remettre_au_debut()
+    if action == "envoyer":
+        return commencer_envoi(incident=demande.get("incident") is True)
+    if action == "arreter":
+        return envoi("arreter", {})
     t = PAR_ID[demande["id"]]
     if action == "panne":
         return lancer(t["id"], panne=True)
@@ -128,6 +154,16 @@ def agir(action, demande):
             raise ValueError("Rien à valider")
         return lancer(t["id"], panne=True, correction=correction)
     raise ValueError("Action inconnue")
+
+
+def page_complete():
+    """La page, avec les parties qui n'existent que dans la version complète."""
+    def lire(nom):
+        fichier = ICI / "page" / nom
+        return fichier.read_text(encoding="utf-8") if fichier.exists() else ""
+
+    page = lire("modele.html").replace("const DIRECT = false", "const DIRECT = true")
+    return page.replace("<!--LOGO-->", lire("prive/numberly.svg")).replace("<!--ENVOI-->", lire("envoi.html"))
 
 
 class Page(BaseHTTPRequestHandler):
@@ -155,10 +191,13 @@ class Page(BaseHTTPRequestHandler):
             except Exception as erreur:
                 print("Airflow ne répond pas :", erreur)
                 return self.repondre(503, {})
+        if self.path == "/api/envoi":
+            try:
+                return self.repondre(200, envoi())
+            except Exception:
+                return self.repondre(503, {})
         if self.path == "/":
-            modele = (ICI / "page" / "modele.html").read_text(encoding="utf-8")
-            page = modele.replace("const DIRECT = false", "const DIRECT = true")
-            return self.repondre(200, page.encode(), "text/html")
+            return self.repondre(200, page_complete().encode(), "text/html")
         self.repondre(404, {})
 
     def do_POST(self):
