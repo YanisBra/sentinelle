@@ -168,6 +168,7 @@ def deja_vue(identifiant, correction):
 
 def remettre_au_debut():
     """Ne relance que ce qui n'est pas déjà dans l'état voulu."""
+    interne("oublier", {})
     executions = dernieres_executions()
     for t in TRAITEMENTS:
         panne = t["depart"] == "panne"
@@ -262,7 +263,6 @@ class Page(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if None in dernieres_executions().values():
-        remettre_au_debut()
+    remettre_au_debut()
     print(f"Page : http://localhost:{PORT}   Airflow : {AIRFLOW}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever()

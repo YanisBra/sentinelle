@@ -41,6 +41,9 @@ class Portier(BaseHTTPRequestHandler):
                 envoyer.commencer(int(demande["total"]), bool(demande["incident"]))
             elif self.path == "/arreter":
                 envoyer.arret.set()
+            elif self.path == "/oublier":
+                envoyer.oublier()
+                historique.oublier_les_essais()
             self.repondre(200, {"ok": True})
         except ValueError as erreur:
             self.repondre(409, {"erreur": str(erreur)})
