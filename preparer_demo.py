@@ -49,7 +49,12 @@ def main():
     ENREGISTRES.write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     modele = (ICI / "page" / "modele.html").read_text(encoding="utf-8")
     donnees = json.dumps(resultats, ensure_ascii=False).replace("<", "\\u003c")
-    page = modele.replace("/*DONNEES*/[]", donnees).replace("<!--ENVOI-->", section())
+    # La page en ligne n'a pas de base : elle montre le mois d'historique lu une fois dans PostgreSQL.
+    mois = json.loads((ICI / "historique" / "enregistre.json").read_text(encoding="utf-8"))
+    historique = (ICI / "page" / "historique.html").read_text(encoding="utf-8").replace(
+        "/*HISTORIQUE*/null", json.dumps(mois, ensure_ascii=False).replace("<", "\\u003c")
+    )
+    page = modele.replace("/*DONNEES*/[]", donnees).replace("<!--ENVOI-->", historique).replace("<!--FIABILITE-->", section())
     (ICI / "page" / "index.html").write_text(page, encoding="utf-8")
     # La version à envoyer dit à qui le projet s'adresse. Comme le logo, elle reste hors du dépôt.
     logo = ICI / "page" / "prive" / "logo.svg"

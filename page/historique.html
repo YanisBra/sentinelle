@@ -1,45 +1,52 @@
-<section class="detail" id="historique" hidden></section>
+<div class="mois" id="historique" hidden>
+  <section class="boite"><h2>Les pannes des 30 derniers jours</h2><p class="note" id="h-note"></p><div class="grille" id="h-jours"></div></section>
+  <section class="boite"><h2>Pourquoi ça casse</h2><p class="note">Pannes réparées en 30 jours, par cause</p><ul class="causes" id="h-causes"></ul><p class="constat" id="h-constat"></p></section>
+</div>
 <style>
-#historique .mois{display:grid;grid-template-columns:152px 1fr;gap:4px 16px;align-items:center;margin:24px 0 8px;font-size:14px}
-#historique .jours{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
-#historique .jours i{height:16px;border-radius:2px;background:var(--trait)}
-#historique .jours i.panne{background:var(--panne)}
-#historique .bornes{display:flex;justify-content:space-between;color:var(--doux)}
-#historique ul{list-style:none;padding:0;margin-top:24px;border-top:1px solid var(--trait)}
-#historique li{display:grid;grid-template-columns:152px 1fr auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--trait)}
-#historique li span:last-child{color:var(--doux)}
-@media(max-width:640px){
- #historique .mois{grid-template-columns:1fr;gap:2px}#historique .jours{gap:2px;margin-bottom:8px}
- #historique li{grid-template-columns:1fr}
-}
+.mois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,452px);gap:16px}
+.grille{display:grid;grid-template-columns:auto 1fr auto;gap:5px 14px;align-items:center;margin-top:14px;font-size:13px}
+.grille .jours{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+.grille .jours i{height:15px;border-radius:2px;background:var(--vide)}.grille .jours i.panne{background:var(--panne)}
+.grille b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}.grille b.zero{color:var(--doux);font-weight:400}
+.grille .bornes{display:flex;justify-content:space-between;color:var(--doux);font-size:12px}
+.causes{display:grid;gap:12px;margin-top:16px}
+.causes li{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.causes b{font-weight:500}
+.causes i{grid-column:1/-1;height:10px;border-radius:2px;background:linear-gradient(var(--ok),var(--ok)) 0/var(--part) 100% no-repeat var(--vide)}
+.constat{margin-top:18px;padding-top:14px;border-top:1px solid var(--trait)}
+@media(max-width:1279px){.mois{grid-template-columns:minmax(0,1fr) minmax(0,400px)}}
+@media(max-width:899px){.mois{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.mois{gap:12px}.grille{grid-template-columns:1fr auto;grid-auto-flow:dense;gap:2px 10px}.grille .jours{grid-column:1/-1;gap:2px;margin-bottom:6px}.grille .vide{display:none}.grille .bornes{grid-column:1/-1}}
 </style>
 <script>
-// Un mois d'historique, lu dans PostgreSQL.
+// Un mois d'historique : lu dans PostgreSQL sur le Mac, enregistré dans la version en ligne.
 addEventListener('DOMContentLoaded', () => {
-  const boite = document.getElementById('historique');
-  const duree = m => m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`;
+  const ENREGISTRE = /*HISTORIQUE*/null, boite = document.getElementById('historique'), tuile = document.getElementById('k-mois');
+  const temps = m => m < 60 ? `${m}\u00a0min` : duree(m);
   let vu = '';
 
   function dessinerHistorique(h) {
+    const marques = Object.entries(h.jours).map(([marque, jours]) => [marque, Array.from({ length: 30 }, (_, i) => !!jours[30 - i])]);
+    const parJour = Array.from({ length: 30 }, (_, i) => marques.filter(([, j]) => j[i]).length), passees = parJour.reduce((a, b) => a + b, 0), haut = Math.max(...parJour, 1);
+    tuile.innerHTML = `<strong>${passees}</strong><span>pannes en 30 jours</span><div class="barres" aria-hidden="true">${parJour.map(n => `<i class="${n ? 'panne' : ''}" style="height:${n ? 100 * n / haut : 10}%"></i>`).join('')}</div>`;
+    document.getElementById('h-note').textContent = `Un carré par jour, en rouge s'il y a eu une panne. Une panne sur deux est réparée en moins de ${temps(h.minutes)}. Historique fictif.`;
+    document.getElementById('h-jours').innerHTML = marques.map(([marque, jours]) => { const n = jours.filter(Boolean).length;
+      return `<span>${marque}</span><div class="jours" role="img" aria-label="${n} jour${n > 1 ? 's' : ''} avec une panne">${jours.map(p => `<i class="${p ? 'panne' : ''}"></i>`).join('')}</div><b class="${n ? '' : 'zero'}">${n}</b>`; }).join('')
+      + '<span class="vide"></span><div class="bornes"><span>il y a 30 jours</span><span>hier</span></div><span class="vide"></span>';
+    const causes = Object.entries(h.recidives.reduce((c, r) => ({ ...c, [r.cause]: (c[r.cause] || 0) + r.fois }), {})).sort((a, b) => b[1] - a[1]);
+    document.getElementById('h-causes').innerHTML = causes.map(([cause, n]) => `<li><span>${cause}</span><b>${n}</b><i style="--part:${100 * n / causes[0][1]}%"></i></li>`).join('');
     const pire = h.recidives[0];
-    const lignes = Object.entries(h.jours).map(([marque, jours]) => {
-      const pannes = Object.entries(jours).filter(([, p]) => p).length;
-      const cases = Array.from({ length: 30 }, (_, i) => `<i class="${jours[30 - i] ? 'panne' : ''}"></i>`).join('');
-      return `<span>${marque}</span><div class="jours" role="img" aria-label="${pannes} jour${pannes > 1 ? 's' : ''} avec une panne">${cases}</div>`;
-    }).join('');
-    boite.innerHTML = `<h2>${pire ? `${pire.marque} a eu ${pire.fois} fois la même panne en 30 jours` : 'Les 30 derniers jours'}</h2>
-      <p>${pire ? `${pire.cause}. Mieux vaut en parler à la marque que corriger chaque matin.` : ''}</p>
-      <div class="mois">${lignes}<span></span><div class="bornes"><span>il y a 30 jours</span><span>hier</span></div></div>
-      <p class="note">Un carré par jour, en rouge s'il y a eu une panne. Ce matin compris, ${h.pannes} pannes sur ${h.executions} exécutions. Une panne sur deux est réparée en moins de ${duree(h.minutes)}. Historique fictif, complété par les essais faits depuis.</p>
-      <ul>${h.recidives.slice(0, 5).map(r => `<li><span>${r.marque}</span><span>${r.cause}</span><span>${r.fois} fois, ${duree(r.minutes)} de retard en tout</span></li>`).join('')}</ul>`;
+    document.getElementById('h-constat').innerHTML = pire ? `<b>${pire.marque}\u00a0: ${pire.fois} fois la même panne.</b> Mieux vaut en parler à la marque que corriger chaque matin.` : '';
   }
 
+  const montrerHistorique = visible => { boite.hidden = tuile.hidden = !visible; };
+  if (!DIRECT) { if (ENREGISTRE) { dessinerHistorique(ENREGISTRE); montrerHistorique(true); } return; }
   const boucle = async () => {
     try {
       const r = await fetch('/api/historique'); if (!r.ok) throw r.status;
-      const brut = await r.text(); boite.hidden = false;
+      const brut = await r.text(); montrerHistorique(true);
       if (brut !== vu) { vu = brut; dessinerHistorique(JSON.parse(brut)); }
-    } catch { boite.hidden = true; vu = ''; }
+    } catch { montrerHistorique(false); vu = ''; }
     setTimeout(boucle, 5000);
   };
   boucle();
