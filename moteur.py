@@ -2,6 +2,7 @@
 import csv
 import io
 import itertools
+import re
 import sqlite3
 import traceback
 from pathlib import Path
@@ -52,12 +53,18 @@ class BasePostgres:
 
     def charger(self, table, lignes):
         """COPY charge par paquets, bien plus vite que des INSERT ligne par ligne."""
-        lignes = iter(lignes)
+        lignes, deja = iter(lignes), 0
         while paquet := list(itertools.islice(lignes, self.PAQUET)):
             texte = io.StringIO()
             csv.writer(texte).writerows(paquet)
             texte.seek(0)
-            self.curseur.copy_expert(f"COPY {table} FROM STDIN WITH (FORMAT csv)", texte)
+            try:
+                self.curseur.copy_expert(f"COPY {table} FROM STDIN WITH (FORMAT csv)", texte)
+            except Exception as erreur:
+                # PostgreSQL compte les lignes du paquet : le journal doit donner celle du fichier entier.
+                erreur.args = (re.sub(r"(?<=, line )\d+", lambda n: str(int(n[0]) + deja), str(erreur)),)
+                raise
+            deja += len(paquet)
 
 
 def executer(traitement, panne=False, correction=None, fichier=None, base=None):

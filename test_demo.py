@@ -43,19 +43,19 @@ class Demo(unittest.TestCase):
 
     def test_une_personne_desabonnee_ne_recoit_rien(self):
         with tempfile.TemporaryDirectory() as dossier:
-            fichier = Path(dossier) / "verdane_contacts.csv"
+            fichier = Path(dossier) / "bnpparibas_contacts.csv"
             fichier.write_text(
                 "client,email,telephone,segment,accord_email,accord_sms,accord_push\n"
                 + "".join(f"{i},c{i}@exemple.fr,0639980000,fidele,{'non' if i > 180 else 'oui'},oui,oui\n" for i in range(1, 201))
             )
             # Le client 7 ne veut plus d'emails. Le client 8 ne veut plus de SMS, mais accepte les emails.
-            (Path(dossier) / "verdane_desabonnes.csv").write_text("client,canal\n7,email\n8,sms\n")
+            (Path(dossier) / "bnpparibas_desabonnes.csv").write_text("client,canal\n7,email\n8,sms\n")
             resultat = executer(TRAITEMENTS[0], fichier=fichier)
         self.assertEqual(resultat["destinataires"], 179)
 
     def test_un_ancien_fichier_est_bloque_avant_l_envoi(self):
-        cimora = next(t for t in TRAITEMENTS if t["id"] == "cimora")
-        self.assertIn("TropDeDesabonnes", executer(cimora, panne=True)["journal"][-2])
+        clubmed = next(t for t in TRAITEMENTS if t["id"] == "clubmed")
+        self.assertIn("TropDeDesabonnes", executer(clubmed, panne=True)["journal"][-2])
 
     def test_les_coordonnees_d_un_client_ne_partent_pas_au_llm(self):
         ligne = "Failing row contains (50, lea.roux50@exemple.fr, 0639983083, inactif, null)"
@@ -67,9 +67,9 @@ class Demo(unittest.TestCase):
         self.assertEqual(masquer("16000 lignes, ticket T000123, le 2026-12-27"), "16000 lignes, ticket T000123, le 2026-12-27")
 
     def fichiers_abimes(self, avant, apres, nom="contacts"):
-        """Le résultat de Verdane Jardins quand un texte de ses fichiers est remplacé par un autre."""
+        """Le résultat de BNP Paribas quand un texte de ses fichiers est remplacé par un autre."""
         fichier = Path(TRAITEMENTS[0]["fichier"](False))
-        voisin = fichier.with_name(f"verdane_{nom}.csv")
+        voisin = fichier.with_name(f"bnpparibas_{nom}.csv")
         voisin.write_text(voisin.read_text(encoding="utf-8").replace(avant, apres), encoding="utf-8")
         return executer(TRAITEMENTS[0], fichier=fichier)
 
@@ -89,10 +89,10 @@ class Demo(unittest.TestCase):
 
     def test_une_correction_hors_de_la_liste_est_refusee(self):
         with self.assertRaises(ValueError):
-            verifier({**DIAGNOSTICS["orane"], "correction": "supprimer_tous_les_clients"})
+            verifier({**DIAGNOSTICS["loreal"], "correction": "supprimer_tous_les_clients"})
 
     def test_seules_les_campagnes_de_ce_matin_sont_urgentes(self):
-        self.assertEqual([t["id"] for t in TRAITEMENTS if urgent(t)], ["orane", "cimora"])
+        self.assertEqual([t["id"] for t in TRAITEMENTS if urgent(t)], ["loreal", "clubmed"])
 
 
 if __name__ == "__main__":

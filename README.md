@@ -2,7 +2,7 @@
 
 Every night, data pipelines build the recipient lists for marketing campaigns. When one of them stops, Sentinelle explains in plain French what happened, which campaign is at risk and what to do. A person approves the fix, and the pipeline runs again.
 
-Brands, customers and history are made up. No real message is ever sent. The interface and the code comments are in French, for a French-speaking team.
+The ten brands are real and only used as examples: this independent project has no link with them. Their campaigns, customers, figures and failures are all made up. No real message is ever sent. The interface and the code comments are in French, for a French-speaking team.
 
 ## Two versions, one codebase
 
@@ -87,7 +87,7 @@ The six mistakes come from two failures:
 - **Everyone marked as consenting, even those who said no.** The LLM suggested only removing the unsubscribed people. Approving it would have sent messages to people who had refused. A plain rule in the code now stops this file, whatever the LLM answers. The published score is the one measured before that rule.
 - **Receipt dates written day/month/year.** The LLM suggested the fix for dates, which only covers visit dates. The pipeline would have stopped again, with no wrong list sent.
 
-These failures were designed for this project. The score says nothing certain about real ones.
+The measurement was recorded with made-up brand names, before the switch to real ones, so the result files still show them. These failures were designed for this project. The score says nothing certain about real ones.
 
 ```bash
 python3 -m fiabilite.mesurer
@@ -109,7 +109,7 @@ python3 -m fiabilite.mesurer
 
 ## Running the full version
 
-You need macOS, Docker Desktop and an LLM.
+You need macOS or Windows, Docker Desktop and an LLM. On Windows, use `demarrer.cmd` and `arreter.cmd` instead of the `.sh` scripts.
 
 ```bash
 ./demarrer.sh

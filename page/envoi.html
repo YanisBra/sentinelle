@@ -20,10 +20,10 @@ addEventListener('DOMContentLoaded', () => {
   let vu = '', occupe = false;
 
   function dessinerEnvoi(e) {
-    const orane = T.find(t => t.id === 'orane');
-    if (!orane) return;
-    const prete = orane.direct.etat === 'reussi', enCours = e.statut === 'en_cours', a = e.alerte;
-    const cle = JSON.stringify([e, orane.direct.etat, occupe]);
+    const loreal = T.find(t => t.id === 'loreal');
+    if (!loreal) return;
+    const prete = loreal.direct.etat === 'reussi', enCours = e.statut === 'en_cours', a = e.alerte;
+    const cle = JSON.stringify([e, loreal.direct.etat, occupe]);
     if (cle === vu) return;
     vu = cle;
     const foyer = boite.contains(document.activeElement) ? document.activeElement.id : null;
@@ -40,8 +40,8 @@ addEventListener('DOMContentLoaded', () => {
     const boutons = enCours ? `<button class="${a ? 'principal' : 'second'}" id="env-arret" ${occupe ? 'disabled' : ''}>Arrêter l'envoi</button>`
       : `<button class="principal" id="env-normal" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} l'envoi</button>
          <button class="second" id="env-incident" ${prete && !occupe ? '' : 'disabled'}>${e.statut === 'jamais' ? 'Lancer' : 'Relancer'} avec un incident</button>`;
-    boite.innerHTML = `<div class="tete-envoi"><div><h2>${titre}</h2><p class="note">«\u00a0${orane.campagne}\u00a0», ${orane.marque}. Aucun vrai email ne part.</p></div>
-      <div class="actions">${prete || enCours ? '' : `<span class="note">${orane.direct.etat === 'cours' ? "L'import des clients est en cours : l'envoi attend la liste." : "Il faut d'abord corriger l'import des clients : sans liste, rien ne part."}</span>`}${boutons}</div></div>${suivi}${avis}`;
+    boite.innerHTML = `<div class="tete-envoi"><div><h2>${titre}</h2><p class="note">«\u00a0${loreal.campagne}\u00a0», ${loreal.marque}. Aucun vrai email ne part.</p></div>
+      <div class="actions">${prete || enCours ? '' : `<span class="note">${loreal.direct.etat === 'cours' ? "L'import des clients est en cours : l'envoi attend la liste." : "Il faut d'abord corriger l'import des clients : sans liste, rien ne part."}</span>`}${boutons}</div></div>${suivi}${avis}`;
     const agirEnvoi = (id, action, corps) => { const b = document.getElementById(id); if (b) b.onclick = async () => {
       occupe = true; dessinerEnvoi(e);
       try { await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); }

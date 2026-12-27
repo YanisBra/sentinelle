@@ -1,7 +1,9 @@
 """Demande à un LLM d'expliquer une panne à partir du vrai journal d'erreur."""
 import json
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 from catalogue import CORRECTIONS
@@ -74,7 +76,9 @@ def preparer_question(traitement, journal):
 def expliquer(traitement, journal):
     question = preparer_question(traitement, journal)
     demande = json.dumps({"consigne": CONSIGNE, "question": question, "format": FORMAT})
-    sortie = subprocess.run([str(PROGRAMME)], input=demande, capture_output=True, text=True, timeout=180)
+    # Windows ne sait pas lancer un fichier sans extension : là-bas, llm.local est un programme Python.
+    commande = [sys.executable, str(PROGRAMME)] if os.name == "nt" else [str(PROGRAMME)]
+    sortie = subprocess.run(commande, input=demande, capture_output=True, text=True, encoding="utf-8", timeout=180)
     if sortie.returncode:
         raise RuntimeError(sortie.stderr or sortie.stdout)
     return verifier(json.loads(sortie.stdout))
