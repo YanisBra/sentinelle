@@ -98,10 +98,10 @@ def interne(chemin, corps=None):
 
 def commencer_envoi(incident):
     """L'envoi ne part que si la liste des destinataires est prête."""
-    execution = derniere_execution("orane")
+    execution = derniere_execution("loreal")
     if execution is None or execution["state"] != "success":
         raise ValueError("La liste des destinataires n'est pas prête")
-    total = resultat("orane", execution["dag_run_id"])["destinataires"]
+    total = resultat("loreal", execution["dag_run_id"])["destinataires"]
     interne("commencer", {"total": total, "incident": incident})
 
 

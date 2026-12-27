@@ -12,7 +12,7 @@ from catalogue import CAUSES, CORRECTIONS, TRAITEMENTS
 
 JOURS = 30
 # Certaines marques changent souvent leurs fichiers : c'est ce que l'historique doit faire ressortir.
-RISQUE = {"boreal": 0.24, "lunaire": 0.16}
+RISQUE = {"sncf": 0.24, "danone": 0.16}
 
 
 def connecter():
@@ -44,6 +44,11 @@ def preparer():
     """Crée les tables et renouvelle la partie inventée. Les vraies exécutions restent."""
     with closing(connecter()) as connexion, connexion, connexion.cursor() as c:
         c.execute((Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+        # Une marque retirée du catalogue disparaît aussi de l'historique.
+        gardees = ([t["id"] for t in TRAITEMENTS],)
+        c.execute("DELETE FROM executions WHERE traitement_id <> ALL(%s)", gardees)
+        c.execute("DELETE FROM traitements WHERE id <> ALL(%s)", gardees)
+        c.execute("DELETE FROM marques WHERE id <> ALL(%s)", gardees)
         execute_values(c, "INSERT INTO marques VALUES %s ON CONFLICT DO NOTHING",
                        [(t["id"], t["marque"]) for t in TRAITEMENTS])
         execute_values(c, "INSERT INTO traitements VALUES %s ON CONFLICT DO NOTHING",

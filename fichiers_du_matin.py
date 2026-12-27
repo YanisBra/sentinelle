@@ -1,4 +1,4 @@
-"""Fabrique les faux fichiers que dix marques inventées enverraient chaque nuit.
+"""Fabrique les faux fichiers que les dix marques enverraient chaque nuit.
 
 Avec panne=True, le fichier contient un vrai défaut, courant dans la vie réelle.
 Le hasard part d'un nombre fixe : une marque reçoit toujours les mêmes données.
