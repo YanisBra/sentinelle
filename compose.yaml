@@ -17,7 +17,7 @@ services:
       - base:/var/lib/postgresql/data
       - ./airflow/creer_entrepot.sql:/docker-entrypoint-initdb.d/entrepot.sql:ro
     healthcheck:
-      test: pg_isready -U demo -d entrepot
+      test: pg_isready -h 127.0.0.1 -U demo -d entrepot
       <<: *rythme
   airflow:
     build: airflow
